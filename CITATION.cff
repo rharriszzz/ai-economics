@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Cite the article for its conclusions and this repository for the model."
+title: "Who pays for the next AI data center?"
+type: software
+authors:
+  - family-names: Harris
+    given-names: Richard
+version: "2026.12.23"
+date-released: 2026-12-23
+repository-code: "https://github.com/rharriszzz/ai-economics"
+url: "https://rharriszzz.github.io/ai-economics/"

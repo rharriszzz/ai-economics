@@ -1,0 +1,53 @@
+<aside id="test" aria-labelledby="calc-title" hidden>
+  <div class="headrow"><h3 id="calc-title">Would you take the offer?</h3><button type="button">Reset</button></div>
+  <div class="fields">
+    <label>Share sold <output for="sold"></output><input id="sold" type="range" min="30" max="100" value="80"></label>
+    <label>Equipment life <output for="life"></output><input id="life" type="range" min="2" max="8" value="5"></label>
+    <label>Electricity <output for="power"></output><input id="power" type="range" min="0" max="30" value="7"></label>
+    <label>Offer per kW-month <output for="price"></output><input id="price" type="range" min="400" max="2000" step="25" value="1000"></label>
+  </div>
+  <div class="bars" aria-hidden="true">
+    <div>Annual revenue <span id="rev"></span></div><div class="track"><div id="sold-bar"></div></div>
+    <div>Annual requirement <span id="need"></span></div><div class="track"><div id="cost-bar"></div></div>
+  </div>
+  <div class="answer" aria-live="polite">
+    <span id="gap"></span><span id="floor"></span>
+  </div>
+  <p class="small">The campus draws 115 MW at every setting. The annual requirement includes the 10% return and excludes the lab’s training and product costs.</p>
+</aside>
+<script>
+(() => {
+  const panel = document.getElementById("test");
+  const get = id => document.getElementById(id);
+  const label = (id, value) => panel.querySelector('output[for="' + id + '"]').value = value;
+  const money = x => "$" + Math.round(x).toLocaleString("en-US");
+  const millions = x => "$" + (x/1e6).toFixed(1) + "M";
+  const capital = /* CAPITAL */;
+  function update() {
+    const fill = get("sold").valueAsNumber, life = get("life").valueAsNumber;
+    const cents = get("power").valueAsNumber, price = get("price").valueAsNumber;
+    label("sold", fill + "%"); label("life", life + " years");
+    label("power", cents + "¢/kWh"); label("price", money(price));
+    const sold = 100000 * 12 * fill / 100;
+    const cost = capital[life] + 115000 * 8760 * cents / 100;
+    const revenue = price * sold;
+    const gap = revenue - cost;
+    get("rev").textContent = millions(revenue);
+    get("need").textContent = millions(cost);
+    get("sold-bar").style.width = (revenue/24e6) + "%";
+    get("cost-bar").style.width = (cost/24e6) + "%";
+    get("gap").textContent = millions(Math.abs(gap)) + (gap < 0 ? " shortfall" : " surplus") + " per year";
+    const threshold = cost / (price * 1200000);
+    get("floor").textContent = "Break-even price " + money(cost/sold) + " per sold kW-month. " +
+      (threshold > 1 ? "Even selling every kilowatt falls short at this offer." :
+      "The offer works with " + (threshold * 100).toFixed(1) + "% sold.");
+  }
+  panel.addEventListener("input", update);
+  panel.querySelector("button").addEventListener("click", () => {
+    for (const input of panel.querySelectorAll("input")) input.value = input.defaultValue;
+    update();
+  });
+  update();
+  panel.hidden = false;
+})();
+</script>
