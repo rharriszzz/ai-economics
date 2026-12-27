@@ -77,6 +77,7 @@ def build(draft=False):
 <style>{read('../style.css')}{read('article.css')}</style></head>
 <body><div class="mast"><div><span>{byline.strip('*')}</span>
 <a href="capacity.pdf">Read the PDF</a><a href="#calculate">Try the calculator ↓</a><a href="#sources">Cite &amp; download</a></div></div>
+<div class="collection"><a href="{SITE}">Who pays for the next AI data center? →</a><a href="{SITE}orbit/">Orbital Inference series →</a></div>
 <nav aria-label="Sections">{''.join(nav)}</nav>
 <main>{''.join(pages)}</main>
 <div class="notes" id="sources">

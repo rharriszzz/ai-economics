@@ -2,9 +2,9 @@
 
 **1 · Cost per useful hour**  /  [2 · Power and cooling](POWER.md)  /  [3 · Training or inference?](WORKLOADS.md)  /  [4 · Space hardware](HARDWARE.md)  /  [5 · Manufacturing](SCALE.md)  /  [References](REFERENCES.md)
 
-[Read the series online](https://rharriszzz.github.io/orbital-inference/) · [Open the live calculator](https://rharriszzz.github.io/orbital-inference/hardware.html) · [Three videos](#three-videos) · [Build the site](website/README.md)
+[Read the series online](https://rharriszzz.github.io/ai-economics/orbit/) · [Open the live calculator](https://rharriszzz.github.io/ai-economics/orbit/hardware.html) · [Three videos](#three-videos) · [Build the site](website/README.md)
 
-[Research guide and citations](REFERENCES.md) · [Observation missions](MISSIONS.md) · [Open questions](PLANS.md)
+[Research guide and citations](REFERENCES.md) · [Observation missions](MISSIONS.md) · [Who would rent an AI satellite?](https://rharriszzz.github.io/ai-economics/capacity/) · [Open questions](PLANS.md)
 
 Suppose a satellite can run an AI model for five years. It has enough power,
 it can shed the heat, and it can get answers back to customers on time.

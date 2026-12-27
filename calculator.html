@@ -3,7 +3,7 @@
   <div class="fields">
     <label>Share sold <output for="sold"></output><input id="sold" type="range" min="30" max="100" value="80"></label>
     <label>Equipment life <output for="life"></output><input id="life" type="range" min="2" max="8" value="5"></label>
-    <label>Electricity <output for="power"></output><input id="power" type="range" min="0" max="30" value="7"></label>
+    <label>Electricity <output for="tariff"></output><input id="tariff" type="range" min="0" max="30" value="7"></label>
     <label>Offer per kW-month <output for="price"></output><input id="price" type="range" min="400" max="2000" step="25" value="1000"></label>
   </div>
   <div class="bars" aria-hidden="true">
@@ -25,9 +25,9 @@
   const capital = /* CAPITAL */;
   function update() {
     const fill = get("sold").valueAsNumber, life = get("life").valueAsNumber;
-    const cents = get("power").valueAsNumber, price = get("price").valueAsNumber;
+    const cents = get("tariff").valueAsNumber, price = get("price").valueAsNumber;
     label("sold", fill + "%"); label("life", life + " years");
-    label("power", cents + "¢/kWh"); label("price", money(price));
+    label("tariff", cents + "¢/kWh"); label("price", money(price));
     const sold = 100000 * 12 * fill / 100;
     const cost = capital[life] + 115000 * 8760 * cents / 100;
     const revenue = price * sold;

@@ -4,11 +4,8 @@ from math import isfinite
 from pathlib import Path
 import sys
 
-# Prefer the integrated edition. A sibling checkout works before the import.
 ROOT = Path(__file__).resolve().parents[1]
 ORBIT = ROOT / 'orbit'
-if not ORBIT.is_dir():
-    ORBIT = ROOT.parent / 'orbital-inference'
 sys.path[:0] = [str(ROOT), str(ORBIT)]
 from analysis import Campus
 from manufacturing import Run

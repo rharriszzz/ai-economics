@@ -88,3 +88,5 @@ th,td{padding:.5em .65em}
 a{color:#005e65}
 #outlook article>p:last-child{font-size:.83em}
 }
+.collection{width:min(90%,825px);margin:auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font:600 15px/1.45 var(--sans)}
+@media print{.collection{display:none}}

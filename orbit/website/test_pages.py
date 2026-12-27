@@ -125,7 +125,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(ident, self.pages[name].ids)
             self.assertIn("#" + ident, self.pages[name].links)
             self.assertNotIn("/* MODEL */", (DIST / name).read_text(encoding="utf-8"))
-        prefix = "https://github.com/rharriszzz/orbital-inference/blob/main/"
+        prefix = "https://github.com/rharriszzz/ai-economics/blob/main/orbit/"
         for page in self.pages.values():
             for link in page.links:
                 if link.startswith(prefix):

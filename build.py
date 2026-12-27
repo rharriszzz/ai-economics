@@ -61,6 +61,8 @@ def build():
 <meta property="og:url" content="https://rharriszzz.github.io/ai-economics/">
 <style>{source('style.css')}</style></head>
 <body><div class="mast"><div><span>{escape(date.strip('*'))}</span><a href="ai-economics.pdf">Read the PDF</a><a href="#test">Try the calculator ↓</a></div></div>
+<div class="collection"><a href="https://rharriszzz.github.io/ai-economics/capacity/">Could AI satellites be the peaker plants of computing? →</a>
+<a href="https://rharriszzz.github.io/ai-economics/orbit/">Orbital Inference series →</a></div>
 <nav aria-label="Sections">{''.join(menu)}</nav>
 <main>{''.join(pages)}</main>
 <div class="notes">Richard Harris · <a href="https://rharriszzz.github.io/">All projects</a> · <a href="https://github.com/rharriszzz/ai-economics">GitHub</a> · {attachment('references.bib', 'BibTeX references')} ·

@@ -183,7 +183,7 @@ custom offer versus selective protection.
 
 ## Try your own assumptions
 
-Open the [live calculator](https://rharriszzz.github.io/orbital-inference/hardware.html).
+Open the [live calculator](https://rharriszzz.github.io/ai-economics/orbit/hardware.html).
 You can save a copy for offline use from that page. Or use the
 [Python calculator](hardware.py) with no extra packages.
 

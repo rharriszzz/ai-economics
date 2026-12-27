@@ -11,8 +11,8 @@ from experiments import interactive
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SITE = "https://rharriszzz.github.io/orbital-inference/"
-REPO = "https://github.com/rharriszzz/orbital-inference"
+SITE = "https://rharriszzz.github.io/ai-economics/orbit/"
+REPO = "https://github.com/rharriszzz/ai-economics"
 CHAPTERS = [
     ("README.md", "cost.html", "Cost per useful hour",
      "Halving the launch price saves about 5% of the total cost. How long do the computers have to last?"),
@@ -46,15 +46,15 @@ def header():
 <header class="mast"><div class="wrap">
 <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Orbital inference</a>
 <nav aria-label="Site"><a href="./#series">Articles</a><a href="references.html">References</a>
-<a href="hardware.html">Calculator</a><a href="{REPO}">GitHub ↗</a></nav>
+<a href="hardware.html">Calculator</a><a href="{REPO}/tree/main/orbit">GitHub ↗</a></nav>
 </div></header>"""
 
 
 def footer():
     return f"""<footer class="end"><div class="wrap">
 <a href="https://rharriszzz.github.io/">Richard Harris · All projects ↗</a>
-<a href="cost.html#three-videos">Video guide</a><a href="plans.html">Open questions</a>
-<a href="methods.html">Assumptions and sources</a><a href="{REPO}">Source code ↗</a>
+<a href="https://rharriszzz.github.io/ai-economics/">AI economics</a><a href="https://rharriszzz.github.io/ai-economics/capacity/">Capacity study</a><a href="plans.html">Open questions</a>
+<a href="methods.html">Assumptions and sources</a><a href="{REPO}/tree/main/orbit">Source code ↗</a>
 </div></footer>"""
 
 
@@ -108,6 +108,8 @@ What would it take to beat a data center on Earth?</p>
 <a class="text" href="hardware.html">Try the calculator</a></div></div>
 <img class="spacecraft" src="orbit.svg" width="960" height="600" alt="Concept illustration of a satellite with solar arrays and radiators crossing Earth's curved horizon.">
 </div></section>
+<div class="collection wrap"><a href="https://rharriszzz.github.io/ai-economics/capacity/">Could AI satellites be the peaker plants of computing? →</a>
+<a href="https://rharriszzz.github.io/ai-economics/">Who pays for the next AI data center? →</a></div>
 <section class="wrap series" id="series" aria-labelledby="contents">
 <div class="section-title"><h2 id="contents">The five articles</h2>
 <a href="cost.html#three-videos">Three videos to watch →</a></div>
@@ -140,9 +142,9 @@ def local_url(url):
     if source in DEST:
         return DEST[source] + ("#" + fragment if fragment else "")
     if url == "CITATION.cff":
-        return f"{REPO}/blob/main/{url}"
+        return f"{REPO}/blob/main/orbit/{url}"
     if url.endswith(".py"):
-        return f"{REPO}/blob/main/{url}"
+        return f"{REPO}/blob/main/orbit/{url}"
     return url
 
 
@@ -195,7 +197,7 @@ def article(entry, bib, bibliography):
 <div class="reading wrap">
 <aside><nav aria-label="On this page"><div class="eyebrow">On this page</div>
 {''.join(sections)}
-<a class="source" href="{REPO}/blob/main/{source}">View on GitHub ↗</a></nav></aside>
+<a class="source" href="{REPO}/blob/main/orbit/{source}">View on GitHub ↗</a></nav></aside>
 <article><div class="eyebrow">{kicker}</div>
 <h1>{escape(title)}</h1>
 {cta}

@@ -194,3 +194,5 @@ img { max-width:100%; height:auto; display:block }
 
 .records { color:var(--muted); font:600 15px/1.5 var(--sans) }
 .records a { padding:5px }
+
+.collection{display:flex;gap:12px 28px;flex-wrap:wrap;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);font-weight:600}

@@ -1,8 +1,8 @@
 # What the research says about orbital AI
 
-**Reading guide for the [Orbital Inference series](https://rharriszzz.github.io/orbital-inference/) · 22 December 2026**
+**Reading guide for the [Orbital Inference series](https://rharriszzz.github.io/ai-economics/orbit/) · 22 December 2026**
 
-[Download the seven-page guide](reading-guide.pdf) · [BibTeX](references.bib) · [RIS for reference managers](https://rharriszzz.github.io/orbital-inference/references.ris) · [Cite this work](#how-to-cite-this-work)
+[Download the seven-page guide](reading-guide.pdf) · [BibTeX](references.bib) · [RIS for reference managers](https://rharriszzz.github.io/ai-economics/orbit/references.ris) · [Cite this work](#how-to-cite-this-work)
 
 The strongest practical reason to put a computer in orbit is that the data or the decision is already there. Sending an alert instead of a satellite image can save time and bandwidth. Serving ordinary customers on Earth asks a harder question. Can the spacecraft deliver the same answers at the same speed and quality for less money?
 
@@ -29,9 +29,9 @@ The strongest practical reason to put a computer in orbit is that the data or th
 
 ## How to cite this work
 
-For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, 22 December 2026, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/orbital-inference/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
+For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, 22 December 2026, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
 
-For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 26 citation records](https://rharriszzz.github.io/orbital-inference/references.html#bibliography). Entries 1–21 are papers, 22 is a white paper and 23–26 document the manufacturing comparison. Other engineering specifications and videos are linked directly in each article.
+For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 26 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). Entries 1–21 are papers, 22 is a white paper and 23–26 document the manufacturing comparison. Other engineering specifications and videos are linked directly in each article.
 
 ## Radiation and memory
 
@@ -87,7 +87,7 @@ See [Part 5](SCALE.md) for the study’s production assumptions. The [reproducti
 
 ## Hotter computers
 
-**Thermal design · [Part 2](POWER.md) and the [hardware calculator](https://rharriszzz.github.io/orbital-inference/hardware.html)**
+**Thermal design · [Part 2](POWER.md) and the [hardware calculator](https://rharriszzz.github.io/ai-economics/orbit/hardware.html)**
 
 ### Would the hardware recommendation change?
 

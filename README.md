@@ -1,54 +1,78 @@
-# Who pays for the next AI data center?
+# AI Economics
 
-[Read the article](https://rharriszzz.github.io/ai-economics/) · [Try the calculator](https://rharriszzz.github.io/ai-economics/#test) · [Six-page PDF](ai-economics.pdf) · [24 references in BibTeX](references.bib)
+Richard Harris · [All projects](https://rharriszzz.github.io/)
 
-Richard Harris · 23 December 2026
+**[Could AI satellites be the peaker plants of computing?](https://rharriszzz.github.io/ai-economics/capacity/)**
 
-A supplier can make money the day a computer ships. The operator has years
-of work ahead to recover the purchase price. What would customers have
-to pay for that investment to work?
+The utility needs three hours of relief. An AI laboratory needs three weeks
+of computing starting tomorrow. Who might pay to use a satellite? Follow
+27 million requests through a week of traffic, compare the price of waiting
+and see which jobs could run nearly as fast in orbit.
 
-[The article](AI-ECONOMICS.md) compares reported operating results, examines
-what would bring two model builders to break-even and follows one customer’s
-economics down to the price of a resolved support case. It also asks when
-the electricity grid could hold up a new project.
+[Try the price calculator](https://rharriszzz.github.io/ai-economics/capacity/#calculate) · [Eight-page PDF](capacity/capacity.pdf) · [Article and source](capacity/) · [Methods and data](capacity/METHODS.md)
 
-[![Annual cost of an illustrative 100 MW campus, with computing equipment accounting for 659.5 million dollars of a total 898.6 million.](costs.svg)](https://rharriszzz.github.io/ai-economics/#campus)
+[![After 15 minutes, 43 percent of the excess requests and 23 percent of the excess output tokens remain in an Azure sample.](capacity/rush.svg)](https://rharriszzz.github.io/ai-economics/capacity/#rush)
 
-The model uses the terrestrial assumptions from [Orbital Inference](https://rharriszzz.github.io/orbital-inference/methods.html).
-The campus is hypothetical. Company disclosures, third-party reporting and
-the author’s scenarios are distinguished in the text. This independent
-article and the calculations were prepared with AI assistance.
+Chart derived from the [Microsoft Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2024.md)
+by aggregating conversation requests by minute. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [DynamoLLM](https://doi.org/10.1109/HPCA61900.2025.00102).
 
-## Reproduce the results
+## Read the collection
 
-Run `python3 analysis.py` with Python 3.9 or later. The calculations use
-the standard library. To change the assumptions, edit `Campus` or import
-it in a Python shell.
+| Question | Article | Reproduce or explore |
+| --- | --- | --- |
+| Will the biggest AI companies earn a profit? | [Who pays for the next AI data center?](https://rharriszzz.github.io/ai-economics/) · [PDF](ai-economics.pdf) | [Price a 100 MW campus](https://rharriszzz.github.io/ai-economics/#test) · [Model](analysis.py) |
+| Can a space computer compete with one on Earth? | [Orbital Inference](https://rharriszzz.github.io/ai-economics/orbit/) · [Five articles](orbit/) | [Hardware](https://rharriszzz.github.io/ai-economics/orbit/hardware.html) · [Mass production](https://rharriszzz.github.io/ai-economics/orbit/scale.html#production) |
+| What would a satellite do best? | [Training or inference?](orbit/WORKLOADS.md) · [Observation missions](orbit/MISSIONS.md) | [Response times](https://rharriszzz.github.io/ai-economics/capacity/#speed) · [Mission calculator](https://rharriszzz.github.io/ai-economics/orbit/missions.html#mission) |
 
-```python
-from analysis import Campus
-site = Campus(equipment_years=3, utilization=0.6)
-print(site.costs()["price_kw_month"])
+These independent articles and programs were developed with AI assistance.
+The economic scenarios and network timings are sensitive to the assumed
+hardware, prices, workloads and availability. [Open research questions](PLANS.md).
+
+## Cite the work
+
+Use the article title, author, date and URL for a conclusion. For calculations
+also include the Git commit and changed inputs. The new article provides
+[BibTeX and RIS](https://rharriszzz.github.io/ai-economics/capacity/#sources).
+The earlier articles retain their separate [campus references](references.bib)
+and [orbital research guide](https://rharriszzz.github.io/ai-economics/orbit/references.html).
+
+This is the working repository for both studies. The original
+[Orbital Inference edition](https://rharriszzz.github.io/orbital-inference/)
+remains at its published address. Its history through
+[8fa4e95](https://github.com/rharriszzz/orbital-inference/commit/8fa4e95fdb5da7678156d235c9d9c5fe58f62cc2)
+is part of this repository. For files before the import, browse the earlier
+commit at its original root.
+
+## Reproduce and build
+
+Run the numerical models with Python 3.11 or newer. No network is needed.
+
+```sh
+python3 analysis.py
+python3 orbit/manufacturing.py
+python3 capacity/arrivals.py
+python3 capacity/market.py
 ```
 
-## Rebuild the website
-
-Use Python 3.14 and run the following from the repository root.
+For the website and tests use Python 3.14 and Node.js 22 or newer.
+From the repository root run the following.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python figure.py
-.venv/bin/python build.py
-.venv/bin/python -m unittest -v
+.venv/bin/python publish.py
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory publication
 ```
 
-Edit `AI-ECONOMICS.md` for the article, `calculator.html` for the controls
-and `style.css` for layout. The build generates `ai-economics.html` for
-local reading and a separate `dist/` folder for GitHub Pages. The PDF is
-a dated print edition. Regenerate it from the final HTML in Google Chrome
-with A4 paper and browser headers and footers disabled when revising the text.
+The build tests each directory separately, checks site links and citations
+and stages just the public files. Open the local root, `/capacity/` and
+`/orbit/` directly for previews. Cross-article links point to the live site.
+GitHub Actions deploys `publication/` on pushes to main. Pull requests run
+the checks without deployment.
 
-Each push to main runs tests and publishes the selected files in `dist/`.
-No analytics or external scripts are used.
+Edit [AI-ECONOMICS.md](AI-ECONOMICS.md), [capacity/README.md](capacity/README.md)
+or the [orbital articles](orbit/website/README.md). For a new capacity
+figure run `python3 -c 'from rush_chart import chart; print(chart(), end="")' > rush.svg`
+from the capacity folder. Print editions are dated snapshots. For a new
+one, print the appropriate built HTML in Chrome using A4, background graphics
+and no browser headers or footers. Check every page before replacing a PDF.

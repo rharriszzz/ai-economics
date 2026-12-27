@@ -1,8 +1,8 @@
 # Publishing Orbital inference
 
-The [site](https://rharriszzz.github.io/orbital-inference/) is built from the
+The [site](https://rharriszzz.github.io/ai-economics/orbit/) is built from the
 five articles, the observation note, methods, reading guide and open questions.
-Edit the Markdown in the repository root.
+Edit the Markdown in the orbit directory.
 Keep the title and repository navigation as the first two blocks. The
 builder replaces that navigation with website links and generates the
 contents list from second-level headings. The short landing-page
@@ -32,7 +32,7 @@ scripting disabled.
 
 ## Preview
 
-From the repository root with Python 3.14, run the following commands.
+From the orbit directory with Python 3.14, run the following commands.
 
 ```sh
 python3 -m venv .venv
@@ -48,6 +48,6 @@ chapters, figure links, tables, citation downloads and calculator presets.
 The website renderer uses the pinned packages listed in requirements.txt.
 The numerical calculators still use only the Python standard library.
 
-Pushes to main run the tests and publish only the selected files in
-`dist/` through GitHub Actions. Pull requests run the checks without
+Pushes to main run the tests and publish the collection, with these files under
+`/ai-economics/orbit/` through GitHub Actions. Pull requests run the checks without
 deploying. The Pages source in repository settings is GitHub Actions.
