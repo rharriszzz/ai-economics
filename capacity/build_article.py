@@ -1,4 +1,5 @@
 """Build the capacity article, with inline graphics and a portable calculator."""
+from base64 import b64encode
 import json
 import re
 import shutil
@@ -61,9 +62,11 @@ def build(draft=False):
         pages.append(f'''<section id="{slug}"><header><span>AI economics</span><span>{i:02} &nbsp; / &nbsp; {topic}</span></header>
 <article>{content}</article><footer><span>Richard Harris · 26 December 2026</span><span>{i:02} &nbsp; / &nbsp; 08</span></footer></section>''')
     entries = ''.join(f'<li><a href="{escape(r["url"])}">{escape(r["title"].strip("{}"))}</a> · {escape(r["note"])}</li>' for r in refs)
+    icon = b64encode((ROOT.parent / "favicon.svg").read_bytes()).decode("ascii")
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">
 <title>{title}</title>
 <link rel="canonical" href="{SITE}capacity/">
 <meta name="author" content="Richard Harris">

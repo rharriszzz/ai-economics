@@ -46,9 +46,11 @@ def build():
 <header><span>AI economics</span><span>{i:02} &nbsp; / &nbsp; {label}</span></header>
 <article>{content}</article>
 <footer><span>23 December 2026</span><span>{i:02} &nbsp; / &nbsp; 06</span></footer></section>""")
+    icon = b64encode((ROOT / "favicon.svg").read_bytes()).decode("ascii")
     edition = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">
 <title>{escape(title)}</title>
 <link rel="canonical" href="https://rharriszzz.github.io/ai-economics/">
 <meta name="description" content="Which AI companies can make money? Explore what customers will pay, what 100 MW costs, and where the grid is already a constraint.">
