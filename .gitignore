@@ -5,3 +5,4 @@ __pycache__/
 /dist/
 /ai-economics.html
 .env
+/capacity/dist/

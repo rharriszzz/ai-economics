@@ -1,0 +1,96 @@
+"""Prices per useful GPU-equivalent hour in constant dollars. Python 3.11+."""
+from dataclasses import dataclass
+from math import isfinite
+from pathlib import Path
+import sys
+
+# Prefer the integrated edition. A sibling checkout works before the import.
+ROOT = Path(__file__).resolve().parents[1]
+ORBIT = ROOT / 'orbit'
+if not ORBIT.is_dir():
+    ORBIT = ROOT.parent / 'orbital-inference'
+sys.path[:0] = [str(ROOT), str(ORBIT)]
+from analysis import Campus
+from manufacturing import Run
+from economics import Case
+
+HOURS = 8760
+MACHINE = Case()
+GROUND = Campus(it_mw=MACHINE.mw).costs()['annual'] / (HOURS * MACHINE.gpus * .8)
+SPACE = Run().economics()['space']
+
+
+@dataclass(frozen=True)
+class Booking:
+    calls: int = 438
+    minutes: float = 60
+    setup: float = 15
+    notice: float = 0
+    latest: float = 60       # latest acceptable start, minutes after requested start
+    ordinary: float = .75    # potential annual sales fraction without the customer
+    rate: float = GROUND     # net dollars per ordinary GPU-hour
+    delivered: float = 1     # share of usable time yielding accepted work
+    extra: float = 0         # annual service costs per GPU, beyond common infrastructure
+
+    def price(self, annual_cost=SPACE * .8 * HOURS):
+        if type(self.calls) is not int or self.calls < 1 or self.minutes <= 0:
+            raise ValueError("Use a positive call count and duration")
+        if not all(isfinite(v) and v >= 0 for v in [*vars(self).values(), annual_cost]):
+            raise ValueError("Expected finite nonnegative inputs")
+        if self.ordinary > 1 or self.delivered > 1:
+            raise ValueError("Shares cannot exceed one")
+        lead = min(self.notice, self.setup)
+        delay = self.setup - lead
+        occupied = self.calls * (self.minutes + lead) / 60
+        if occupied > HOURS:
+            raise ValueError("Bookings and advance setup exceed a year")
+        # A failed start consumes its reserved window. No automatic make-up time.
+        accepted = 0 if delay > self.latest else (
+            self.calls * max(0, self.minutes - delay) / 60 * self.delivered)
+        potential = HOURS * self.ordinary
+        sold = min(potential, HOURS - occupied)
+        # Cover the capital charge AND do at least as well as the outside option.
+        needed = max(annual_cost, potential * self.rate) - sold * self.rate + self.extra
+        return dict(occupied=occupied, accepted=accepted, sold=sold, needed=needed,
+                    delay=delay, floor=needed / accepted if accepted else None)
+
+
+def practice(seconds=600, gigabytes=140, gbps=100, rejected=0):
+    """Fraction of nominal work accepted in one serial refresh interval."""
+    if not all(isfinite(x) for x in (seconds, gigabytes, gbps, rejected)) or (
+            min(seconds, gbps) <= 0 or gigabytes < 0 or not 0 <= rejected <= 1):
+        raise ValueError("Invalid time, transfer or rejection rate")
+    return max(0, 1 - gigabytes * 8 / gbps / seconds) * (1 - rejected)
+
+
+def added_time(compute, trips, extra_ms=40, kb=12, mbps=100):
+    """Fractional slowdown for equally fast computers and serial exchanges."""
+    if (type(trips) is not int or trips < 0 or min(compute, mbps) <= 0 or
+            min(extra_ms, kb) < 0 or not all(map(isfinite, (compute,extra_ms,kb,mbps)))):
+        raise ValueError("Invalid time, payload, trip count or link rate")
+    return trips * (extra_ms + 8 * kb / mbps) / (1000 * compute)
+
+
+def orders():
+    """Lower bounds for 64 B200s for 21 days, ignoring tax, restarts and storage."""
+    return {name: 64 * 21 * 24 * price for name, price in [
+        ('Lambda first come', 7.69), ('Lambda cluster', 9.36),
+        ('Nebius on demand', 8.50), ('Nebius spot minimum', .99)]}
+
+
+if __name__ == '__main__':
+    print('Ground and orbit dollars per paid hour', GROUND, SPACE)
+    print('21 days', orders())
+    for n in (1, 146, 438, 1752):
+        booking = Booking(calls=n, minutes=438*60/n)
+        print(n, booking.price(), 'same ground offer', booking.price(GROUND*.8*HOURS)['floor'])
+    for b in (Booking(ordinary=0), Booking(rate=2), Booking(notice=15),
+              Booking(calls=1, minutes=21*24*60, notice=1440),
+              Booking(delivered=.9, extra=500), Booking(ordinary=1)):
+        print(b, b.price())
+    for seconds in (86400, 600, 60):
+        print(seconds, [practice(seconds, gbps=speed) for speed in (100, 8)])
+    print('Minimum annual retainer at the ground usage rate',
+          (SPACE-GROUND) * .8 * HOURS * MACHINE.gpus)
+    for seconds, trips in ((.2,1), (10,1), (10,25), (10,100)):
+        print(seconds, trips, f'{added_time(seconds,trips):.2%}')

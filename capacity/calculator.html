@@ -1,0 +1,82 @@
+<aside id="calculate" aria-labelledby="calc-title" hidden>
+<h3 id="calc-title">What would you pay to start sooner?</h3>
+<p>Choose a booking pattern, then change the terms. Each example repeats for one year on the same GPU. Only accepted work earns the premium price.</p>
+<div class="choices" role="group" aria-label="Load example">
+<button data-n="438" data-m="60">Hourly calls</button>
+<button data-n="146" data-m="180">Three-hour calls</button>
+<button data-n="1" data-m="26280">One long call</button>
+<button data-n="1" data-m="30240" data-lead="1440">Three weeks</button>
+<button data-n="438" data-m="60" data-deadline="5">Late start</button>
+</div>
+<div class="fields">
+<label>Bookings per year<input type="number" min="1" max="525600" value="438" id="calls"></label>
+<label>Minutes per booking<input type="number" min="1" max="525600" value="60" id="minutes"></label>
+<label>Setup time (minutes)<input type="number" min="0" value="15" id="setup"></label>
+<label>Advance notice (minutes)<input type="number" min="0" value="0" id="notice"></label>
+<label>Latest start (minutes late)<input type="number" min="0" value="60" id="latest"></label>
+<label>Usable output accepted (%)<input type="number" min="0" max="100" step="any" value="100" id="delivered"></label>
+<label>Ordinary demand (% of year)<input type="number" min="0" max="100" step="any" value="75" id="ordinary"></label>
+<label>Ordinary net price ($/hour)<input type="number" min="0" step="any" value="3.1165" id="rate"></label>
+<label>Extra orbital cost ($/GPU/year)<input type="number" min="0" step="any" value="0" id="extra"></label>
+<label>Buyer's limit ($/useful hour)<input type="number" min="0" step="any" value="6" id="limit"></label>
+</div>
+<div class="report" role="status" aria-atomic="true">
+<div id="bars">
+<div>Orbital minimum <strong id="so"></strong></div><div class="track"><div id="os"></div></div>
+<div>Ground minimum <strong id="sg"></strong></div><div class="track"><div id="gs"></div></div>
+<div>Buyer’s limit <strong id="sl"></strong></div><div class="track"><div id="ls"></div></div>
+</div>
+<strong id="answer"></strong><div id="detail"></div>
+</div>
+<p class="small">Set the limit to the most you would pay after comparing the cost of waiting and other bids for the same work. The ground bar is a modeled cost, not a bid. Both suppliers have the same setup and ordinary demand. Earlier setup uses capacity. Miss the start deadline and the whole order fails.</p>
+<p class="small">Both suppliers can move ordinary work into free hours. The price must cover costs and any better earnings they give up. Use extra cost for annual link charges, spare capacity or penalties. <a href="https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md">Assumptions and equations</a></p>
+</aside>
+<script>
+(() => {
+'use strict';
+/* LOGIC */
+const annual = /* ANNUAL */;
+const el = id => document.getElementById(id);
+const panel = el('calculate');
+const inputs = [...panel.querySelectorAll('input')];
+const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const num = n => n.toLocaleString('en-US',{maximumFractionDigits:2});
+function showError(message) {
+  el('bars').hidden = true;
+  el('answer').textContent = message;
+  el('detail').textContent = '';
+}
+function update() {
+  if(inputs.some(i => !i.value || !i.validity.valid))
+    return showError('Check the number and range in each field.');
+  const b = Object.fromEntries(inputs.map(i => [i.id,i.valueAsNumber]));
+  const orb = quote(b,annual.space);
+  if(orb.error) return showError(orb.error);
+  const earth = quote({...b,extra:0},annual.ground);
+  const top = Math.max(orb.floor, earth.floor, b.limit, .01);
+  if(!Number.isFinite(top)) return showError('These prices are outside the calculation range.');
+  el('bars').hidden = false;
+  for(const [k,val] of [['o',orb.floor],['g',earth.floor],['l',b.limit]]){
+    el('s'+k).textContent = usd(val);
+    el(k+'s').style.width = (100*val/top)+'%';
+  }
+  const gap = b.limit - orb.floor;
+  el('answer').textContent = gap >= 0 ? 'Orbit fits the budget with '+usd(gap)+' per hour to spare.' :
+    'Orbit needs '+usd(-gap)+' more per hour than the buyer allows.';
+  el('detail').textContent = 'Start delay of '+num(orb.delay)+' min. Per GPU, '+num(orb.accepted)+
+    ' premium hours and '+num(orb.sold)+' ordinary hours earn revenue. Premium work must bring in '+usd(orb.needed)+' a year.';
+}
+panel.addEventListener('input',update);
+for (const button of panel.querySelectorAll('button')) button.addEventListener('click',()=>{
+  for(const i of inputs) i.value=i.defaultValue;
+  const d=button.dataset;
+  el('calls').value=d.n;
+  el('minutes').value=d.m;
+  el('notice').value=d.lead||0;
+  el('latest').value=d.deadline||60;
+  update();
+});
+update();
+panel.hidden=false;
+})();
+</script>

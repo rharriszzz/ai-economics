@@ -1,0 +1,152 @@
+# How to reproduce the capacity study
+
+[Article](README.md) · [Calculator](https://rharriszzz.github.io/ai-economics/capacity/#calculate) · [Sources with page and figure notes](references.bib)
+
+Run the following from the repository root with Python 3.11 or later. The
+two numerical scripts use only the standard library.
+
+```sh
+python3 capacity/market.py
+python3 capacity/arrivals.py
+```
+
+## A week of arrivals
+
+The [Microsoft Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2024.md)
+is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Please cite Stojkovic, Zhang, Goiri, Torrellas and Choukse,
+[DynamoLLM](https://doi.org/10.1109/HPCA61900.2025.00102), HPCA 2025.
+Richard Harris aggregated the conversation release by UTC minute and derived
+the chart and run statistics. The derived [minute counts](minutes.csv) and
+[chart](rush.svg) are shared under the same license. Each row counts requests
+and sums their input and generated tokens. The times in this file span
+May 12–18, within the longer collection period described by the provider.
+
+To reproduce from scratch, download the
+[one-week conversation CSV](https://github.com/Azure/AzurePublicDataset/releases/download/dataset-llm-2024/AzureLLMInferenceTrace_conv_1week.csv)
+(about 1.1 GB) outside the repository and run the command below, substituting
+the local path. The script verifies the source checksum before rewriting
+`capacity/minutes.csv`.
+
+```sh
+python3 capacity/arrivals.py --aggregate /path/to/AzureLLMInferenceTrace_conv_1week.csv
+git diff --exit-code -- capacity/minutes.csv
+```
+
+[The script](arrivals.py) takes the nearest-rank percentile across all
+10,080 minutes, separately for each column. Subtract the threshold and keep
+only positive differences. Restart the clock after any minute at or below
+the line. For a delay of D whole minutes, divide the excess remaining after
+omitting the first D minutes of each run by all the excess for that column.
+
+| Arrival measure | Percentile | Threshold/min | Runs | Longer than 15 min | Excess | After 15 min |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Requests | 90 | 3,743 | 244 | 13 | 353,724 | 153,708 |
+| Requests | 95 | 4,024 | 133 | 5 | 152,726 | 32,540 |
+| Generated tokens | 90 | 386,013 | 301 | 11 | 31,172,082 | 7,114,860 |
+| Generated tokens | 95 | 413,505 | 191 | 2 | 10,733,082 | 136,654 |
+
+A tall spike can count more than several small ones. This calculation assumes
+an immediate trigger, ignores carryover and assigns all generation to the
+arrival minute. Output tokens alone omit context processing, batching and
+cache state. These thresholds are experiments. The data supply no GPU
+availability, power, prices, rejected orders or geographic matches to grid
+events. No annual premium hours were inferred from this week.
+
+## A buyer with a deadline
+
+The four quotes are list-price scenarios recorded on December 26, 2026.
+See [Lambda](https://lambda.com/pricing) under 8x instances and 64-GPU
+1-Click Clusters, and [Nebius](https://nebius.com/prices) under HGX B200.
+The spot floor can change immediately. Multiply each posted rate by
+64 × 21 × 24. Exclude taxes, storage, failed runs and network charges.
+There was no attempt to place an order. Compare the workload on actual
+machines before treating any two hours as equivalent.
+
+Divide the orbital rate by the ratio of orbital to ground accepted answers
+per hour at the same quality. Ensure enough parallel workers are available
+to meet the end date. For the delay example assume independent tests,
+linear scaling, a fixed quantity of work and a hypothetical $50,000 per
+day release penalty. Compare the whole bill with the least expensive of
+waiting, reallocating existing capacity, reducing scope or buying elsewhere.
+The delay penalty only applies to the options that incur it.
+
+## The seller's annual accounts
+
+[market.py](market.py) imports [Campus](../analysis.py) and
+[Run](../orbit/manufacturing.py). The common baseline charges for a 175 kW
+computer, 72 GPU equivalents, five years and 10% real cost of capital. The
+ground facility shares peak capacity. The orbital case uses the mean of
+one million units, 10% cheaper power and cooling per doubling after 13,888,
+$300,000 for other systems, 3,325 kg at $200/kg, no permanent losses and
+$35,000 per year in orbital operations. These are scenarios. See
+[manufacturing](../orbit/SCALE.md) and [methods](../orbit/METHODS.md).
+
+For each GPU and year let C be the annual cost, H the hours ordinary
+customers would buy, R their net rate and B the scheduled hours including
+advance setup. No bookings overlap. Ordinary sales are S = min(H, 8760 − B).
+We assume they can move freely into the other hours. If rescheduling loses
+work, lower the expected sales or charge the lost margin separately.
+
+* Annual cost C equals the unrounded baseline hourly cost times 7,008.
+* Let L be the lesser of setup time and notice. Add L to each occupied
+  window. Setup after the requested start consumes part of that window.
+* If the remaining delay exceeds the start tolerance, the order fails.
+  Otherwise multiply the remaining window by the accepted fraction and
+  number of calls. Convert minutes to hours to get A.
+* The minimum total price per accepted hour is
+  `(max(C, H × R) − S × R + extra) / A`. There is no sale when A is zero.
+  The maximum protects both cost recovery and existing earnings. Extra
+  costs apply only to the orbital seller in the browser.
+* The calculator sets the ordinary price to $3.1165 for readability.
+  Tables use the full value. All schedules repeat each year. The model
+  ignores price changes and the timing of payments within a year.
+
+For the final table, keep 7,008 paid hours and substitute premium work
+for ordinary work one hour at a time. The difference in annual cost,
+$1,082.36 per GPU, divided by premium hours gives the required **additional**
+price. The same gap times 72 gives a flat reservation fee if every usage
+hour earns the ground rate. These are different ways to collect one amount.
+
+A guarantee also needs a calendar of claims. Two 72-GPU calls lasting
+three hours each sell 432 GPU-hours if staggered. If simultaneous on one
+satellite, only 216 GPU-hours can be supplied on time. Reserve another
+machine or agree on which call may be refused. The calculator assumes
+nonoverlapping bookings and estimates no probability of a collision.
+
+## When the network is a small part of the job
+
+The extra fractional elapsed time in the article is the number of serial
+round trips times (additional latency plus payload transmission time)
+divided by compute seconds. Use decimal units. At 100 Mb/s, 12 kB takes
+0.00096 seconds. With an extra 0.040 seconds per exchange, the 5% boundary
+is 0.04096 / 0.05 = 0.8192 seconds of computation per exchange. For a
+flight computer with speed ratio r relative to the ground machine, add
+`1/r − 1` to the fractional delay. Count the initial request and final
+return as one exchange. Both ends have the same compute and external
+tool times in the table. Bandwidth is dedicated, with no processing
+overlap. These scenario times are separate from booking setup and
+annual utilization. Bulk processing can overlap jobs but must still fit
+the aggregate bandwidth and meet first-response deadlines.
+
+## Training and evaluation
+
+The [transfer calculation](../orbit/WORKLOADS.md) uses decimal gigabytes
+and sustained payload Gb/s to one receiver. Subtract transfer seconds
+from the interval, floor the result at zero and multiply the remaining
+fraction by the share of accepted rollouts. This serial model assumes no
+overlap, no compression, identical generation speed and a complete update.
+Discarding 20% is a stress test. A stale answer can still teach the model.
+The experiment to run on real hardware is time to a fixed quality target
+with the same prompts, scorer, training budget and update rule.
+
+## Review record
+
+This is the author's own check with AI assistance. The first draft made
+evaluation look especially promising. The low share of GPU time reported
+in the Kalos cluster motivates treating it as a possible deadline purchase
+and looking elsewhere for much of the ordinary work. A second check gave
+the same setup and ordinary sales to a competing terrestrial operator.
+The article now distinguishes adding orders in spare hours from displacing
+paid work. Actual simultaneous shortages, accepted throughput in flight
+and buyers' penalties for delays remain unmeasured.

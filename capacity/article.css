@@ -1,0 +1,37 @@
+#choice h2{font-size:1.65em}
+figure{margin:1em 0}
+figure svg{display:block;width:100%}
+#rush article>p:last-child,#decision article>p:last-child{font:normal .78em/1.5 var(--sans)}
+#calculate h3{margin-bottom:14px}
+.choices{display:flex;gap:7px;flex-wrap:wrap}
+.choices button:hover{background:#f5faf9}
+.fields input{border:1px solid #6e9397;border-radius:4px;font:17px var(--sans);padding:8px;color:var(--ink);cursor:text}
+.fields input:invalid{border-color:var(--rust)}
+.report{padding:20px;background:white;border-radius:6px}
+#answer{font-size:1.22em}
+#detail{margin-top:.4em}
+#bars strong{float:right}
+#os{background:var(--rust)}
+#ls{background:var(--ink)}
+.notes details{margin:1.1em 0}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+.notes ol{margin-top:1em}
+@media screen and (max-width:680px){
+#price table,#market table{min-width:405px}
+#calculate{margin:1em -6px}
+}
+@media print{
+#choice article{font-size:18px}
+#market article{font-size:17.5px}
+#rush article{font-size:16px}
+#training article{font-size:17.5px}
+#price article,#shortage article{font-size:18px}
+#decision article{font-size:18px}
+#choice h2{font-size:1.45em}
+figure{margin:.6em 0}
+figure svg{width:85%;margin:auto}
+#rush article>p:last-child,#decision article>p:last-child{font-size:.84em}
+}
+
+#speed ul{padding-left:1.22em}
+@media print{#speed article{font-size:16.2px}#speed ul{margin:.5em 0 .8em}}
