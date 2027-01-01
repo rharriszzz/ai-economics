@@ -1,7 +1,21 @@
 """Compare observation orbits using the geometry and limits in Part 2."""
-from math import asin, cos, pi, radians, sin
+from math import asin, cos, isfinite, pi, radians, sin
 
 from power import Satellite, eclipse_fraction
+
+
+def alert_times(gap=60, processing=17, preparation=.8):
+    """Minutes to a message for a random ignition, before a common review time.
+
+    Compare an extra view halfway between looks and halving preparation time.
+    Assume immediate visibility and no missed detections.
+    """
+    if (not all(map(isfinite, (gap, processing, preparation))) or
+            min(gap, processing) < 0 or not 0 <= preparation <= 1):
+        raise ValueError("Use nonnegative times and a fraction for preparation")
+    saved = preparation * processing / 2
+    return dict(baseline=gap/2 + processing, faster=gap/2 + processing - saved,
+                extra_view=gap/4 + processing, equal_gap=4*saved)
 
 
 def compare(height, inclination, ascending_hour, payload_kw, array_kw=250,
@@ -45,6 +59,7 @@ def compare(height, inclination, ascending_hour, payload_kw, array_kw=250,
 
 
 if __name__ == "__main__":
+    print("Minutes to an alert before review, then the gap at parity", alert_times())
     scenarios = {
         "Original": compare(575, 97.7, 18, 0),
         "Fire": compare(575, 97.7, 18, 1),
@@ -60,4 +75,10 @@ if __name__ == "__main__":
         assert result["heat_kw"] <= reference["rejection_kw"]
         print(label, {k: round(v, 5) for k, v in result.items() if v is not None})
     served = scenarios["Morning 575"]["annual_fraction"]
+    morning = scenarios["Morning 575"]
+    extra = morning["solar_kw"] - 250
+    # A constant generator also displaces battery demand in eclipse.
+    continuous = Satellite().it_kw - morning["compute_kw"]
+    print(f"Generation gap: {extra:.2f} kW solar ({extra*1000/250:.1f} m²)"
+          f" or {continuous:.2f} kW continuously, {continuous*(1/.25-1):.2f} kW waste heat")
     print(f"Illustrative annual sales displaced at $3.50/hour: ${(1-served)*504576*3.5:,.0f}")

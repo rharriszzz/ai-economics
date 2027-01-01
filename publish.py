@@ -1,6 +1,8 @@
 """Build and check the three publications locally. GitHub Actions handles deployment."""
 from html.parser import HTMLParser
 from pathlib import Path
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -58,9 +60,26 @@ def verify(files):
                                        unquote(parsed.fragment) not in pages[target].ids):
                 raise ValueError((name, link))
     for name in ("index.html", "orbit/index.html", "capacity/index.html"):
+        links = {urljoin(BASE + name, link).removesuffix("index.html") for link in pages[name].links}
         for other in ("", "orbit/", "capacity/"):
-            if name != other + "index.html" and BASE + other not in pages[name].links:
+            if name != other + "index.html" and BASE + other not in links:
                 raise ValueError(f"{name} needs a link to {BASE + other}")
+
+
+def local_links(html, name):
+    """Keep navigation inside the assembled edition, including file:// previews.
+
+    The portable articles retain web links. Only anchors in the complete
+    site change. Canonical URLs, citation text and downloads stay intact.
+    """
+    def relative(match):
+        url = urlsplit(match[2])
+        path = url.path
+        if not path or path.endswith("/"):
+            path += "index.html"
+        target = posixpath.relpath(path, posixpath.dirname(name) or ".")
+        return match[1] + url._replace(path=target).geturl() + '"'
+    return re.sub(r'(<a\b[^>]*?\bhref=")' + re.escape(BASE) + r'([^"]*)"', relative, html)
 
 
 def assemble():
@@ -82,7 +101,11 @@ def assemble():
     for name, source in files.items():
         target = SITE / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        if name.endswith(".html"):
+            target.write_text(local_links(source.read_text(encoding="utf-8"), name), encoding="utf-8")
+        else:
+            shutil.copyfile(source, target)
+    verify({name: SITE / name for name in files})
     print(f"Checked and staged {len(files)} public files in {SITE}")
 
 

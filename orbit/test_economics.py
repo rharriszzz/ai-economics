@@ -38,6 +38,22 @@ class CostTests(unittest.TestCase):
         self.assertAlmostEqual(cheaper["space"] / base["space"],
                                (1 - cost_saving) / (1 - lost_hours))
 
+    def test_construction_and_energy(self):
+        case = Case()
+        ref = case.evaluate(self.site)
+        self.assertEqual(round(ref["facility_per_year"]), 259_989)
+        self.assertAlmostEqual(ref["energy_per_year"], 123_406.5)
+        avoided = (ref["facility_per_year"] + ref["energy_per_year"]) * factor(5, .1)
+        self.assertAlmostEqual(avoided, ref["build_limit"] + case.mass * case.launch)
+        self.assertEqual(round(ref["parity_kw"], 1), 221.5)
+        self.assertEqual(round(100*(1-ref["parity_kw"]/250), 1), 11.4)
+        match = replace(case, ground_capacity_kw=ref["parity_kw"]).evaluate(self.site)
+        self.assertAlmostEqual(match["ground"], match["space"])
+        self.assertAlmostEqual(match["parity_kw"], ref["parity_kw"])
+        ride = case.mass * case.launch / (1000 * case.mw)
+        self.assertEqual(ride / case.years, 760)
+        self.assertEqual(round(ride / factor(case.years, case.rate)), 1002)
+
     def test_article_table(self):
         for capacity, ground, limits in [(175, 3.12, [121, 27, -63]), (250, 3.34, [248, 147, 51])]:
             for loss, limit in zip([0, .03, .06], limits):
@@ -52,6 +68,17 @@ class CostTests(unittest.TestCase):
                     else:
                         free = replace(case, launch=0).evaluate(self.site)
                         self.assertGreater(free["space"], free["ground"])
+                        self.assertEqual(round(case.build - free["build_limit"]), 208_163)
+
+    def test_cost_of_power_at_parity(self):
+        for launch, kw, cents in [(200, 175, 10.91), (500, 175, 25.84), (500, 250, 19.52)]:
+            offer = Case(launch=launch, ground_capacity_kw=kw)
+            result = offer.evaluate(self.site)
+            price = result["parity_power_price"]
+            self.assertEqual(round(100 * price, 2), cents)
+            matched = replace(self.site, electricity_per_kwh=price)
+            self.assertAlmostEqual(offer.evaluate(matched)["flat_price_gap"], 0)
+        self.assertEqual(round(result["space"], 3), 3.775)
 
     def test_ground_capacity_can_reverse_result(self):
         case = Case(launch=100, loss=.03)
@@ -67,6 +94,7 @@ class CostTests(unittest.TestCase):
         result = Case(years=3, ground_years=3).evaluate(self.site)
         self.assertEqual(round(result["space"], 2), 4.92)
         self.assertEqual(round(result["ground"], 2), 4.32)
+        self.assertEqual(round(result["build_limit"] + Case().mass * Case().launch), 953449)
 
     def test_profit_and_price_decline(self):
         for loss, expected in [(0, 471_913), (.06, -214_875)]:

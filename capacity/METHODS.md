@@ -54,6 +54,33 @@ cache state. These thresholds are experiments. The data supply no GPU
 availability, power, prices, rejected orders or geographic matches to grid
 events. No annual premium hours were inferred from this week.
 
+The duration table in the article uses `duration_groups`. A run of 15
+minutes contributes all its excess to the denominator and nothing to the
+numerator. A run of 16 contributes the excess in minute 16 to the numerator.
+The two runs over an hour supply 79,548 of the 153,708 late arrivals.
+
+In `dispatch`, setup starts at the beginning of a busy minute, granting
+the dispatcher knowledge of that minute’s total. An active dispatch
+continues through at most `grace` consecutive minutes at or below the
+line, whether setting up or ready. The next quiet minute releases it.
+Each ready minute counts once, even if quiet. There is no queue, charge
+for a failed start or upper limit on help. The May 13 dip at 15:10 UTC
+separates spells of 72 and 45 minutes in the first row.
+
+| Quiet minutes tolerated | Starts | Ready minutes | Of which quiet | Excess while ready |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 244 | 258 | 0 | 153,708 |
+| 1 | 142 | 533 | 44 | 248,133 |
+
+With `completed_only=True`, the decision at the start of each minute uses
+the *previous* minute’s count for both starting and standing down. Treat
+the minute before the sample as quiet. Excess always belongs to the
+current minute. Starts and total ready minutes are unchanged in this week,
+but the two policies now spend 13 and 55 ready minutes, respectively,
+without excess. The counts while ready fall to 147,936 and 244,421.
+The threshold in both tests still uses the entire sample. It is a fixed
+capacity for this replay, not an estimate made live.
+
 ## A buyer with a deadline
 
 The four quotes are list-price scenarios recorded on December 26, 2026.
@@ -114,6 +141,14 @@ three hours each sell 432 GPU-hours if staggered. If simultaneous on one
 satellite, only 216 GPU-hours can be supplied on time. Reserve another
 machine or agree on which call may be refused. The calculator assumes
 nonoverlapping bookings and estimates no probability of a collision.
+
+In the final comparison, `single_order` holds paid hours at 80% and
+assumes immediate switching. The annual shortfall for N satellites is
+N × 72 × 7,008 × (orbital cost − ground rate). The one order contributes
+64 × 504 × (premium price − ground rate) once across the whole fleet.
+Divide the fleet shortfall by 32,256 and add the ground rate to find the
+required premium price. At N = 2 this is about \$7.95. The exercise values
+a fixed quantity of demand. It does not predict an auction clearing price.
 
 ## When the network is a small part of the job
 

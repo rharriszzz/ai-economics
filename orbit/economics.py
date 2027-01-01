@@ -55,12 +55,12 @@ class Case:
         capacity = self.mw if self.ground_capacity_kw is None else self.ground_capacity_kw / 1000
         if capacity < self.mw:
             raise ValueError("Ground capacity must cover the average IT load")
-        ground_annual = (
-            self.computer / factor(self.ground_years, self.rate)
-            + capacity * site.facility_per_mw / factor(15, self.rate)
-            + self.mw * (site.operations_per_mw_year
-                         + 8_760_000 * site.pue * site.electricity_per_kwh)
-        )
+        cost_per_kw = site.facility_per_mw / (1000 * factor(15, self.rate))
+        facility = 1000 * capacity * cost_per_kw
+        meter_kwh = self.mw * 8_760_000 * site.pue
+        energy = meter_kwh * site.electricity_per_kwh
+        ground_annual = (self.computer / factor(self.ground_years, self.rate)
+                         + facility + energy + self.mw * site.operations_per_mw_year)
         ground = ground_annual / (h * self.ground_utilization)
         first_hours = h * self.utilization
         hours = first_hours * factor(self.years, self.rate, 1 - self.loss)
@@ -70,9 +70,15 @@ class Case:
         delivery = self.mass * self.launch
         total = fixed + self.build + delivery
         extra = total - ground * hours
+        # Solve separately for a different construction charge or power price.
+        additional_annual = extra / hours * h * self.ground_utilization
         return dict(
             ground=ground,
             space=total / hours,
+            facility_per_year=facility,
+            energy_per_year=energy,
+            parity_power_price=site.electricity_per_kwh + additional_annual / meter_kwh,
+            parity_kw=1000 * capacity + additional_annual / cost_per_kw if cost_per_kw else None,
             build_limit=ground * hours - fixed - delivery,
             launch_limit=(ground * hours - fixed - self.build) / self.mass,
             flat_price_gap=extra / hours,
@@ -128,6 +134,16 @@ def main():
               f" {result['build_limit']:12,.0f} {result['launch_limit']:10.1f}"
               f" {result['early_premium']:17.3f}")
     print("Each maximum holds the other inputs fixed. Negative means parity fails even at zero.")
+    ref = case.evaluate(SITES["reference"])
+    print(f"Reference ground charges/year: building ${ref['facility_per_year']:,.2f},"
+          f" energy ${ref['energy_per_year']:,.2f}")
+    print(f"Ground capacity at equal cost: {ref['parity_kw']:.2f} kW"
+          " (below mean load is infeasible)")
+    print(f"Alternatively, ground power price at equal cost: "
+          f"{100 * ref['parity_power_price']:.2f} cents/kWh")
+    ride = case.mass * case.launch / (1000 * case.mw)
+    print(f"Launch per mean IT kW-year: straight-line ${ride/case.years:.2f},"
+          f" annualized ${ride/factor(case.years, case.rate):.2f}")
     print(f"Break-even year-one rate with {case.decline:.1%} annual price decline"
           f" = {result['first_price']:.3f}")
     print(f"Orbital net present value at {case.price:.2f} in year one"

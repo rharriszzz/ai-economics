@@ -68,6 +68,16 @@ def orders():
         ('Nebius on demand', 8.50), ('Nebius spot minimum', .99)]}
 
 
+def single_order(satellites, rate=7.69):
+    """One 64-GPU order displaces ordinary revenue once, however many suppliers bid."""
+    if type(satellites) is not int or satellites < 1 or not isfinite(rate) or rate < 0:
+        raise ValueError('Use a positive fleet size and a nonnegative price')
+    hours = 64 * 21 * 24
+    gap = satellites * MACHINE.gpus * .8 * HOURS * (SPACE - GROUND)
+    premium = hours * (rate - GROUND)
+    return dict(gap=gap, premium=premium, balance=premium-gap, floor=GROUND+gap/hours)
+
+
 if __name__ == '__main__':
     print('Ground and orbit dollars per paid hour', GROUND, SPACE)
     print('21 days', orders())
@@ -82,6 +92,8 @@ if __name__ == '__main__':
         print(seconds, [practice(seconds, gbps=speed) for speed in (100, 8)])
     print('Minimum annual retainer at the ground usage rate',
           (SPACE-GROUND) * .8 * HOURS * MACHINE.gpus)
+    for n in (1, 2):
+        print(n, 'satellite(s), one premium order:', single_order(n))
     print('Compute seconds, trips, extra time in low Earth orbit and at lunar distance')
     for seconds, trips in ((.2,1), (10,1), (10,25), (10,100)):
         print(seconds, trips, f'{added_time(seconds,trips):.2%}',

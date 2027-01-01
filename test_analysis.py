@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import unittest
 
-from analysis import Campus, annual_charge, growth_needed, saving_per_case
+from analysis import A100_EUR, Campus, annual_charge, billing_mw, growth_needed, saving_per_case
 
 ROOT = Path(__file__).resolve().parent
 
@@ -29,6 +29,9 @@ class ArticleTests(unittest.TestCase):
         self.assertAlmostEqual(value, 4-40/11.5)
         self.assertEqual(round(value-.30,2),.22)
         self.assertEqual(round(value*.5-.30,2),-.04)
+        self.assertAlmostEqual(.30/value, .575)
+        self.assertAlmostEqual(567/5000, .1134)
+        self.assertEqual(round(100*3.19/7.69, 1), 41.5)
 
     def test_charge(self):
         self.assertEqual(annual_charge(100,0,5),20)
@@ -50,6 +53,36 @@ class ArticleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Campus(**params)
 
+    def test_sell_or_relet(self):
+        self.assertEqual((A100_EUR[3], A100_EUR[6], sum(A100_EUR)), (8750, 4600, 52900))
+        site = Campus()
+        r = site.renewal()
+        self.assertEqual(round(r["net_sale"]), 941_265_948)
+        self.assertEqual(round(r["later_rent"]), 814)
+        self.assertEqual(round(r["power_price"]*100, 1), 13.1)
+        # Price both choices independently with the equipment paid up front.
+        for discount in (0, .1):
+            site = Campus(discount=discount)
+            c = site.costs()
+            r = site.renewal()
+            run = c["annual"] - c["hardware"]
+            def margin(rent, year):
+                return (rent*c["sold_kw_months"] - run)/(1+discount)**year
+            first = sum(margin(1000, t) for t in range(1, 4))
+            last = sum(margin(r["later_rent"], t) for t in (4, 5))
+            self.assertAlmostEqual(first + last, 2.5e9, places=4)
+            self.assertAlmostEqual(first + r["net_sale"]/(1+discount)**3, 2.5e9, places=4)
+            flat = Campus(discount=discount, price_kwh=r["power_price"])
+            self.assertAlmostEqual(flat.costs()["price_kw_month"], 1000)
+        with self.assertRaises(ValueError):
+            site.renewal(first_years=5)
+
+    def test_demand_charge(self):
+        self.assertEqual(billing_mw(115, 60, 60), 97.5)
+        self.assertEqual(billing_mw(115, 60, 115), 97.75)
+        self.assertEqual(billing_mw(150, 60, 60), 127.5)
+        self.assertEqual(billing_mw(115, 110, 115), 110)
+
     def test_interactive_edition(self):
         text = (ROOT/"ai-economics.html").read_text(encoding="utf-8")
         self.assertEqual(text.count("<section "),6)
@@ -60,10 +93,16 @@ class ArticleTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(data), (ROOT/name).read_bytes())
         bibliography = (ROOT/"references.bib").read_text(encoding="utf-8")
         urls = set(re.findall(r"url = \{([^}]+)\}",bibliography))
-        self.assertEqual(len(urls),26)
-        self.assertIn('https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html', urls)
-        self.assertIn('Revised 31 December 2026', text)
-        article = text.split("<main>")[1].split("</main>")[0]
+        self.assertEqual(len(urls),30)
+        self.assertIn("https://auktionspunkt.de/auction/218-high-performance-hardware/", urls)
+        self.assertIn('Revised 1 January 2027', text)
+        self.assertIn('PDF snapshot of 31 December 2026', text)
+        self.assertNotIn('citation_pdf_url', text)
+        article = text.split('<div class="prose">')[1].split("</article>")[0]
+        self.assertGreater(article.index('id="test"'), article.index('id="outlook"'))
+        self.assertIn("€52,900", article)
+        self.assertIn("$941 million", article)
+        self.assertIn("$814 per sold kilowatt", article)
         self.assertEqual(urls,{url.split("#")[0] for url in re.findall(r'href="(https:[^"]+)"',article)})
         self.assertNotIn("file://",text)
 
@@ -79,3 +118,15 @@ class ArticleTests(unittest.TestCase):
             self.assertEqual((dist/asset).read_bytes(), (ROOT/asset).read_bytes())
         self.assertEqual((dist/"index.html").read_bytes(), (ROOT/"ai-economics.html").read_bytes())
         self.assertIn('href="ai-economics.pdf"', (dist/"index.html").read_text(encoding="utf-8"))
+
+    def test_local_preview_keeps_published_metadata(self):
+        from publish import BASE, local_links
+        canonical = f'<link rel="canonical" href="{BASE}orbit/">'
+        other = '<a href="https://github.com/rharriszzz/ai-economics">Repository</a>'
+        html = (canonical + f'<a href="{BASE}capacity/#rush">Rushes</a>'
+                + f'<a href="{BASE}">{BASE}</a>' + other)
+        self.assertEqual(local_links(html, 'orbit/index.html'),
+                         canonical + '<a href="../capacity/index.html#rush">Rushes</a>'
+                         + f'<a href="../index.html">{BASE}</a>' + other)
+        self.assertEqual(local_links(f'<a href="{BASE}orbit/#series">Articles</a>', 'index.html'),
+                         '<a href="orbit/index.html#series">Articles</a>')

@@ -52,6 +52,17 @@ class Run:
         """Dollars per vehicle, including any allocated development spending."""
         return self.components() + self.other + self.development / self.units
 
+    def redesign(self, reset_share):
+        """Mean build if changed components start over halfway through the run.
+
+        The same component cost and learning curve apply on both designs.
+        Charge development once. No additional tooling cost is assumed.
+        """
+        if self.units % 2 or not 0 <= reset_share <= 1:
+            raise ValueError("Use two equal batches and a reset share from 0 to 1")
+        half = replace(self, units=self.units // 2)
+        return self.build() + reset_share * (half.components() - self.components())
+
     def required_reduction(self, budget):
         """Smallest learning rate that puts the average build within budget."""
         if replace(self, reduction=0).build() <= budget:
@@ -91,6 +102,19 @@ def main():
               f" {example.build():13,.0f} {result['space']:11.4f} {result['launch_limit']:17.2f}")
 
     print(f"Selected reduction {run.reduction:.2%}, mean build {run.build():,.0f}")
+    if run.units % 2 == 0:
+        half = run.redesign(1)
+        budget = run.economics(Case(launch=100))["build_limit"]
+        print(f"Unchanged design, first half ${half:,.0f}, second ${2*run.build()-half:,.0f}")
+        print(f"At $100/kg, limit ${budget:,.0f}, full restart adds ${half-run.build():,.0f}")
+        if half > run.build():
+            print(f"Share at parity (outside 0–100% means no crossing): "
+                  f"{(budget-run.build())/(half-run.build()):.2%}")
+        parts = power_and_cooling()
+        if run.subtotal == parts["total"]:
+            solar = parts["solar"] / run.subtotal
+            print(f"Only solar restarts ${run.redesign(solar):,.0f},"
+                  f" only cooling ${run.redesign(1-solar):,.0f}")
     for key, values in (("start", (1_000, 13_888, 100_000, 1_000_000)),
                         ("units", (13_888, 100_000, 250_000, 500_000, 1_000_000)),
                         ("fixed_share", (.25, .5))):

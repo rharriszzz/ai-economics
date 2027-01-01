@@ -3,34 +3,37 @@ from html import escape
 from pathlib import Path
 import re
 import shutil
-
-from markdown_it import MarkdownIt
+import sys
 
 from citations import article_bib, connect_topics, sources
 from experiments import interactive
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SITE = "https://rharriszzz.github.io/ai-economics/orbit/"
-REPO = "https://github.com/rharriszzz/ai-economics"
+sys.path.insert(0, str(ROOT.parent))
+from reading import (MARKDOWN, MODIFIED, REPO, REVEAL, REVISED, SITE as COLLECTION,
+                     header, tables, title_block, tool)
+from phone_figures import FIGURES
+
+SITE = COLLECTION + "orbit/"
 CHAPTERS = [
     ("README.md", "cost.html", "Cost per useful hour",
-     "Halving the launch price saves about 5% of the total cost. How long do the computers have to last?"),
+     "Halve the launch bill and lose 3% of the computer’s remaining capacity each year. Which matters more?"),
     ("POWER.md", "power.html", "Power and cooling",
-     "Size a radiator for 175 kW of computing, then see what happens when the satellite flies into shadow."),
+     "NASA saved a weather mission by turning the radar off in darkness. How much would an AI operator pay to stay open at night?"),
     ("WORKLOADS.md", "workloads.html", "Training or inference?",
-     "A text request takes a few kilobytes. A training update can take hundreds of gigabytes. Which jobs work best in orbit?"),
+     "The shortest follow-up question can leave the next computer with gigabytes of reading to catch up on."),
     ("HARDWARE.md", "space-hardware.html", "Space hardware",
-     "A custom chip runs hotter and lasts longer. How much speed can it give up before a standard computer wins?"),
+     "One computer can withstand radiation. Another can answer more questions before it wears out. The launch contract may decide between them."),
     ("SCALE.md", "scale.html", "Mass production",
-     "Compare the price of the millionth satellite with the average over the entire order. How fast must costs fall?"),
+     "The millionth spacecraft meets the target. The order misses it. Lockheed’s airplane factory offers a clue to what happens after a redesign."),
 ]
 MISSIONS = ("MISSIONS.md", "missions.html", "Observation missions",
-            "Add a fire detector or a radar. How do orbit, battery size and time to alert change?")
+            "A California wildfire was visible from orbit within a minute of the first glow on camera. Firefighters were dispatched before the satellite alarm.")
 LUNAR = ("LUNARLINK.md", "lunarlink.html", "Lunarlink",
-         "What SpaceX proposed, where lunar AI might run and how long a job takes when it keeps calling Earth.")
+         "A relay can see around the Moon. Can it get an answer from Earth before a rover works out what to do for itself?")
 GUIDE = ("REFERENCES.md", "references.html", "Research guide",
-         "Compare 21 papers with the models and download the annotated reading guide and references.")
+         "Flight tests, operating records and engineering studies behind the articles.")
 PLANS = ("PLANS.md", "plans.html", "Open questions",
          "Which measurements and purchasing decisions could change the answer?")
 METHODS = ("METHODS.md", "methods.html", "Methods and sources",
@@ -40,28 +43,28 @@ DEST = {source: page for source, page, *_ in PAGES}
 CHARTS = ("cost.svg", "sunlight.svg", "bandwidth.svg", "hardware.svg", "scale.svg")
 DOWNLOADS = ("references.bib", "reading-guide.pdf", "lunarlink.pdf")
 ASSETS = ("style.css", "orbit.svg", "mark.svg")
-MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
+TOOLS = {
+    "scale.html": ("production", "Price a production run"),
+    "missions.html": ("mission", "Compare instruments and orbits"),
+    "lunarlink.html": ("delay", "Compare response times"),
+}
 
 
 def edition(page):
-    return ("31 December 2026" if page == LUNAR[1] else
-            "22 December 2026, revised 31 December 2026")
+    issued = "31 December 2026" if page == LUNAR[1] else "22 December 2026"
+    return f"{issued}, revised {revision(page)}"
 
 
-def header():
-    return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap">
-<a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Orbital inference</a>
-<nav aria-label="Site"><a href="./#series">Articles</a><a href="references.html">References</a>
-<a href="hardware.html">Calculator</a><a href="{REPO}/tree/main/orbit">GitHub ↗</a></nav>
-</div></header>"""
+def revision(page):
+    return "31 December 2026" if page == PLANS[1] else REVISED
 
 
 def footer():
     return f"""<footer class="end"><div class="wrap">
-<a href="https://rharriszzz.github.io/">Richard Harris · All projects ↗</a>
-<a href="https://rharriszzz.github.io/ai-economics/">AI economics</a><a href="https://rharriszzz.github.io/ai-economics/capacity/">Capacity study</a><a href="plans.html">Open questions</a>
-<a href="methods.html">Assumptions and sources</a><a href="{REPO}/tree/main/orbit">Source code ↗</a>
+<a href="index.html#series">All articles</a>
+<a href="references.html">Research guide</a><a href="methods.html">Methods</a>
+<a href="plans.html">Open questions</a><a href="hardware.html">Hardware calculator</a>
+<a href="{REPO}/tree/main/orbit">GitHub</a><a href="https://rharriszzz.github.io/">All projects</a>
 </div></footer>"""
 
 
@@ -73,10 +76,8 @@ def document(page, title, description, content):
 <meta name="citation_author" content="Harris, Richard">
 <meta name="citation_title" content="{escape(title)}">
 <meta name="citation_publication_date" content="2026/12/{'31' if page == LUNAR[1] else '22'}">
-<meta property="article:modified_time" content="2026-12-31">
+<meta property="article:modified_time" content="{'2026-12-31' if page == PLANS[1] else MODIFIED}">
 <meta name="citation_public_url" content="{url}">"""
-        if page == LUNAR[1]:
-            metadata += f'\n<meta name="citation_pdf_url" content="{SITE}lunarlink.pdf">'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -95,7 +96,7 @@ def document(page, title, description, content):
 </head>
 <body>
 {header()}
-<main id="main"{' class="lunar"' if page == LUNAR[1] else ''}>{content}</main>
+<main id="main">{content}</main>
 {footer()}
 </body>
 </html>
@@ -103,55 +104,47 @@ def document(page, title, description, content):
 
 
 def home():
+    stories = [
+        (COLLECTION, "Data centers", "Who pays for the next AI data center?",
+         "Eight old graphics cards go to auction in Munich. What could a developer recover on $2.5 billion of equipment?"),
+        (COLLECTION + "capacity/", "Computing capacity", "Could AI satellites be the peaker plants of computing?",
+         "The typical rush in a week of Azure traffic lasted two minutes. Nearly half the excess requests came after minute fifteen."),
+    ]
+    for source, url, label, description in CHAPTERS + [MISSIONS, LUNAR]:
+        title = (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
+        stories.append((url, label, title, description))
     cards = []
-    for number, (_, url, label, summary) in enumerate(CHAPTERS, 1):
+    for index, (url, label, title, description) in enumerate(stories):
+        if index == 2:
+            cards.append('<h3>Orbital Inference</h3>')
         cards.append(f"""<a class="chapter" href="{url}">
-<span class="eyebrow">Part 0{number}</span><h3>{label} <span aria-hidden="true">↗</span></h3>
-<p>{escape(summary)}</p></a>""")
+<span class="eyebrow">{escape(label)}</span>
+<strong>{escape(title)}</strong><span>{escape(description)}</span></a>""")
     content = f"""
 <section class="cover"><div class="wrap">
-<div class="intro"><p class="eyebrow">A study by Richard Harris</p>
+<div class="intro"><p class="eyebrow">Orbital Inference · Richard Harris</p>
 <h1>Could AI cost <em>less in orbit?</em></h1>
 <p>Take one computer, give it five years in space and count the answers it can sell.
 What would it take to beat a data center on Earth?</p>
-<div class="actions"><a class="button" href="cost.html">Read part one <span aria-hidden="true">→</span></a>
-<a class="text" href="hardware.html">Try the calculator</a></div></div>
-<img class="spacecraft" src="orbit.svg" width="960" height="600" alt="Concept illustration of a satellite with solar arrays and radiators crossing Earth's curved horizon.">
+<a href="cost.html">Read the cost comparison →</a></div>
+<img class="spacecraft" src="orbit.svg" width="960" height="600" alt="Concept illustration of a satellite with solar arrays and radiators crossing Earth’s horizon.">
 </div></section>
-<a class="lunar-feature wrap" href="lunarlink.html">
-<span class="eyebrow">Research note · 31 December 2026</span>
-<strong>Does Lunarlink put AI on the Moon? <span aria-hidden="true">→</span></strong>
-<span>{LUNAR[3]}</span></a>
-<div class="collection wrap"><a href="https://rharriszzz.github.io/ai-economics/capacity/">Could AI satellites be the peaker plants of computing? →</a>
-<a href="https://rharriszzz.github.io/ai-economics/">Who pays for the next AI data center? →</a></div>
 <section class="wrap series" id="series" aria-labelledby="contents">
-<div class="section-title"><h2 id="contents">The five articles</h2>
-<a href="cost.html#three-videos">Three videos to watch →</a></div>
-<div class="chapters">{''.join(cards)}
-<a class="chapter companion" href="missions.html"><span class="eyebrow">Research note</span>
-<h3>Observation missions <span aria-hidden="true">↗</span></h3>
-<p>{MISSIONS[3]}</p></a></div>
-<div class="resources"><a href="references.html">Guide to 21 papers</a>
+<h2 id="contents">AI Economics</h2>
+<div class="chapters">{''.join(cards)}</div>
+<nav class="resources" aria-label="Further reading"><a href="references.html">Research guide</a>
 <a href="methods.html">Methods and sources</a><a href="plans.html">Open questions</a>
-<a href="references.html#how-to-cite-this-work">Cite the series</a></div>
-</section>
-<section class="wrap experiment"><div><p class="eyebrow">Try the comparison</p>
-<h2>Which computer would you fly?</h2>
-<p>A custom machine can shrink its radiator, but it may answer fewer questions per second.
-Change the inputs to see where the cheaper option changes.</p>
-<a class="button" href="hardware.html">Open calculator →</a>
-</div><a class="preview" href="hardware.svg"><img src="hardware.svg" alt="Break-even premiums for two radiator temperatures. Open full-size chart." width="1000" height="520"></a></section>
-<div class="wrap note">These scenarios use hypothetical prices and failure rates. The
-<a href="methods.html">methods</a> distinguish design specifications from modeling assumptions.
-This independent analysis and its code were developed with AI assistance.</div>
-"""
+<a href="cost.html#three-videos">Three videos</a>
+<a href="references.html#how-to-cite-this-work">Cite the series</a></nav>
+<p class="note">Independent analysis and code by Richard Harris, prepared with AI assistance.</p>
+</section>"""
     return document("index.html", "Could AI cost less in orbit?",
-                    "Five articles, a research guide and calculators comparing the cost of running AI in orbit and on Earth.", content)
+                    "The AI Economics collection. A data center on Earth, a week of AI traffic and seven articles about computing in space.", content)
 
 
 def local_url(url):
     if url.startswith(SITE):
-        return url[len(SITE):] or "./"
+        return url[len(SITE):] or "index.html"
     source, _, fragment = url.partition("#")
     if source in DEST:
         return DEST[source] + ("#" + fragment if fragment else "")
@@ -174,11 +167,12 @@ def article(entry, bib, bibliography):
     tokens = MARKDOWN.parse(body)
     sections = []
     for i, token in enumerate(tokens):
-        if token.type == "heading_open" and token.tag == "h2":
+        if token.type == "heading_open" and token.tag in ("h2", "h3"):
             name = tokens[i + 1].content
             anchor = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
             token.attrSet("id", anchor)
-            sections.append(f'<a href="#{anchor}">{escape(name)}</a>')
+            if token.tag == "h2":
+                sections.append(f'<a href="#{anchor}">{escape(name)}</a>')
         for child in token.children or []:
             if child.type == "link_open":
                 url = local_url(child.attrGet("href"))
@@ -186,55 +180,44 @@ def article(entry, bib, bibliography):
                 if url.endswith((".bib", ".ris")):
                     child.attrSet("download", url)
     prose = MARKDOWN.renderer.render(tokens, MARKDOWN.options, {})
-    prose = prose.replace("<table>", '<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>')
-    prose = prose.replace("</table>", "</table></div>")
-    prose = re.sub(r'<p>(<img src="([^"]+\.svg)"[^>]+>)</p>',
-                   r'<figure><a href="\2">\1</a><figcaption>Open chart at full size ↗</figcaption></figure>', prose)
-    if "<!-- interactive -->" in prose:
-        prose = prose.replace("<!-- interactive -->", interactive(page))
+    prose = tables(prose)
+    def figure(match):
+        image, path, caption = match.groups()
+        small = FIGURES[path]()
+        return (f'<figure><a href="{path}" aria-label="Full-size chart. {caption}">'
+                f'{image}{small}</a><figcaption>{caption}</figcaption></figure>')
+
+    prose = re.sub(r'<p>(<img src="([^"]+\.svg)" alt="([^"]*)"[^>]*>)</p>', figure, prose)
+    if page in TOOLS:
+        target, name = TOOLS[page]
+        if prose.count("<!-- interactive -->") != 1:
+            raise ValueError(f"Check calculator position in {source}")
+        prose = prose.replace("<!-- interactive -->", tool(interactive(page), name))
+        sections.append(f'<a class="js" href="#{target}">{name}</a>')
     if entry == GUIDE:
         prose = connect_topics(prose) + bibliography
         sections.append('<a href="#bibliography">Bibliography</a>')
     sections.append('<a href="#cite">Cite this page</a>')
     index = PAGES.index(entry)
-    kicker = f"Part 0{index + 1} / {label}" if entry in CHAPTERS else label
+    kicker = f"Orbital Inference · {index + 1} / {len(CHAPTERS)}" if entry in CHAPTERS else label
     previous = PAGES[index - 1] if index else None
     next_page = PAGES[(index + 1) % len(PAGES)]
     before = (f'<a href="{previous[1]}">← {previous[2]}</a>' if previous else
-              '<a href="./#series">← All articles</a>')
-    cta = {
-        "HARDWARE.md": '<a class="button" href="hardware.html">Try the calculator →</a>',
-        "SCALE.md": '<a class="button" href="#production">Price a production run ↓</a>',
-        "MISSIONS.md": '<a class="button" href="#mission">Compare orbits ↓</a>',
-        "LUNARLINK.md": '<div class="lunar-links"><a class="button" href="#delay">Compare response times ↓</a><a href="lunarlink.pdf">Read the PDF</a></div>',
-    }.get(source, "")
+              '<a href="index.html#series">← All articles</a>')
     content = f"""
-<div class="reading wrap">
-<aside><nav aria-label="On this page"><div class="eyebrow">On this page</div>
-{''.join(sections)}
-<a class="source" href="{REPO}/blob/main/orbit/{source}">View on GitHub ↗</a></nav></aside>
-<article><div class="eyebrow">{kicker}</div>
-<div class="edition">Richard Harris · {edition(page)}</div>
-<h1>{escape(title)}</h1>
-{cta}
+<article class="reading">
+{title_block(title, kicker, edition(page), sections)}
 <div class="prose">{prose}
 <details id="cite"><summary>Cite this page</summary>
 <p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, {edition(page)}.
 <a href="{SITE}{page}">{SITE}{page}</a></p>
 <pre><code>{escape(bib)}</code></pre>
-<a href="articles.bib" download>Download the series in BibTeX</a> ·
-<a href="references.html#how-to-cite-this-work">Sources and code</a>
+<a href="articles.bib" download>Series BibTeX</a> ·
+<a href="references.html#how-to-cite-this-work">Sources and code</a> ·
+<a href="{REPO}/blob/main/orbit/{source}">Article on GitHub</a>
 </details></div>
 <nav class="next" aria-label="Continue reading">{before}<a href="{next_page[1]}">{next_page[2]} →</a></nav>
-</article></div>
-<script>
-function showCitation() {{
-  const item = document.getElementById(location.hash.slice(1));
-  if (item instanceof HTMLDetailsElement) item.open = true;
-}}
-window.addEventListener("hashchange", showCitation);
-showCitation();
-</script>"""
+</article>{REVEAL}"""
     return document(page, title, description, content)
 
 
@@ -275,7 +258,11 @@ def build(output):
         for name in names:
             if (folder / name).is_symlink():
                 raise ValueError(f"Unexpected symlink for {name}")
-            shutil.copyfile(folder / name, output / name)
+            if name == "style.css":
+                css = (ROOT.parent / name).read_text(encoding="utf-8") + (folder / name).read_text(encoding="utf-8")
+                (output / name).write_text(css, encoding="utf-8")
+            else:
+                shutil.copyfile(folder / name, output / name)
     print(f"Built {len(pages)} pages and {len(allowed)-len(pages)} assets.")
 
 

@@ -8,7 +8,7 @@ from xml.etree import ElementTree
 
 from figure import bandwidth, sunlight
 from power import RADIUS, Satellite, blackbody, eclipse_fraction, upgrade_budgets
-from workloads import Training, cost_with_pauses, max_pause, request_mbps
+from workloads import Training, cache_bytes, cost_with_pauses, max_pause, request_mbps
 
 
 class PowerTests(unittest.TestCase):
@@ -35,6 +35,22 @@ class PowerTests(unittest.TestCase):
         ideal = replace(sat, auxiliary_kw=0, efficiency=1).balance()
         self.assertAlmostEqual(ideal["required_solar_kw"], 224.43, places=2)
         self.assertEqual(ideal["required_heat_kw"], 175)
+
+    def test_daylight_priority(self):
+        sat = Satellite()
+        row = sat.favor_sunlight()
+        self.assertEqual(round(row["average_it_kw"], 1), 147.2)
+        self.assertEqual(round(row["eclipse_it_kw"], 1), 48.7)
+        self.assertEqual(round(row["battery_kwh"], 1), 22.5)
+        self.assertEqual(round(sat.balance()["it_kw"], 1), 144.8)
+        f = sat.balance()["shadow"]
+        self.assertAlmostEqual((row["eclipse_it_kw"] + 15)*f, 20*.9*(1-f))
+        ideal = replace(sat, efficiency=1)
+        self.assertAlmostEqual(ideal.balance()["it_kw"], ideal.favor_sunlight()["average_it_kw"])
+        self.assertAlmostEqual(replace(sat, solar_kw=250).favor_sunlight()["average_it_kw"], 175)
+        self.assertIsNone(replace(sat, solar_kw=190).favor_sunlight())
+        self.assertIsNone(replace(sat, faces=1).favor_sunlight())
+        self.assertEqual(sat.favor_sunlight(pi)["average_it_kw"], 175)
 
     def test_faces_and_absorbed_heat(self):
         self.assertAlmostEqual(blackbody(50), 618.34, places=2)
@@ -78,6 +94,15 @@ class PowerTests(unittest.TestCase):
 
 
 class WorkloadTests(unittest.TestCase):
+    def test_conversation_handoff(self):
+        self.assertEqual(cache_bytes(1), 327_680)
+        self.assertEqual(cache_bytes(), 2_684_354_560)
+        self.assertEqual(round(cache_bytes()*8/100e9, 3), .215)
+        self.assertEqual(round(cache_bytes()*8/100e6), 215)
+        self.assertEqual(cache_bytes(0), 0)
+        with self.assertRaises(ValueError):
+            cache_bytes(-1)
+
     def test_request_payload(self):
         self.assertEqual(request_mbps(100, 8), 6.4)
         self.assertEqual(request_mbps(100, 4), 3.2)

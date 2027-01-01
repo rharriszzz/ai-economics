@@ -79,6 +79,18 @@ class DesignTests(unittest.TestCase):
         self.assertIsNone(self.study.limits(self.candidate, 1)["loss"])
         self.assertEqual(self.study.limits(self.candidate, 20)["loss"], 1)
 
+    def test_heat_left_on_cool_panel(self):
+        quote = Design()
+        for per_m2, rival, expected in ((2000, "Standard in orbit", 7.32),
+                                        (5040, "Selective protection", 12.94)):
+            study = Study(per_m2=per_m2)
+            target = study.alternatives()[rival]
+            cap = study.limits(quote, target)["premium"]
+            share = (cap - quote.premium) / study.savings(quote)
+            self.assertEqual(round(100*share, 2), expected)
+            self.assertAlmostEqual(study.rate(replace(quote, cool_share=share)), target)
+            self.assertGreater(study.rate(replace(quote, cool_share=.13)), target)
+
     def test_invalid_inputs(self):
         for arg in (dict(speed=0), dict(loss=-.01), dict(panel_c=-100),
                     dict(cool_share=1.01), dict(premium=float("nan"))):

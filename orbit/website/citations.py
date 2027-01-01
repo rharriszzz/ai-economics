@@ -17,6 +17,9 @@ TOPICS = {
     "public-claims-and-emissions": (18, 19, 20, 21),
     "manufacturing-sources": (23, 24, 25, 26),
     "lunarlink-sources": tuple(range(27, 38)),
+    "evidence-from-the-field": tuple(range(38, 45)),
+    "fire-observations-and-alerts": (*range(45, 53), 57, 58),
+    "lunar-navigation-and-communications": tuple(range(53, 57)),
 }
 
 
@@ -43,6 +46,8 @@ def sources(path: Path):
         raise ValueError("Use one unique reference per block, separated by a blank line")
     rows, items = [], []
     topic = {n: slug for slug, numbers in TOPICS.items() for n in numbers}
+    if sorted(n for group in TOPICS.values() for n in group) != list(range(1, len(records) + 1)):
+        raise ValueError("Every reference needs exactly one topic")
     for i, (r, bib) in enumerate(zip(records, blocks), 1):
         if not bib.startswith(f'@{r["ENTRYTYPE"]}{{{r["ID"]},'):
             raise ValueError(f"Check BibTeX record {i}")

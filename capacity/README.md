@@ -1,85 +1,107 @@
 # Could AI satellites be the peaker plants of computing?
 
-*Richard Harris · Revised 31 December 2026*
+*Richard Harris · 26 December 2026 · Revised 1 January 2027*
 
-[Interactive edition](https://rharriszzz.github.io/ai-economics/capacity/) · [Print edition](capacity.pdf) · [Methods and data](METHODS.md) · [References](references.bib)
+[Web article](https://rharriszzz.github.io/ai-economics/capacity/) · [Methods and data](METHODS.md) · [PDF snapshot of 31 December 2026](capacity.pdf)
 
-Imagine that at four this afternoon the electric company would like a data center to use less power until seven. The manager can put off a few jobs until after supper. Then an AI laboratory calls. Its next computer room will be three weeks late. Can the manager find 64 more GPUs by tomorrow morning?
+<a id="who-needs-what-by-when"></a>
 
-**Of the two calls, the second gives a satellite operator a better chance.** A rental lasting weeks gives the operator time to load and test a model. The most promising buyer may be a cloud company with customers of its own. It could keep conversations on Earth and send thousands of independent jobs to machines in orbit.
+At 3:10 on a Monday afternoon the rush was over. For 72 minutes in a row Microsoft’s Azure logs had recorded more than 3,743 requests a minute for a language model to answer. Then the count dipped to 3,660. A minute later another rush began. It lasted 45 minutes.
 
-A peaking plant earns its keep by being ready when demand is high. A gas turbine can save fuel while it waits. The satellite keeps aging, even when its solar power would otherwise go unused. [GE Vernova](https://www.gevernova.com/gas-power/products/gas-turbines/lm6000) says its LM6000 gas turbine can reach full power in about five minutes. For the comparison to work, the spacecraft must already be in orbit. The next question is what it has to stop doing when the call comes.
+If you had spent a quarter of an hour getting spare computers ready, would you have switched them off at 3:10?
 
-## Who needs what by when?
+An electric utility keeps a peaking plant available for the few hours when its regular suppliers cannot keep up. [GE Vernova](https://www.gevernova.com/gas-power/products/gas-turbines/lm6000) says its LM6000 gas turbine can reach full power in about five minutes. A computing satellite gets its sunlight free but keeps aging while it waits. To earn a living from rush orders, it probably needs a day job.
 
-| Caller | What would count as success? |
-| --- | --- |
-| Electric utility | The local meter shows fewer megawatts throughout the event. |
-| Cloud operator | More customers get answers on time, even if local electricity use stays the same. |
-| AI lab | A training run or a release decision finishes earlier. An extra batch of answers may or may not help. |
+Imagine that at four this afternoon the electric company would like a data center to use less power until seven. The manager can put off a few jobs until after supper. Then an AI laboratory calls. Its next computer room will be three weeks late. Can the manager find 64 more graphics processors by tomorrow morning?
 
-In [two Phoenix tests](https://arxiv.org/abs/2507.00909), operators cut power to a 256-GPU cluster by 25% for three hours while meeting agreed job targets. They could pause jobs, reallocate resources and adjust power locally. Moving work to orbit would have to improve on what local scheduling already achieves.
+**Of the two calls, the second gives a satellite operator a better chance.** The two customers need different things to happen at the building.
 
-If the data center moves work into orbit and immediately fills the freed machines with paying customers, the cloud operator gains capacity. The electric company may see no change at all.
+In [two Phoenix field tests](https://arxiv.org/abs/2507.00909) in May 2025, operators cut the power used by a cluster of 256 NVIDIA A100s by 25% for three hours. They met the agreed targets for each job. Some jobs had strict requirements. The most flexible class allowed average throughput to fall by as much as half. That freedom to slow work was a resource the operator already owned.
+
+Send work to orbit and immediately fill the freed machines with paying customers, and the cloud company has gained capacity. The electric company may see no change at all. The laboratory has a third measure of success. Did its release actually ship sooner?
 
 ---
 
 ## Can I buy three weeks starting tomorrow?
 
-Suppose the lab needs 64 NVIDIA B200 GPUs for 21 days. That is **32,256 GPU-hours**. I found the following advertised US dollar rates on December 26. The first two rows assume that eight separate eight-GPU machines can do the work. The third buys a connected cluster. None establishes that all 64 are available tomorrow.
+[Anthropic’s prospectus, pp. 143–144 and 166–168](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm), identifies a buyer with a substantial appetite for temporary capacity. In the September 2026 quarter it spent \$5 billion on short-term computing commitments, which it said cost considerably more than comparable long-term supply. The company intends to replace some of those purchases as its dedicated infrastructure comes online. A provider of temporary computing has to find the next customer just as the first one gets comfortable.
 
-| Offer | Per GPU-hour | 21 days at that rate |
+That \$5 billion includes the work itself. The filing supplies neither the premium paid for speed nor a count of rentals starting the next morning. To put a scale on one order, suppose the lab wants 64 NVIDIA B200 GPUs for 21 days. That is **32,256 GPU-hours**.
+
+| Offer on December 26, 2026 | Per GPU-hour | 21 days at that rate |
 | --- | ---: | ---: |
 | [Lambda](https://lambda.com/pricing), first come | \$7.69 | \$248,049 |
 | [Nebius](https://nebius.com/prices), on demand | \$8.50 | \$274,176 |
 | Lambda, 64-GPU cluster, two-week minimum | \$9.36 | \$301,916 |
-| Nebius, interruptible, advertised starting price | \$0.99 | \$31,933 |
+| Nebius, interruptible, starting price | \$0.99 | \$31,933 |
 
-That last figure assumes the lowest price lasts and no work is lost. A customer who can wait might do very well on Earth. A customer who needs a firm date should also check [Amazon's capacity blocks](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html). The price and start time depend on the offer. Allow for the time reserved for cleanup at the end.
+The first two rows assume the work fits on eight separate eight-GPU machines. The third buys a connected cluster. The last assumes the lowest price lasts and interruptions waste no work. None proves that all 64 are available tomorrow.
 
-### Who might sell the service?
+[Amazon’s EC2 Capacity Blocks](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html) let a customer specify the earliest start and latest finish. Even a 21-day booking has a wrinkle. Ordinary instances begin shutting down half an hour before the end for cleaning up between tenants. For a 64-GPU job that is 32 GPU-hours the lab cannot use. If the last step needs them all working together, a small loss of time can spoil the run.
 
-[SpaceX's September quarterly filing](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) describes outside customers paying fixed monthly fees for access to reserved computing capacity. Its [June prospectus](https://content.spacex.com/cms-assets/FINAL_Documents%20and%20Updates/SpaceX%20-%20EU%20Prospectus%20%28Approved%20by%20Bafin%29%20-%20June%205%2C%202026.pdf#page=98) discusses terrestrial sales and orbital plans separately. I found no matching offer for three weeks of orbital B200-equivalent work.
+<a id="who-might-sell-the-service"></a>
 
-A fleet owner could sell its entire output to one lab, keep it for its own work or give outsiders the right to interrupt its jobs. In the last case I would ask for two prices. What would the operator charge to guarantee a start tomorrow? What if I accept whatever becomes available? [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) already distinguishes priority requests from reserved throughput. A service that answers questions with a model it already hosts has a head start over one that must accept a stranger's software and private data.
-
-What about [Lunarlink](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2)? SpaceX is seeking authority for a network serving lunar missions. [NASA has ordered a communications deployment demonstration](https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/) for 2028. Neither document offers the lab a single GPU-hour. The rental calculation still requires computers already in service.
-
-Even after the computers arrive, a buyer who needs two days to qualify a new provider loses almost a tenth of a three-week booking. A three-hour emergency would be over before the first test finished.
+A customer willing to use a model the provider already hosts can buy a faster response instead. [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) sells priority requests and separately offers reserved throughput. [SpaceX’s September quarterly filing](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) describes customers paying a fixed monthly fee for continuous access to reserved computing. Its [June prospectus, PDF p. 98](https://content.spacex.com/cms-assets/FINAL_Documents%20and%20Updates/SpaceX%20-%20EU%20Prospectus%20%28Approved%20by%20Bafin%29%20-%20June%205%2C%202026.pdf#page=98), discusses terrestrial sales and orbital plans separately. I found no matching offer for three weeks of orbital B200-equivalent work.
 
 ---
 
 ## How long does a rush last?
 
-I counted **27,303,999 conversation requests** in a [Microsoft Azure sample](https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2024.md) covering May 12–18, 2024. Imagine a service able to start 3,743 requests a minute, the 90th percentile in that week. Each uninterrupted run above that line counts as one rush.
+The service that declares the rush over at 3:10 is imaginary. The dip is real. The [Microsoft Azure sample](https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2024.md) records **27,303,999 conversation requests** from May 12 through May 18, 2024. The 3,743 line is the 90th percentile of the 10,080 minute counts. Think of a service capable of starting that many requests a minute. Its actual capacity is unknown.
 
-There were **244 rushes**. The median rush lasted two minutes. Only 13 ran longer than 15 minutes. Is it worth calling for help that takes a quarter of an hour to arrive?
+Each uninterrupted run above the line counts as one rush. Every arrival above the line counts toward the excess. A minute with 3,750 requests contributes seven. A minute with 4,750 contributes 1,007. The clock starts at the beginning of the first busy minute. In this first experiment help takes 15 minutes, can handle any excess once it arrives and leaves as soon as the count falls back to the line.
+
+| Length of rush | Rushes | Excess requests | Of those, arriving after minute 15 |
+| --- | ---: | ---: | ---: |
+| 1–2 minutes | 165 | 26,014 | 0 |
+| 3–15 minutes | 66 | 86,454 | 0 |
+| 16–60 minutes | 11 | 146,459 | 74,160 |
+| Over an hour | 2 | 94,797 | 79,548 |
+| **Total** | **244** | **353,724** | **153,708** |
+
+The median rush lasts **two minutes**. Pick an excess request at random and it has a **43%** chance of arriving after minute fifteen. Each rush got one vote in the first calculation. In the second, the two longest got nearly 95,000 votes between them. They account for more late arrivals than the other 242 rushes combined.
 
 ![After a 15-minute delay, 43 percent of excess requests and 23 percent of excess output tokens remain.](rush.svg)
 
-Surprisingly, **43% of the excess requests** arrived after the first 15 minutes of their rush. A few long events carried a lot of traffic. When I counted the output tokens produced by those requests instead, with a separate 90th-percentile threshold, the share fell to **23%**. At the 95th percentile the corresponding shares were 21% and 1%.
+<a id="what-did-we-measure"></a>
 
-### What did we measure?
+Asking for a sentence and asking for a book each count as one request. In a separate test I counted the tokens, or pieces of text, in each answer and drew a fresh 90th-percentile line at 386,013 tokens per minute. **23%** of the excess remained. Raise each line to the 95th percentile and the shares fall to **21% for requests and 1% for output tokens**.
 
-I assigned each answer's eventual length to the minute its prompt arrived. The server could only estimate that length in advance. I also assumed that each dip below or back to the line ends the call for help. A dispatcher could keep a machine ready through short dips, at a cost.
+The dispatcher gets to see the prompt. We get to see the eventual length of the answer and assign it to the minute the prompt arrived. Neither measure tells us how many GPUs were needed. Reading a long prompt and composing a long answer put different demands on the computer.
 
-These are arrivals from one sample. We have no record here of a rejected customer, an overloaded machine or anyone paying a premium. The calculation assumes immediate detection, unlimited help once ready and no value for earlier requests still waiting. A patient queue changes the answer.
+### The most interesting minute of the week
 
-[Google received a poem from a model in orbit](https://blog.google/innovation-and-ai/models-and-research/google-research/project-suncatcher-satellite-response/) during a ground-station pass. I would next want the fraction of requests completed on time through a busy hour, including handoffs.
+At 15:10 UTC on Monday, May 13, the spare capacity under my line was just **83 requests**. The preceding 72 minutes had produced **50,303** excess arrivals. If they had all waited in a queue, that quiet minute alone could have cleared less than two tenths of one percent of them. In the first experiment they had either been served elsewhere or ceased to count once their minute had passed.
 
-*Source for the calculation — Microsoft Azure Public Dataset, CC BY 4.0. I grouped the data by minute. See [Stojkovic and colleagues, DynamoLLM](https://arxiv.org/abs/2408.00741), and the [reproduction notes](https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md).*
+Suppose the dispatcher waits for **two consecutive quiet minutes** before standing down. The 15-minute setup can now continue through one quiet minute, and a machine already on duty stays ready. In a replay of the same week, **248,133** excess requests arrive while help is available. That is **70%**. The price of patience is that the number of minutes on duty after setup rises from **258 to 533**. The extra 275 minutes buy a chance at 94,425 more requests. And the number of times someone has to start the machinery drops from 244 to 142.
+
+So far the dispatcher has had an unfair advantage. At 3:10 sharp it already knows how many requests will arrive by 3:11. Make it wait for the count before it can call for help or send the machines home. The two shares fall from 43% and 70% to **42% and 69%**. In this week, the decision about when to give up mattered far more than a minute’s warning.
+
+The records say nothing about rejected customers, prices, local electric loads or promises about response time. A queue that can wait overnight changes the problem again. Turning the week into a year of high-priced rentals would require inventing the very market we want to measure.
+
+*Source — Microsoft Azure Public Dataset, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Richard Harris grouped the conversation data by minute and derived the table and chart. See [Stojkovic and colleagues, DynamoLLM](https://arxiv.org/abs/2408.00741) and the [reproduction notes](https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md).*
 
 ---
 
-## Would reinforcement learning be the best job?
+<a id="would-reinforcement-learning-be-the-best-job"></a>
 
-Give two computers the same 70-billion-parameter model. One runs a million tests on a proposed release. The other generates practice answers for a lab doing reinforcement learning, or RL. The lab scores those answers and changes the model to encourage better ones. Researchers call the generated attempts *rollouts*.
+## Which jobs could fill the ordinary hours?
 
-The first computer could work all day on one version. On the second, an answer generated at noon might be too old for the trainer at 12:02. [AReaL](https://arxiv.org/abs/2505.24298) lets generation and training proceed independently and explicitly manages the age of the answers. The acceptable delay depends on the training method.
+I initially favored release testing. A laboratory could send a proposed model to hundreds of machines and divide a million tests among them. Every result would still refer to the version under review when it came back.
 
-### The cost of keeping up
+Then I read [Hu, Sun and Zhang](https://www.usenix.org/publications/loginonline/understanding-workload-characteristics-large-language-model-development). Evaluation jobs waited longest on two clusters at Shanghai AI Laboratory. On one of them, Kalos, they accounted for **92.9% of jobs and just 0.8% of GPU time**. The [research team’s figures 4 and 6](https://www.usenix.org/system/files/nsdi24-hu.pdf) help explain the queue. Small evaluation jobs came in batches at low priority. Most resources were reserved for pretraining, which took 94% of GPU time. The long wait partly reflected a choice about who went first.
 
-At two bytes per parameter a full copy is 140 GB. If the receiver stops work to load it, 100 Gb/s takes 11.2 seconds and 8 Gb/s takes 140 seconds. Here is the fraction of each interval still available to generate answers, assuming a fresh copy at the start and no other delays.
+Evaluation includes checks during training as well as release work. It could supply valuable rush orders and still leave most of a fleet empty.
+
+### The case for practice answers
+
+Give the same machines thousands of mathematics problems. They generate candidate solutions, the lab scores them and the trainer changes the model to encourage better answers. This is reinforcement learning. A practice answer generated at noon might be too old for the trainer at 12:02.
+
+There is some surprisingly good news for a distant worker. In [AReaL, table 2](https://arxiv.org/abs/2505.24298), researchers let the data lag by up to four training steps in a test with a 1.5-billion-parameter model. On one math benchmark, AIME 2024, the score was 23.3 with the ordinary update rule and 42.2 with a rule designed for older answers. Synchronous training scored 42.0. The interesting result is how much the choice of learning rule mattered. Four steps can last very different amounts of time in different labs.
+
+<a id="the-cost-of-keeping-up"></a>
+
+Now try a larger, hypothetical model with 70 billion parameters, the numbers that specify its behavior. At two bytes each a new copy is 140 GB. Loading it at a sustained 100 Gb/s takes 11.2 seconds. At 8 Gb/s it takes 140 seconds. If the receiver stops to load each copy, how much time remains to generate answers?
 
 | Time between copies | 100 Gb/s | 8 Gb/s |
 | --- | ---: | ---: |
@@ -87,100 +109,104 @@ At two bytes per parameter a full copy is 140 GB. If the receiver stops work to 
 | Ten minutes | 98.13% | 76.67% |
 | One minute | 81.33% | 0% |
 
-At 8 Gb/s and ten-minute updates, discard one answer in five as too old and about **61%** of nominal output remains useful. Smaller updates or overlapping transfers with computation would improve the result. The decisive test is time to the same model quality. Faster generation buys little if the lab is waiting for its scoring program.
+At 8 Gb/s and ten-minute updates, discard one answer in five as too old and about **61%** of nominal output remains useful. Smaller updates or overlapping transfers with computation would help. The decisive test is time to the same model quality. Faster generation buys little if the lab is waiting for its scoring program.
 
-I initially favored release testing. [Hu, Sun and Zhang](https://www.usenix.org/publications/loginonline/understanding-workload-characteristics-large-language-model-development) found that evaluation jobs waited longest on two clusters, yet used only **0.8% of GPU time** on one of them. They could be valuable rush orders and still leave most of the fleet empty.
-
-I would try to fill the ordinary hours with document batches and synthetic training examples made with a stable model. RL could win if generation dominates the schedule and the trainer can use slightly older work. [Synchronized training](https://rharriszzz.github.io/ai-economics/orbit/workloads.html) has the additional problem of machines repeatedly waiting for one another.
+I would try to fill the ordinary hours with document batches and synthetic training examples made with a stable model. Reinforcement learning could win if generation dominates the schedule and the trainer can use older work. [Synchronized training](https://rharriszzz.github.io/ai-economics/orbit/workloads.html) has the additional problem of machines repeatedly waiting for one another.
 
 ---
 
 ## Which jobs could run nearly as fast?
 
-Suppose the weights, the program and any test data are already aboard. Give both machines the same computing speed. How long can the satellite work before it has to ask Earth for something else?
+[Google got a haiku back from a computer in orbit](https://blog.google/innovation-and-ai/models-and-research/google-research/project-suncatcher-satellite-response/) during a ground-station pass. For a paying customer the interesting part might be the second prompt. Can the machine continue the conversation as it moves out of range? What if each answer tells another program what to do next?
 
-Take the [small text example](https://rharriszzz.github.io/ai-economics/orbit/workloads.html) of 8 kB up and 4 kB down. At 100 Mb/s the bytes take 0.96 milliseconds. Add 40 milliseconds per round trip for an illustrative low Earth orbit service. For the Moon, use light travel alone across [the average distance](https://science.nasa.gov/moon/facts/) and back, about 2.56 seconds. Both examples assume an open link.
+Suppose the weights, software and test data are already aboard. Give both computers the same speed. Each exchange carries 8 kB up and 4 kB down, which takes 0.96 milliseconds at 100 Mb/s. Allow another 40 milliseconds per round trip for an illustrative low Earth orbit service. Across [the average Earth–Moon distance](https://science.nasa.gov/moon/facts/) light travel alone adds about 2.56 seconds. Assume an open link throughout.
 
-| Job | Compute | Round trips | Extra time in low Earth orbit | Extra time at lunar distance |
+| Job | Work | Round trips | Extra time in low orbit | Extra time at the Moon |
 | --- | ---: | ---: | ---: | ---: |
-| A short classification | 0.2 s | 1 | 20.48% | 1,282.70% |
-| A long mathematical answer | 10 s | 1 | 0.41% | 25.65% |
-| An assistant consulting remote tools | 10 s | 25 | 10.24% | 641.35% |
-| A simulation driven step by step | 10 s | 100 | 40.96% | 2,565.40% |
+| Flag spam | 0.2 s | 1 | 20.48% | 1,282.70% |
+| Solve a math problem | 10 s | 1 | 0.41% | 25.65% |
+| Consult remote tools | 10 s | 25 | 10.24% | 641.35% |
+| Run a simulation step by step | 10 s | 100 | 40.96% | 2,565.40% |
 
-For 5% extra time, allow **0.82 seconds of computing per round trip** in the low-orbit example and **51.3 seconds** at lunar distance. Count exchanges that must finish before the next step starts. These are [timing scenarios you can vary](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay). No Lunarlink service benchmark went into them.
+<a id="what-i-would-send"></a>
 
-### What I would send
+In the low orbit example, keeping the network penalty to 5% requires **0.82 seconds of work per exchange**. At lunar distance it takes **51.3 seconds**. The ten-second assistant would take 74 seconds there. Put a checker and a safe environment for running code beside the model and it might try a hundred solutions before sending one back.
 
-* **Many attempts at a hard problem.** Give independent workers a math or coding problem. Put the checker and a safe test environment beside the model. Return a few successful candidates.
-* **Repeated tests of a fixed model.** Keep the test collection on board and return scores and selected failures. The same arrangement works for generating examples that a laboratory can check later.
-* **Images that start in orbit.** A camera can send a few coordinates and a small crop instead of downlinking every pixel. Even a slower processor might get the alert to the ground sooner.
-
-For conversation, measure the wait for the first word. For a batch, other requests can keep the computer busy while an answer travels. Count accepted answers per hour as well as waiting time.
+These [timing examples](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay) assume one step must finish before the next starts. A queue of independent jobs can keep a computer busy while other answers travel. An interactive customer still experiences every pause.
 
 ---
 
 ## What would the owner have to charge?
 
-Suppose a satellite operator sells ordinary work for 75% of the year. Premium customers ask for another 438 hours, or 5%. Assume 15 minutes to set up each call, an illustrative delay. Give the operator no warning and pay only for work delivered inside the requested window.
+Suppose the fleet finds steady work for 75% of the year. Premium customers ask for another 438 hours per GPU, or 5%. Allow 15 minutes to set up each call, an illustrative delay. Give the operator no warning and pay only for work delivered inside the requested window. The same annual order can now take four very different forms.
 
-| Same annual demand | Paid hours per GPU | Orbit | Earth |
+| Calls in a year | Paid hours per GPU | Orbit | Earth |
 | --- | ---: | ---: | ---: |
 | One 438-hour booking | 437.75 | \$5.59 | \$3.12 |
 | 146 three-hour calls | 401.50 | \$6.10 | \$3.40 |
 | 438 one-hour calls | 328.50 | \$7.45 | \$4.16 |
 | 1,752 quarter-hour calls | 0 | No sale | No sale |
 
-The last two columns give the minimum price per useful GPU-hour on the same hypothetical hardware. I have no benchmark equating it to a B200. The ground operator gets the same sales opportunities and the same setup delay. An operator with a model already loaded might do better in either location.
+The last two columns give the minimum total price per useful GPU-hour on the same hypothetical hardware. An hour buys the same number of accepted results in either location. I have no benchmark equating that hour to a B200. The ground operator gets the same sales opportunities and setup delay. In either location keeping a popular model loaded could change the last row completely.
 
 ### Where did the \$5.59 come from?
 
-I used the [million-unit production scenario](https://rharriszzz.github.io/ai-economics/orbit/scale.html) and the [100 MW campus assumptions](https://rharriszzz.github.io/ai-economics/#campus). The satellite carries 72 GPUs, lasts five years and loses none permanently. Launch costs \$200/kg. Power and cooling get 10% cheaper with each doubling after the initial batch. These are favorable assumptions. Both businesses must earn a 10% real return.
+In the [production scenario](https://rharriszzz.github.io/ai-economics/orbit/scale.html), power and cooling get 10% cheaper each time production doubles after the first 13,888 spacecraft. A million vehicles then cost an average of **\$1,083,788** each to build, before the computer and launch. That is \$33,788 more than the allowance in the [first cost comparison](https://rharriszzz.github.io/ai-economics/orbit/cost.html). Each satellite carries 72 GPUs, lasts five years and loses none permanently. Launch costs \$200/kg. The [100 MW campus](https://rharriszzz.github.io/ai-economics/#campus) and the fleet both have to earn a 10% real return.
 
-At 80% paid utilization the models require \$3.27 in orbit and \$3.12 on Earth per equivalent hour. One orbital GPU must bring in **\$22,923 a year**. Suppose it sells 6,570 ordinary hours at the unrounded ground rate. That leaves **\$2,447** to collect. Divide by 437.75 paid hours to get \$5.59.
+That difference adds just under two cents to the cost of a useful GPU-hour in orbit, taking it from \$3.253 to **\$3.271** at 80% paid utilization. The same work costs \$3.12 on Earth. One orbital GPU must bring in **\$22,923 a year**. Suppose it sells 6,570 ordinary hours at the unrounded ground rate. That leaves **\$2,447** to collect. Divide by 437.75 paid hours to get \$5.59.
 
 The greatest risk is the price of ordinary work. At \$2 an hour, the long booking needs **\$22.35** an hour. With no ordinary sales it needs **\$52.36**. The jobs that are easiest to interrupt may also pay the least.
-
-<!-- calculator -->
 
 ---
 
 ## What if everybody on Earth is booked?
 
-The lab need only exhaust the suppliers that can run **this job by tomorrow**. An idle chip in a region the customer cannot use is no help. Neither are 64 scattered GPUs if the job needs one fast network. [Microsoft told investors in October](https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1) that Azure demand exceeded available supply. That tells us about one supplier. I have no count of the days a buyer struck out everywhere.
+The lab need only exhaust the suppliers that can run **this job by tomorrow**. An idle chip in a region the customer cannot use is no help. Neither are 64 scattered GPUs if the job needs one fast network. [Microsoft told investors in October](https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1) that Azure demand exceeded available supply. That tells us about one supplier. I have no count of days a buyer struck out everywhere.
 
-Return to the three-week order. Give a day's notice, put the 15 minutes of setup before the rental and assume this is the only premium booking each year. With ordinary sales still at 75%, the orbital price is **\$4.86 per useful hour**. The matching terrestrial operator needs **\$2.71**. When the terrestrial operator has a vacancy, it can underbid the satellite. It might even take less on a single order since the building and computers are already paid for.
+Return to the three-week order. Give a day’s notice, put the 15 minutes of setup before the rental and suppose each participating GPU gets this one premium booking a year. With ordinary sales still at 75%, the orbital price is **\$4.86 per useful hour**. The matching terrestrial operator needs **\$2.71**. A vacant ground site could underbid the satellite. A tenant already committed to a lease might take less still. [SF Compute](https://sfcompute.com/news/realized-discount) operates a market in which renters can resell time they have bought.
 
 ### How much is tomorrow worth?
 
-Suppose the lab can slip its release date at a cost. The best available ground alternative costs \$7.69 per B200-hour but starts a day late. If that day costs the lab \$50,000, the ceiling rises by \$50,000 divided by 32,256, or **\$1.55 per hour**. The most it should pay for an immediate start is now \$9.24 for the same work.
+Suppose the best available ground alternative costs \$7.69 per B200-hour and starts a day late. If losing that day costs the lab \$50,000, the ceiling rises by \$50,000 divided by 32,256, or **\$1.55 per hour**. The most it should pay for an immediate start is now \$9.24 for the same work.
 
 Suppose the orbital computer finishes half as many accepted tests per hour as a B200. It needs twice as many GPUs to finish on time. Even if 128 are available, the effective price is **\$9.71 per B200-hour**, using the unrounded orbital cost. Waiting a day wins. Waiting two days at the same daily loss raises the ceiling to \$10.79. Now orbit could win.
 
-The buyer should also ask what happens if it runs fewer tests, postpones a different project or buys unused time from an existing tenant. [SF Compute](https://sfcompute.com/news/realized-discount) describes such resales. The cheapest acceptable choice sets the ceiling.
-
-Orbit is a difficult place to keep a promise. The operator has to qualify a customer's model, keep a route open and cover hardware failures. A surge in demand for the same chips on Earth could make it harder to build the fleet in the first place. Only machines already flying can help tomorrow.
+That calculation gives the lab perfect freedom to split the tests and assumes the supplier has already qualified the software. Two days spent qualifying a new provider would consume the entire head start. A lab able to ship with fewer tests has another choice again.
 
 ---
 
-## Who would keep a satellite free?
+<a id="who-would-keep-a-satellite-free"></a>
 
-Imagine a cloud company that already sells 80% of its hours at the ground rate. It can give a new customer priority by displacing a paying job. Keep total paid hours at 80%, assume instant switching and ask how often the new customer must call. Each GPU still needs **\$1,082 extra a year** to close the gap between Earth and orbit.
+## What happens when the second satellite arrives?
 
-| Annual hours sold at a premium | Total required price per rush hour |
+Change one important assumption. The fleet now sells **80% of all hours** at the ground rate. A rush order displaces a paying customer. Keep total paid hours unchanged and give the operator instant switching. Each GPU still needs **\$1,082 extra a year** to close the gap between Earth and orbit.
+
+| Hours of premium sales per GPU each year | Required total price per premium hour |
 | --- | ---: |
 | One day, 24 hours | \$48.21 |
 | One week, 168 hours | \$9.56 |
 | Three weeks, 504 hours | \$5.26 |
 
-The price is the ordinary \$3.12 plus the gap spread over those hours, before rounding. This time the three-week booking replaces other sales. In the earlier \$4.86 example the booking used slack left after 75% ordinary sales.
+The price is the ordinary \$3.12 plus the gap spread over those hours, before rounding. The earlier \$4.86 used slack after 75% ordinary sales. At a hypothetical \$7.69 for equivalent work, the new case needs **237 premium hours per GPU per year**, rounded up.
 
-At a hypothetical \$7.69 for equivalent work, it takes **237 premium hours a year**. The harder question is whether that many hours of shortage exist for jobs that can actually move. A small fleet could find them. A large fleet selling into the same shortage helps end it.
+### One order, two bidders
 
-### A better way to sell insurance
+Suppose there is just one suitable rush order in this market each year, for 64 GPUs for 504 hours. This time grant every machine equal performance. Assume the buyer will pay \$7.69 and every other occupied hour earns the ground rate of about \$3.12. The most this order adds above ordinary revenue is **\$147,523** across all 32,256 hours.
 
-A lab could pay for first call. At the ground usage rate for all paid hours, about **\$78,000 a year for 72 GPUs** covers the modeled gap. That is an alternative to collecting the same premium hourly. Add the cost of backup, communications, penalties and jobs that cannot be rescheduled. If two customers reserve the same 72 GPUs and both call, one will be disappointed.
+A single 72-GPU satellite needs **\$77,930** extra a year. It could fill the order and have \$69,593 to spare above its required return. Eight GPUs would continue with ordinary work. Put a second identical satellite into that market. The fleet now needs **\$155,860**. Even if the customer pays the full \$7.69 and the suppliers share every dollar, they fall **\$8,337 short** between them. To keep both in business on that one order the customer would have to pay at least **\$7.95** an hour.
 
-I would try local scheduling first for grid relief. For an unexpected rush I would want the model already aboard. For an outside buyer I would bet on days or weeks of independent work. The experiment I want is a log of real orders with competing bids, earliest start times and the last accepted answer. **How often would the satellite actually finish first, and what was that time worth?**
+That is before any bidding. With one supplier the customer’s next choice might be a costly delay. With two, either can finish on time. Each has reason to bid down toward the value of the work it would displace. A provider can make money taking that particular order and still regret launching the satellite.
 
-*Independent analysis prepared with AI assistance. [Sources, code and data](https://rharriszzz.github.io/ai-economics/capacity/#sources).*
+<a id="a-better-way-to-sell-insurance"></a>
+
+The result changes if the second satellite brings a second buyer, or if the first needs a backup to make a guarantee credible. One way to sell insurance would be to charge the ground rate for use and collect about **\$78,000 a year per satellite** for first call. That covers the modeled gap once. Add the cost of backup, links, penalties and any work lost by holding capacity open. Two customers calling for the same machines at the same time will discover what their agreements were worth.
+
+I would try local scheduling first for grid relief. For an unexpected rush I would want the model already aboard. For an outside buyer I would bet on days or weeks of independent work. A log of real orders with competing bids, earliest start times and the last accepted answer would tell us what the Azure trace cannot. **How often would the satellite actually finish first, and what was that time worth?**
+
+*Independent analysis by Richard Harris, prepared with AI assistance.*
+
+<!-- calculator -->
+
+<!-- repository -->
+
+[Booking calculator](https://rharriszzz.github.io/ai-economics/capacity/#calculate) · [Sources and downloads](https://rharriszzz.github.io/ai-economics/capacity/#sources) · [Minute counts](minutes.csv)

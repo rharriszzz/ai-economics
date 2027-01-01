@@ -1,9 +1,12 @@
 """Check the rendered Pages artifact. Run after website/build.py."""
 from html.parser import HTMLParser
 import json
+from math import isfinite
 from pathlib import Path
+import re
 import unittest
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 import bibtexparser
 import rispy
@@ -18,6 +21,7 @@ class Document(HTMLParser):
         self.ids = []
         self.links = []
         self.pictures = []
+        self.chapters = []
         self.headings = 0
         self.feed((DIST / name).read_text(encoding="utf-8"))
 
@@ -29,6 +33,8 @@ class Document(HTMLParser):
             self.headings += 1
         if tag == "img":
             self.pictures.append(values)
+        if tag == "a" and "chapter" in values.get("class", "").split():
+            self.chapters.append(values["href"])
         for key in ["href", "src"]:
             if key in values:
                 self.links.append(values[key])
@@ -69,6 +75,14 @@ class SiteTests(unittest.TestCase):
                     if url.fragment:
                         self.assertIn(url.fragment, self.pages[target].ids)
 
+    def test_collection_links_to_the_nine_articles(self):
+        cover = self.pages["index.html"]
+        self.assertIn("series", cover.ids)
+        base = "https://rharriszzz.github.io/ai-economics/"
+        self.assertEqual(cover.chapters, [base, base + "capacity/", "cost.html", "power.html",
+                                          "workloads.html", "space-hardware.html", "scale.html",
+                                          "missions.html", "lunarlink.html"])
+
     def test_all_chapters_feature_their_charts(self):
         for chapter, chart in (("cost", "cost"), ("power", "sunlight"),
                                ("workloads", "bandwidth"), ("space-hardware", "hardware"),
@@ -78,6 +92,19 @@ class SiteTests(unittest.TestCase):
             self.assertIn(chart + ".svg", [im["src"] for im in self.pages[page].pictures])
             self.assertIn("hardware.html", self.pages[page].links)
             self.assertIn("methods.html", self.pages[page].links)
+
+    def test_small_screen_charts(self):
+        for name in self.pages["index.html"].chapters[2:7]:
+            with self.subTest(name=name):
+                html = (DIST / name).read_text(encoding="utf-8")
+                svg, = re.findall(r'<svg [^>]*class="compact-chart".*?</svg>', html, re.S)
+                plot = ElementTree.fromstring(svg)
+                lines = plot.findall(".//{*}polyline")
+                self.assertEqual(len(lines), 2)
+                for line in lines:
+                    points = line.get("points").split()
+                    self.assertGreaterEqual(len(points), 2)
+                    self.assertTrue(all(isfinite(float(c)) for p in points for c in p.split(",")))
 
     def test_live_and_downloadable_calculator(self):
         offline = (ROOT / "hardware.html").read_text(encoding="utf-8")
@@ -94,9 +121,14 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((ROOT / asset).read_bytes(), (DIST / asset).read_bytes())
         bib = bibtexparser.loads((DIST / "references.bib").read_text(encoding="utf-8")).entries
         ris = rispy.loads((DIST / "references.ris").read_text(encoding="utf-8"))
-        self.assertEqual(len(bib), 37)
+        self.assertEqual(len(bib), 58)
         self.assertEqual(bib[26]["ID"], "Lunarlink2026")
         self.assertEqual(bib[27]["ID"], "LunarlinkOrbits2026")
+        self.assertEqual(bib[36]["ID"], "FCCLunarlink2026")
+        self.assertEqual(bib[44]["ID"], "Lindley2020")
+        self.assertEqual(bib[55]["ID"], "Lincoln2014LLCS")
+        self.assertEqual(bib[56]["ID"], "Gale2026Pano")
+        self.assertEqual(bib[57]["ID"], "McCarthy2025Bellfield")
         self.assertEqual(len(bib), len(ris))
         for i, (a, b) in enumerate(zip(bib, ris), 1):
             self.assertIn(f"ref-{i}", self.pages["references.html"].ids)
@@ -126,14 +158,18 @@ class SiteTests(unittest.TestCase):
             self.assertIn("references.html", doc.links)
             self.assertIn(entry["url"], doc.links)
             self.assertIn('name="citation_title"', (DIST / page).read_text(encoding="utf-8"))
-            self.assertIn('31 December 2026', entry['note'])
+            revision = '31 December 2026' if page == 'plans.html' else '1 January 2027'
+            self.assertIn('revised ' + revision, entry['note'])
 
     def test_embedded_calculators_and_source_files(self):
         for name, ident in (("scale.html", "production"), ("missions.html", "mission"),
                             ("lunarlink.html", "delay")):
             self.assertIn(ident, self.pages[name].ids)
             self.assertIn("#" + ident, self.pages[name].links)
-            self.assertNotIn("/* MODEL */", (DIST / name).read_text(encoding="utf-8"))
+            html = (DIST / name).read_text(encoding="utf-8")
+            self.assertNotIn("/* MODEL */", html)
+            self.assertGreater(html.index(f'id="{ident}"'), html.index("AI assistance"))
+            self.assertIn('<details class="tool">', html)
         prefix = "https://github.com/rharriszzz/ai-economics/blob/main/orbit/"
         for page in self.pages.values():
             for link in page.links:
@@ -144,6 +180,8 @@ class SiteTests(unittest.TestCase):
         page = (DIST / "lunarlink.html").read_text(encoding="utf-8")
         self.assertIn("lunarlink.html", self.pages["index.html"].links)
         self.assertIn("lunarlink.pdf", self.pages["lunarlink.html"].links)
+        self.assertNotIn('citation_pdf_url', page)
+        self.assertIn('PDF snapshot of 31 December 2026', page)
         self.assertTrue((DIST / "lunarlink.pdf").read_bytes().startswith(b"%PDF-"))
         self.assertIn('name="citation_publication_date" content="2026/12/31"', page)
         self.assertIn('name="citation_publication_date" content="2026/12/22"',

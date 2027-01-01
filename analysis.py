@@ -1,10 +1,13 @@
 """Small numerical experiments for Who pays for the next AI data center?
 
-Amounts are USD. The quarter-level figures are in millions of USD.
+Amounts are USD except the eight euro auction prices. Quarter-level figures are in millions of USD.
 This file has no network or third-party dependencies. Run with Python 3.9+.
 """
 from dataclasses import dataclass, replace
 from math import isfinite
+
+# Auktionspunkt auction 218, lots 1–8. Published sale amounts, not net receipts.
+A100_EUR = (7250, 7750, 8000, 8750, 6750, 4800, 4600, 5000)
 
 
 def growth_needed(revenue, operating_expenses, annual_cost_growth, years=2):
@@ -24,6 +27,19 @@ def annual_charge(amount, rate, years):
     if rate == 0:
         return amount / years
     return amount * rate / (1 - (1+rate)**(-years))
+
+
+def billing_mw(contract, peak, previous_high):
+    """AEP Ohio DCT illustration, one contract over 75 MW after the ramp.
+
+    previous_high is the highest billed demand over the preceding 11 months.
+    The result is a quantity of capacity, separate from metered energy.
+    """
+    if (not all(map(isfinite, (contract, peak, previous_high))) or
+            contract <= 75 or min(peak, previous_high) < 0):
+        raise ValueError("Use nonnegative MW and a contract above 75 MW")
+    floor = min(57.5 + (contract - 75), .85 * contract)
+    return max(peak, .85 * previous_high, floor)
 
 
 @dataclass(frozen=True)
@@ -64,6 +80,28 @@ class Campus:
                     facility=plant, hardware=servers, operations=other, annual=annual,
                     sold_kw_months=sold, price_kw_month=annual/sold)
 
+    def renewal(self, first_years=3, offer=1_000):
+        """Alternative break-evens for sale or reletting, at fixed utilization.
+
+        Charge the facility's normal annual rent in each occupied year. A
+        successor covers the facility from the sale onward. Credit no other
+        residual value. All annual flows arrive at year end.
+        """
+        if (type(first_years) is not int or not 0 < first_years < self.equipment_years
+                or not isfinite(offer) or offer < 0):
+            raise ValueError("Use a nonnegative offer and an interim renewal date")
+        c = self.costs()
+        volume = c["sold_kw_months"]
+        surplus = offer * volume - c["annual"]
+        # The present value of a dollar a year is the reciprocal of its
+        # annual charge. Accumulate the interim cash flows to the sale date.
+        future = (1 + self.discount)**first_years / annual_charge(1, self.discount, first_years)
+        early = replace(self, equipment_years=first_years).costs()
+        sale = (early["annual"] - offer * volume) * future
+        credit = annual_charge(surplus * future, self.discount, self.equipment_years - first_years)
+        return dict(net_sale=sale, later_rent=(c["annual"] - credit) / volume,
+                    power_price=self.price_kwh + surplus / c["kwh"])
+
 
 def main():
     # Anthropic 424B4, quarterly statements, and OpenAI reported adjusted figures.
@@ -77,8 +115,17 @@ def main():
           f"{(9863-5558)/(16956-11555):.2%}")
     print(f"Support labor released per case: ${saving_per_case():.4f}")
     print(f"Share of time savings required to cover 30 cents: {.30/saving_per_case():.2%}")
+    print(f"Saving on short-term computing to cover Q3 operating loss: {567/5000:.2%}")
+    print(f"A100 throughput needed relative to B200 at list prices: {3.19/7.69:.2%}")
+    print("Eight A100 cards in Munich, euros (low, high, sum):",
+          min(A100_EUR), max(A100_EUR), sum(A100_EUR))
     base = Campus()
     print("Base case", base.costs())
+    print("Three-year lease at $1,000, net sale ($), later rent ($/kW-month),"
+          " five-year energy ceiling ($/kWh)", base.renewal())
+    for previous in (60, 115):
+        print(f"DCT billed MW at 60 MW with prior high {previous} MW:",
+              billing_mw(115, 60, previous))
     for variant in (base, replace(base, price_kwh=.14), replace(base, utilization=.6),
                     replace(base, equipment_years=3), replace(base, price_kwh=0),
                     replace(base, utilization=.6, equipment_years=3)):

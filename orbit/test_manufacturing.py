@@ -9,7 +9,7 @@ from check_papers import power_and_cooling
 from economics import Case
 from figure import scale
 from manufacturing import Run
-from observation_power import compare
+from observation_power import alert_times, compare
 from power import Satellite
 
 
@@ -68,6 +68,26 @@ class ManufacturingTests(unittest.TestCase):
         self.assertAlmostEqual(run.components(), run.subtotal * (1+log(2))/2)
         self.assertAlmostEqual(run.components(False), run.subtotal/2)
 
+    def test_redesign(self):
+        run = Run()
+        first = replace(run, units=500_000).build()
+        self.assertAlmostEqual(run.redesign(1), first)
+        self.assertEqual(round(first), 1_168_047)
+        self.assertEqual(round(2*run.build() - first), 999_530)
+        self.assertEqual(round(first - run.build()), 84_259)
+        self.assertEqual(run.redesign(0), run.build())
+        limit = run.economics(Case(launch=100))["build_limit"]
+        share = (limit-run.build()) / (first-run.build())
+        self.assertEqual(round(share*100, 2), 44.01)
+        self.assertAlmostEqual(run.redesign(share), limit)
+        solar = power_and_cooling()["solar"] / run.subtotal
+        self.assertEqual(round(run.redesign(solar)), 1_116_742)
+        self.assertEqual(round(run.redesign(1-solar)), 1_135_093)
+        self.assertAlmostEqual(replace(run, development=1e9).redesign(1), first+1000)
+        self.assertEqual(replace(run, reduction=0).redesign(.5), run.subtotal+run.other)
+        with self.assertRaises(ValueError):
+            replace(run, units=5).redesign(.5)
+
     def test_sales(self):
         for case, npv in [(Case(), 438124), (Case(utilization=.7), -398700),
                           (Case(decline=.1), -663916)]:
@@ -90,6 +110,20 @@ class ManufacturingTests(unittest.TestCase):
 
 
 class MissionTests(unittest.TestCase):
+    def test_alert_chain(self):
+        self.assertEqual(alert_times(), dict(baseline=47, faster=40.2, extra_view=32,
+                                             equal_gap=4 * .4 * 17))
+        tie = alert_times(gap=27.2)
+        self.assertAlmostEqual(tie["faster"], tie["extra_view"])
+        frequent = alert_times(gap=5)
+        self.assertEqual(60 * (frequent["baseline"] - frequent["extra_view"]), 75)
+        morning = compare(575, 97.7, 22.5, 1)
+        self.assertEqual(round((morning["solar_kw"]-250)/.25), 248)
+        continuous = 175 - morning["compute_kw"]
+        self.assertEqual(round(continuous), 38)
+        self.assertEqual(round(continuous*(1/.25-1)), 114)
+        self.assertAlmostEqual(continuous, 191 * (1 - 250/morning["solar_kw"]))
+
     def test_dawn_dusk_against_part_two(self):
         base = compare(575, 97.7, 18, 0)
         self.assertAlmostEqual(base["solar_kw"], Satellite().balance()["required_solar_kw"])

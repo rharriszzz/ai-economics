@@ -59,6 +59,12 @@ def main():
         print(f"Custom at ${saving:,.2f}/m² -> ${hourly:.4f}/h")
     print(f"Fraction of the most optimistic saving needed: "
           f"{threshold/(combined+mass*case.launch):.2%}")
+    for saving, rival in ((study.per_m2, "Standard in orbit"),
+                          (combined + mass*case.launch, "Selective protection")):
+        scenario = Study(per_m2=saving)
+        cap = scenario.limits(custom, scenario.alternatives()[rival])["premium"]
+        print(f"Maximum heat share still on 60°C loop vs {rival} at ${saving:,.0f}/m²: "
+              f"{(cap-custom.premium)/scenario.savings(custom):.2%}")
     print(f"HBM2 example, shorter refresh cycle: {1-0.64/1.022:.2%}")
     assert abs(Study(per_m2=threshold).rate(custom) - study.rate(SELECTIVE)) < 1e-9
     assert abs(Study().rate(custom) - 3.4310) < 0.00005

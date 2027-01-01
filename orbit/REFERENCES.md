@@ -1,8 +1,8 @@
 # What the research says about orbital AI
 
-**Reading guide for the [Orbital Inference series](https://rharriszzz.github.io/ai-economics/orbit/) · 22 December 2026**
+**Reading guide for [Orbital Inference](https://rharriszzz.github.io/ai-economics/orbit/) · 22 December 2026, revised 1 January 2027**
 
-[Original seven-page guide, December 22](reading-guide.pdf) · [Lunarlink supplement, December 31](lunarlink.pdf) · [BibTeX](references.bib) · [RIS](https://rharriszzz.github.io/ai-economics/orbit/references.ris) · [Cite this work](#how-to-cite-this-work)
+[Guide PDF snapshot of 22 December 2026](reading-guide.pdf) · [Lunarlink PDF snapshot of 31 December 2026](lunarlink.pdf) · [BibTeX](references.bib) · [RIS](https://rharriszzz.github.io/ai-economics/orbit/references.ris) · [Cite this work](#how-to-cite-this-work)
 
 The strongest practical reason to put a computer in orbit is that the data or the decision is already there. Sending an alert instead of a satellite image can save time and bandwidth. Serving ordinary customers on Earth asks a harder question. Can the spacecraft deliver the same answers at the same speed and quality for less money?
 
@@ -17,8 +17,8 @@ The strongest practical reason to put a computer in orbit is that the data or th
 
 ## What changes in the series
 
-**Lunarlink · December 31.** A rover could use a shared relay and still
-benefit from a computer on board. Our [new timing comparison](LUNARLINK.md)
+**Lunarlink.** A rover could use a shared relay and still
+benefit from a computer on board. The [timing comparison](LUNARLINK.md)
 examines the cost in seconds of sending decisions to Earth. The proposal
 supplies no new production price or measured AI throughput. [Check the
 filing and mission announcements](#lunarlink-sources).
@@ -31,13 +31,13 @@ filing and mission announcements](#lunarlink-sources).
 
 **Timing.** No paper I found establishes a year of profitable general service. [Google’s mid-2030s scenario](https://doi.org/10.1016/j.joule.2026.102678) concerns a possible launch price. A forecast of demand, useful life and revenue would be needed as well.
 
-> This targeted review covers 21 freely readable papers and one engineering note. It distinguishes flight results, lab measurements, simulations and arguments. Sources are linked where used. See [Part 5](SCALE.md) for the effect of manufacturing volume.
+The original review covered 21 papers and one engineering note. The [additional evidence](#evidence-from-the-field) includes factory records, satellite operations and a reconstruction of a California wildfire.
 
 ## How to cite this work
 
 For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, the date and revision shown on the page, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
 
-For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 37 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). Entries 1–21 are papers, 22 is a white paper, 23–26 document the manufacturing comparison and 27–37 cover the lunar supplement. Other engineering specifications and videos are linked directly in each article.
+For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 58 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). The original numbering is unchanged. Entries 23–26 document the manufacturing comparison, 27–37 cover the lunar supplement and 38–58 accompany the January revision. The articles link directly to further specifications, papers and videos.
 
 ## Radiation and memory
 
@@ -75,11 +75,13 @@ Kwon et al., [Electronics (2023), Figs. 14–15](https://www.mdpi.com/2079-9292/
 
 I applied the [optimistic column of Table IV](https://crucible.eecs.umich.edu/data/papers/paper-30-orbital-ai-datacenter-an-architectural-analysis.pdf#page=7) to the series’ 250 kW sunlit array and 196 kW heat load. I measure a two-sided panel by its footprint. The array costs \$2/W. A panel costs \$2,000/m² and weighs 2 kg/m². The loop adds 1.1 times that mass at \$1,000/kg. That gives **\$4,200/m² for cooling** before launch. As a check, 151 m² at 4.2 kg/m² gives 634 kg, close to the authors’ 632 kg thermal estimate in Table V.
 
-| Panel | Footprint | Solar array | Panel + loop | Combined | Over budget |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 60°C | 185.3 m² | \$500,000 | \$778,432 | \$1,278,432 | \$228,432 |
-| 75°C | 150.8 m² | \$500,000 | \$633,350 | \$1,133,350 | \$83,350 |
-| 80°C | 141.2 m² | \$500,000 | \$593,175 | \$1,093,175 | \$43,175 |
+The same 250 kW solar array costs \$500,000 in all three cases. The last column gives the excess over the \$1.05 million allowance.
+
+| Panel | Area in m² | Panel + loop | With array | Excess |
+| --- | ---: | ---: | ---: | ---: |
+| 60°C | 185.3 | \$778,432 | \$1,278,432 | \$228,432 |
+| 75°C | 150.8 | \$633,350 | \$1,133,350 | \$83,350 |
+| 80°C | 141.2 | \$593,175 | \$1,093,175 | \$43,175 |
 
 **Cooling costs more in all three examples.** The bare panels cost less than the solar array. The loop changes the result. Storage, structure, radios, propulsion and integration still need funding. These calculations use assumptions from the study. Supplier prices remain unknown. Different hardware, price per watt or panel conventions could reverse the ordering.
 
@@ -155,7 +157,7 @@ A single short request can be cheap to transmit. In a conversation, the processo
 
 [Guo et al., AsterMind V1, November 2026, Table 9](https://arxiv.org/pdf/2611.35599#page=21) replayed 24 hours of requests in simulation. Their first-token times tell two different stories depending on where you look in the distribution.
 
-| Assignment rule | Median first token | 99th percentile | Median full answer |
+| Routing rule | Median first token | 99th percentile | Median full answer |
 | --- | ---: | ---: | ---: |
 | Nearest available group | 119.5 ms | 639.1 ms | 5.44 s |
 | Keep the conversation together | 121.0 ms | 359.3 ms | 4.75 s |
@@ -221,3 +223,23 @@ Those studies use different hardware, ground electricity supplies and accounting
 * **32–33 · Two distinct proposals.** [Firefly and Starcloud](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) specify a camera and processor in lunar orbit. [SpaceX’s slide 43](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes manufacturing AI satellites on the surface.
 * **34–35 · Response time.** [NASA’s average distance](https://science.nasa.gov/moon/facts/) and [NIST’s value for the speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html) give the propagation time in the [timing calculator](latency.py). The data rates and job sizes are examples.
 * **36–37 · Scope.** Use [SpaceX’s AI1 specifications](https://www.spacex.com/spacexai/starmind) for the proposed Earth-orbit computer. The [FCC application record](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510) identifies Lunarlink as call sign S03253. Its status was Pending Review when checked on December 31.
+
+## Evidence from the field
+
+* **38–39 · [Power on Earth](README.md) and [in orbit](POWER.md).** Patel and colleagues measured how near clusters came to their provisioned power. A short run of measurements cannot settle a long-term capacity contract. CloudSat shows what an operator did when an existing spacecraft could no longer run all its systems in darkness.
+* **40–42 · [Answers](WORKLOADS.md) and [errors](HARDWARE.md).** Google received the poem from space. The cache calculation uses the architecture in the Llama paper, a different model. Dunkel and colleagues checked classifiers on the ISS against ground runs. A count of correct results needs a clock beside it to price the service.
+* **43–44 · [Production](SCALE.md).** Benkard studied direct labor at Lockheed. Airbus reported a replacement order and a change of production line. Neither gives the cost of making a radiator. The calculation asks how much experience has to survive a redesign.
+
+## Fire observations and alerts
+
+* **45–46 · [Kincade](MISSIONS.md).** The meteorologists date the first glow and the satellite images. The CAL FIRE report dates dispatch. Neither records a verified satellite alarm reaching the dispatcher. Table 1 and the text in the paper differ by 38 seconds on the operational detection. Both put it after dispatch.
+* **47–49, 57 · From observation to alarm.** Sweden reports a single call near Gävle. Dybbroe and colleagues study three seasons of fires and a longer series of processing times (figures 3, 6 and 7). The fraction of wildfires on which the satellite raised the alarm first covers those it detected that required dispatch. NOAA describes a human review in a separate exercise. Pano’s testimony gives a customer estimate for a different service that includes human verification.
+* **58 · [Finding the fire](MISSIONS.md#which-side-of-the-ridge).** The State of Victoria’s reconstruction of Bellfield, box 4, distinguishes the likely lightning strike, the first emergency call, the aircraft’s confirmation of the location and the first satellite heat signature.
+* **50–52 · [Which computer?](MISSIONS.md#first-choice-for-a-computer-shared-across-instruments)** The OroraTech and DLR papers time particular processing steps. The Canadian study asks what a fire manager would use. Time from ignition, missed fires and false alarms require observations in service.
+
+## Lunar navigation and communications
+
+* **53–55 · [Lunarlink](LUNARLINK.md).** Queqiao returned a panorama from a location with no direct view of Earth. LuGRE obtained a position using signals from Earth’s satellites. NASA’s illustration notes the narrow angle those satellites occupy in the lunar sky. Neither demonstration measured coverage at a planned landing site.
+* **56 · [How fast is fast enough?](LUNARLINK.md#which-decisions-can-wait-for-earth)** The two laser data rates refer to opposite directions in a 2013 experiment with a spacecraft in lunar orbit. The 100 MB picture, three-second local response and ideal link calculations are illustrative.
+
+*Independent analysis by Richard Harris, prepared with AI assistance.*

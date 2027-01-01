@@ -61,6 +61,17 @@ def request_mbps(requests_per_s, kilobytes):
     return positive(requests_per_s) * positive(kilobytes) * 8 / 1000
 
 
+def cache_bytes(tokens=8192):
+    """Llama 3 70B uncompressed KV cache for one sequence, two bytes per number.
+
+    Table 3 of The Llama 3 Herd of Models: 80 layers, eight KV heads,
+    8192-wide hidden state and 64 query heads. Excludes allocation overhead.
+    """
+    if type(tokens) is not int or tokens < 0:
+        raise ValueError("Use a nonnegative whole number of tokens")
+    return tokens * 80 * 8 * 2 * (8192 // 64) * 2
+
+
 def max_pause(ground_capacity_kw, interval_s):
     """Seconds per interval available for additional orbital stalls at parity."""
     case = Case(ground_capacity_kw=ground_capacity_kw)
@@ -100,6 +111,8 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     print(f"Request payloads in Mb/s, up {arrival:g}, down {departure:g}")
+    print(f"Llama 3 70B, 8,192 tokens: {cache_bytes():,} cache bytes,"
+          f" {cache_bytes()*8/100e9:.3f} s at 100 Gb/s, {cache_bytes()*8/100e6:.2f} s at 100 Mb/s")
     print(f"Model {ring.model_gb:g} GB, full refresh per receiver {refresh:.2f} s")
     print(f"Blocking refresh takes {refresh / args.interval:.2%} of the interval")
     if refresh < args.interval:

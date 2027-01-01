@@ -56,11 +56,13 @@ fixed. Temporary interruptions can be represented by lower utilization.
 
 ### On Earth
 
-| Site | Construction per MW | Electricity per kWh | Facility power / IT power | Other operating costs per MW per year |
+The cost of the building is in millions of dollars per MW. The power ratio is the draw of the whole facility divided by that of the computers.
+
+| Site | Build per MW | Per kWh | Power ratio | Other costs per MW per year |
 | --- | ---: | ---: | ---: | ---: |
-| Cheap | $8 million | 4.5¢ | 1.10 | $100,000 |
-| Reference | $11.3 million | 7¢ | 1.15 | $200,000 |
-| Constrained | $15 million | 14¢ | 1.30 | $300,000 |
+| Cheap | \$8m | 4.5¢ | 1.10 | \$100,000 |
+| Reference | \$11.3m | 7¢ | 1.15 | \$200,000 |
+| Constrained | \$15m | 14¢ | 1.30 | \$300,000 |
 
 The building lasts 15 years. The computer lasts five. Operations include
 repairs sufficient to maintain output, and 80% of hours are sold. Each asset
@@ -71,6 +73,20 @@ operator can share capacity or manage peaks. Setting `--ground-capacity-kw 250`
 charges it for dedicated peak capacity. Only construction changes. Power and
 other operating expenses scale with the average load. At the reference site,
 the annual power bill is `175 × 8,760 × 1.15 × 0.07 = $123,406.50`.
+
+The reference site charges \$11,300 per kW for construction. Divide by
+the present value factor for 15 years to get its annual charge per kW.
+Multiply the gap in cost per useful hour by the 504,576 annual ground
+hours, then divide by that annual charge. At \$200/kg with five years of
+full capacity, the satellite costs as much as a ground site reserving
+46.46 kW above the 175 kW average. [The measured peaks](README.md#which-data-center-on-earth)
+illustrate why a builder might share equipment. The contract and workload
+determine whether that saving is available.
+
+In the same example, dividing the \$665,000 launch by 175 kW and five
+years gives \$760 per kW-year. Replace five by the five-year present value
+factor to annualize the up-front payment at 10%. This gives \$1,002 per
+kW-year. The cost model charges launch once, on the first day.
 
 ## How to reproduce the calculation
 
@@ -104,6 +120,14 @@ costs except launch, then divide by kilograms. **Max build** instead holds
 launch fixed and solves for the spacecraft budget. A negative maximum means
 that even a zero price for that item leaves orbit more expensive.
 
+To find the **ground power price** at equal cost, multiply the difference
+in hourly costs (orbit minus ground) by the ground hours sold in a year.
+Divide by the year's metered kWh and add the result to the original price.
+At a \$500/kg launch price, the annual difference is \$332,155 against
+the reference site. Spread over 1,762,950 kWh, it adds 18.84 cents
+to the original 7 cents. The separate test for **ground capacity**
+changes the construction charge alone and leaves electricity use fixed.
+
 **Extra in year 1** is the additional price per hour needed in year one
 if the customer pays the ground cost per hour in every later year. The
 calculator divides any positive present-value shortfall by `H / (1+r)`.
@@ -118,6 +142,7 @@ decline, the example needs \$4.29 per hour in year one.
 python3 economics.py --loss 0.06 --decline 0.10
 python3 economics.py --years 3 --ground-years 3
 python3 economics.py --mass 2333
+python3 economics.py --launch 500
 python3 figure.py
 python3 -m unittest -v
 ```

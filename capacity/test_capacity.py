@@ -9,8 +9,8 @@ from xml.etree import ElementTree
 import bibtexparser
 import rispy
 
-from arrivals import load, measure, episodes, MINUTES
-from market import added_time, Booking, practice, orders, Run, GROUND, SPACE, HOURS, LUNAR_MS
+from arrivals import dispatch, duration_groups, load, measure, episodes, MINUTES
+from market import added_time, Booking, practice, orders, single_order, Run, GROUND, SPACE, HOURS, LUNAR_MS
 from rush_chart import chart
 
 ROOT = Path(__file__).resolve().parent
@@ -60,6 +60,13 @@ class Study(unittest.TestCase):
         self.assertEqual(round(72*gap),77930)
         self.assertEqual([round(GROUND+gap/h,2) for h in (24,168,504)],[48.21,9.56,5.26])
         self.assertTrue(236 < gap/(7.69-GROUND) < 237)
+        one, two = single_order(1), single_order(2)
+        self.assertEqual(round(one['premium']), 147523)
+        self.assertEqual(one['premium'], two['premium'])
+        self.assertEqual(round(one['balance']), 69593)
+        self.assertEqual(round(two['balance']), -8337)
+        self.assertEqual(round(two['floor'], 2), 7.95)
+        self.assertAlmostEqual(single_order(2, two['floor'])['balance'], 0)
 
     def test_round_trips(self):
         self.assertEqual([round(100*added_time(c,n),2) for c,n in
@@ -91,6 +98,39 @@ class Study(unittest.TestCase):
             self.assertEqual(tuple(result[k] for k in ('threshold','runs','over_delay','excess','remaining')),expected)
         self.assertEqual(measure(calls,90)['median'],2)
 
+    def test_dispatch(self):
+        data = load()
+        calls = [int(r['requests']) for r in data]
+        line = measure(calls, 90)['threshold']
+        self.assertEqual(list(duration_groups(calls, line)), [
+            (165, 26014, 0), (66, 86454, 0), (11, 146459, 74160), (2, 94797, 79548)])
+        self.assertEqual(dispatch(calls, line),
+                         dict(starts=244, ready=258, quiet=0, captured=153708))
+        self.assertEqual(dispatch(calls, line, grace=1),
+                         dict(starts=142, ready=533, quiet=44, captured=248133))
+        dip = next(i for i, r in enumerate(data) if r['minute_utc'] == '2024-05-13 15:10')
+        self.assertEqual(calls[dip], 3660)
+        first = episodes(calls[:dip], line)[-1]
+        self.assertEqual((len(first), sum(first)), (72, 50303))
+        self.assertEqual(len(episodes(calls[dip+1:], line)[0]), 45)
+        # A single quiet minute spanning setup, a hold, then a full release.
+        self.assertEqual(dispatch([5, 4, 9, 3, 4, 6], 4, delay=2, grace=1),
+                         dict(starts=2, ready=2, quiet=1, captured=5))
+        self.assertEqual(dispatch([7]*15, 5)['captured'], 0)
+
+    def test_dispatch_after_observation(self):
+        # The first peak cannot trigger help until the next minute. A dip
+        # can now use a minute of readiness before the order to stand down.
+        self.assertEqual(dispatch([10, 4, 12], 4, delay=0, completed_only=True),
+                         dict(starts=1, ready=1, quiet=1, captured=0))
+        self.assertEqual(dispatch([10, 4, 12], 4, delay=0, grace=1, completed_only=True),
+                         dict(starts=1, ready=2, quiet=1, captured=8))
+        counts = [int(r['requests']) for r in load()]
+        self.assertEqual(dispatch(counts, 3743, completed_only=True),
+                         dict(starts=244, ready=258, quiet=13, captured=147936))
+        self.assertEqual(dispatch(counts, 3743, grace=1, completed_only=True),
+                         dict(starts=142, ready=533, quiet=55, captured=244421))
+
     def test_browser_math(self):
         examples = [Booking(),Booking(latest=5),Booking(1,30240,notice=1440),
                     Booking(rate=2),Booking(extra=500,delivered=.9),Booking(ordinary=1,notice=15),
@@ -112,6 +152,11 @@ class Study(unittest.TestCase):
         page = (out/'index.html').read_text()
         self.assertEqual(page.count('<section '),8)
         self.assertIn('id="calculate"',page)
+        self.assertGreater(page.index('id="calculate"'), page.index('id="decision"'))
+        self.assertIn('PDF snapshot of 31 December 2026', page)
+        self.assertNotIn('citation_pdf_url', page)
+        self.assertIn('248,133', page)
+        self.assertIn('$8,337 short', page)
         self.assertNotIn('/* LOGIC */',page)
         self.assertIn('How much of the rush is left?',page)
         self.assertIn(chart(), page)
@@ -123,9 +168,17 @@ class Study(unittest.TestCase):
         self.assertTrue((out/'capacity.pdf').read_bytes().startswith(b'%PDF-'))
         self.assertNotIn('file://',page)
 
+    def test_small_screen_chart(self):
+        page = (ROOT/'dist/index.html').read_text()
+        svg, = re.findall(r'<svg [^>]*class="compact-chart".*?</svg>', page, re.S)
+        plot = ElementTree.fromstring(svg)
+        lines = plot.findall('.//{*}polyline')
+        self.assertEqual([len(line.get('points').split()) for line in lines], [31, 31])
+        self.assertIn('43%', list(plot.itertext()))
+
     def test_references(self):
-        page = (ROOT/'dist/index.html').read_text().split('<main>')[1].split('</main>')[0]
-        for label,n in [('references',22),('article',1)]:
+        page = (ROOT/'dist/index.html').read_text().split('<div class="prose">')[1].split('</article>')[0]
+        for label,n in [('references',23),('article',1)]:
             bib = bibtexparser.loads((ROOT/(label+'.bib')).read_text()).entries
             ris = rispy.loads((ROOT/'dist'/(label+'.ris')).read_text())
             self.assertEqual(len(bib),n)
@@ -139,4 +192,6 @@ class Study(unittest.TestCase):
                 self.assertEqual(set(re.findall(r'href="(https://[^"]+)"',page)) -
                                  {r['url'] for r in bib},
                                  {'https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md',
-                                  'https://rharriszzz.github.io/ai-economics/capacity/#sources'})
+                                  'https://creativecommons.org/licenses/by/4.0/'})
+            else:
+                self.assertIn('Revised 1 January 2027', bib[0]['note'])

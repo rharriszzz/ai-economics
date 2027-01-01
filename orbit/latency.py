@@ -27,7 +27,19 @@ def added_time(compute, trips, extra_ms=LEO_MS, kb=12, mbps=100):
     return trips * exchange_seconds(extra_ms, kb, mbps) / compute
 
 
+def required_mbps(seconds, kb=100_000, extra_ms=LUNAR_MS):
+    """Rate needed to fit a serial exchange in the given budget, or no finite rate."""
+    if not isfinite(seconds) or seconds <= 0:
+        raise ValueError("Use a positive finite budget")
+    allowance = seconds - exchange_seconds(extra_ms, 0)
+    if not isfinite(kb) or kb <= 0:
+        raise ValueError("Use a positive finite payload")
+    return 8 * kb / (1000 * allowance) if allowance > 0 else None
+
+
 if __name__ == "__main__":
+    print("Minimum Mb/s for a 100 MB lunar image and negligible reply in 3 s:", required_mbps(3))
+    print("Same exchange at 622 Mb/s, seconds:", exchange_seconds(LUNAR_MS, 100_000, 622))
     print("Mean distance, km:", MEAN_KM, "   Vacuum round trip, s:", LUNAR_MS / 1000)
     for name, ms in (("Low Earth orbit example", LEO_MS), ("Lunar distance", LUNAR_MS)):
         print(name, "seconds per exchange:", exchange_seconds(ms))

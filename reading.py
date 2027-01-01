@@ -1,0 +1,85 @@
+"""Shared reading view for the collection. The individual editions stay portable."""
+from html import escape, unescape
+import re
+
+from markdown_it import MarkdownIt
+
+SITE = "https://rharriszzz.github.io/ai-economics/"
+REPO = "https://github.com/rharriszzz/ai-economics"
+REVISED = "1 January 2027"
+MODIFIED = "2027-01-01"
+MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
+
+
+def header():
+    return f"""<a class="skip" href="#main">Skip to article</a>
+<header class="mast"><div class="wrap">
+<a class="brand" href="{SITE}">AI Economics</a>
+<nav aria-label="Collection"><a href="{SITE}capacity/">Capacity</a>
+<a href="{SITE}orbit/">In orbit</a><a href="{SITE}orbit/#series">All articles</a></nav>
+</div></header>"""
+
+
+def title_block(title, label, edition, links):
+    issued, revised = re.split(r", revised | · Revised ", edition)
+    return f"""<div class="headline">
+<div class="eyebrow">{escape(label)}</div>
+<h1>{escape(title)}</h1>
+<div class="byline"><span>Richard Harris · {escape(issued)} <span class="revision">Revised {escape(revised)}</span></span>
+<details class="contents"><summary>Contents</summary>
+<nav aria-label="On this page">{''.join(links)}</nav></details></div>
+</div>"""
+
+
+def tables(html):
+    """Make each wide table a keyboard-scrollable region even without scripts."""
+    def table(match):
+        name = escape(unescape(re.sub('<[^>]*>', '', match[1]).strip()))
+        return (f'<div class="scroll" role="region" aria-label="{name}" tabindex="0">'
+                + match[0] + '</div>')
+    return re.sub(r'<table>.*?<th\b[^>]*>(.*?)</th>.*?</table>', table, html, flags=re.S)
+
+
+def tool(fragment, label):
+    return (f'<details class="tool"><summary>{escape(label)}</summary>'
+            f'{fragment}</details>')
+
+
+# Leave the article and its footnotes usable with scripting disabled. The tool
+# markup itself also starts hidden until each calculator initializes.
+REVEAL = """<script>
+function revealTarget() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  const panel = target.closest("details");
+  if (panel && !panel.open) {
+    panel.open = true;
+    target.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", revealTarget);
+revealTarget();
+</script>"""
+
+
+def sections(text, slugs, topics, calculator, chart=None):
+    """Render the two features whose public section ids predate the headings."""
+    text, _, _ = text.partition("<!-- repository -->")
+    title, byline, _, body = text.split("\n\n", 3)
+    parts = body.strip().split("\n---\n")
+    if not title.startswith("# ") or REVISED not in byline or body.count("<!-- calculator -->") != 1:
+        raise ValueError("Check title, revision and calculator position")
+    output = []
+    for slug, topic, part in zip(slugs, topics, parts, strict=True):
+        # Old heading links in the Markdown should not create empty paragraphs.
+        content = re.sub(r'<p>(<a id="[^"]+"></a>)</p>', r'\1',
+                         tables(MARKDOWN.render(part.strip())))
+        if slug == "rush" and chart:
+            content, count = re.subn(r'<p><img src="rush.svg" alt="([^"]*)"[^>]*></p>',
+                                     rf'<figure aria-label="\1">{chart}</figure>', content)
+            if count != 1:
+                raise ValueError("Expected the rush figure once")
+        content = content.replace("<!-- calculator -->", calculator)
+        output.append(f'<section id="{slug}">{content}</section>')
+    links = [f'<a href="#{s}">{escape(t)}</a>' for s, t in zip(slugs, topics)]
+    return title[2:], byline.strip("*").removeprefix("Richard Harris · "), links, "".join(output)

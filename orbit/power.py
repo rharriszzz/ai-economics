@@ -87,6 +87,27 @@ class Satellite:
                     auxiliary_met=supported >= self.auxiliary_kw,
                     it_kw=max(0., min(self.it_kw, supported - self.auxiliary_kw)))
 
+    def favor_sunlight(self, phase=0):
+        """Run full IT in sunlight and as much as possible in eclipse.
+
+        Use the same loss and cooling convention as balance(). Return None if
+        even the auxiliary load cannot be kept up with this schedule.
+        """
+        row = self.balance(phase)
+        load = self.it_kw + self.auxiliary_kw
+        f = row["shadow"]
+        if min(self.solar_kw, row["rejection_kw"]) < load:
+            return None
+        charge = min(self.solar_kw, row["required_solar_kw"]) - load
+        if self.efficiency < 1:
+            charge = min(charge, (row["rejection_kw"] - load) / (1 - self.efficiency))
+        night = min(load, charge * self.efficiency * (1-f) / f) if f else load
+        if night < self.auxiliary_kw:
+            return None
+        return dict(eclipse_it_kw=night-self.auxiliary_kw if f else None,
+                    battery_kwh=night * f * self.period_minutes / 60,
+                    average_it_kw=self.it_kw*(1-f) + (night-self.auxiliary_kw)*f)
+
     def year(self, samples=3650):
         """Sample solar longitude uniformly. Same starting charge each orbit."""
         if samples <= 0:
@@ -143,6 +164,10 @@ def main():
     print(f"  Sunlit heat to reject  {worst['required_heat_kw']:7.2f} kW")
     print(f"  Panel must reach       {worst['required_c']:7.2f} C")
     print(f"At {sat.panel_c:g} C the panel can reject {worst['rejection_kw']:.2f} kW")
+    fast = sat.favor_sunlight()
+    if fast and fast["eclipse_it_kw"] is not None:
+        print(f"Full computing power in sunlight: {fast['battery_kwh']:.2f} kWh delivered,"
+              f" {fast['eclipse_it_kw']:.2f} kW in shadow, {fast['average_it_kw']:.2f} kW mean IT")
     print(f"Days with insufficient solar output for target load {year['shortfall_days']:.1f}")
     if not year["auxiliary_met"]:
         print("This design cannot sustain the auxiliary load throughout the year.")

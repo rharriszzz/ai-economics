@@ -1,155 +1,96 @@
 # Would satellites train AI models or answer questions?
 
-[1 · Cost per useful hour](README.md)  /  [2 · Power and cooling](POWER.md)  /  **3 · Training or inference?**  /  [4 · Space hardware](HARDWARE.md)  /  [5 · Manufacturing](SCALE.md)  /  [References](REFERENCES.md)
+[AI Economics](../README.md) · [Research guide](REFERENCES.md) · Revised 1 January 2027
 
-**My first choice would be independent inference jobs.** Each satellite
-holds a trained model and can finish a job by itself. A consumer asking
-a question, a business processing documents and a lab generating practice
-answers for training could all buy the same kind of computation.
+One satellite learned to point itself at the Moon. Another wrote a haiku.
 
-What matters is **how often one computer has to wait for another**.
-Consider three jobs for a satellite carrying a copy of a model with
-70 billion parameters.
+The poem came from [Google’s Gemma 4](https://blog.google/innovation-and-ai/models-and-research/google-research/project-suncatcher-satellite-response/), in reply to a prompt sent up from Earth. The answer came down as the satellite passed Svalbard. The more unusual feat of machine learning may have been the pointing.
 
-| Job | Data crossing the link | What could hold it up? |
-| --- | --- | --- |
-| Answer a text request | 8 kB up and 4 kB down in this example | Waiting for a connection, tool call or first token |
-| Generate examples for a lab | Requests and answers, plus 140 GB per full model refresh | How often the model changes |
-| Train with 199 other replicas | 278.6 GB sent by each satellite per update, with as much received | Waiting for the other workers to finish the exchange |
+[Elena Sorina Lupu and colleagues](https://arxiv.org/html/2610.19122v1) chose 40 pictures of the Moon taken by their little spacecraft. People on Earth marked where the Moon was and sent the labels back. Starting with an existing model, the computer on board spent about 13 minutes learning from the pictures in two bouts of training. The spacecraft could then use its camera to find the Moon and turn toward it.
 
-These are three different links and traffic patterns. All byte counts use
-decimal units. The examples below assume the model fits, and set aside
-protocol overhead, retries and outages.
+Both training and answering questions have flown. Yet if I had to sell computer time in orbit, **I’d start with independent requests that can wait**. A batch of documents to process by morning would do nicely. So might a job for a laboratory training a new model. It depends on which part of the training the lab wants done.
+
+The distinction that matters is how often one computer has to wait for another.
 
 ## 1. Ask a question
 
-At 100 requests per second, those text payloads require **6.4 Mb/s up and
-3.2 Mb/s down**. That's just the data rate. The server still has to produce
-the answers, and a user may lose patience while a request waits for a
-ground station. A batch of jobs with a deadline hours away gives the
-operator much more flexibility than live chat.
+Give a satellite a trained language model that fits on its own computer. Suppose a request consists of 8 kilobytes of text and the answer takes 4. Even at a hundred requests a second the traffic comes to just **6.4 megabits a second up and 3.2 down**. Getting a connection when the customer wants one, and producing the answers fast enough, are separate accomplishments.
 
-[Google reports sending a prompt to Gemma 4 on its orbiting TPU and
-receiving a haiku](https://blog.google/innovation-and-ai/models-and-research/google-research/project-suncatcher-satellite-response/).
-The next benchmark is how many answers meet a quality and response-time
-target during a busy hour. For satellite imagery the customer may value
-something else entirely. An early fire alert could be worth paying for
-even if processing each pixel costs more than on Earth.
+Now the customer asks for a shorter version of the answer. That request could fit in a few dozen bytes. By the time it arrives the satellite that wrote the original may have moved out of sight.
 
-A conversation may require cached results from an earlier turn.
-[Four network simulations and analyses](REFERENCES.md#serving-conversations)
-show why the small request above can lead to a much larger transfer.
-For a [fire or flood alert](MISSIONS.md), the camera or radar already
-has the raw data in orbit.
+An expensive part of answering the first question was reading the conversation up to that point. A language model keeps some of the arithmetic it did on each little piece of text, or token, so it can refer back as it writes. This working memory, the *key-value cache*, can be remarkably bulky.
 
-### What if the user is on the Moon?
+Take [Meta’s 70-billion-parameter Llama 3, table 3](https://arxiv.org/pdf/2407.21783#page=7). For each token, each of 80 layers keeps eight pairs of lists, a key and a value, with 128 numbers apiece. Allow two bytes per number. That’s 327,680 bytes per token. After 8,192 tokens the computer has **2.68 gigabytes** of notes about the conversation.
 
-Imagine that a rover asks a model on Earth to plan a route. Its first
-question and the reply take about 2.56 seconds in light travel alone at
-the average distance. A controller that sends 25 questions in sequence
-spends about **64 seconds waiting**, even with tiny messages. I would put
-immediate obstacle detection on the rover and let a team on Earth review
-the next stretch of the route. [Compare a local model, Earth orbit and
-the Earth–Moon link](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay) with the same job and data.
+If the next satellite has the same model and wants those notes intact, copying them takes 215 milliseconds at a usable 100 gigabits per second. At 100 megabits per second it takes **over three and a half minutes**. Sending the text again and paying a second computer to reread it starts to look quite attractive. On the fast link the choice turns on whether the second computer can do that reading in less than 215 milliseconds. Compressing the notes, moving them in advance or routing the question back to the original computer would change the bargain.
+
+[AsterMind’s designers](https://arxiv.org/pdf/2611.35599#page=21) tried three ways of assigning a day’s requests in a simulation. They measured both the time until the answer began and the time until it finished.
+
+| Where to send the request | Typical start | Slow start, 99th percentile | Typical finish |
+| --- | ---: | ---: | ---: |
+| Nearest available group | 120 ms | 639 ms | 5.44 s |
+| Same group throughout a conversation | 121 ms | 359 ms | 4.75 s |
+| Least busy group | 163 ms | 387 ms | 3.79 s |
+
+The typical times are medians. A reader watching the first word appear might scarcely distinguish the first two policies. Among the slowest starts, keeping a conversation together helped a great deal. It let 98% of follow-up requests reuse earlier work. The least busy group managed that trick only 7.6% of the time, yet **it had the shortest median time to finish**. An idle computer can be worth more than a good memory.
+
+The simulation gives a customer a good reason to specify which end of the answer has a deadline.
+
+<a id="what-if-the-user-is-on-the-moon"></a>
+
+For a [rover on the Moon](LUNARLINK.md#which-decisions-can-wait-for-earth), even a perfect memory on Earth leaves a wait of about 2.56 seconds for a question and reply at the average distance. A computer aboard the rover could take two whole seconds longer to think and still answer first.
 
 ## 2. Generate answers that help train the next model
 
-Suppose a lab sends thousands of math problems to independent workers.
-They generate possible solutions. The lab scores the answers and updates
-the model on Earth. [NVIDIA documents a training workflow that separates
-generation from updating the model](https://docs.nvidia.com/nemotron/latest/nemotron/super3/rl/rlvr.html).
-Putting the generation workers in orbit is a hypothetical extension.
+A lab sends thousands of math problems to independent workers. They try solutions. The lab scores the attempts and uses the results to improve the model. [NVIDIA describes such a division of labor](https://docs.nvidia.com/nemotron/latest/nemotron/super3/rl/rlvr.html). Suppose the workers generating solutions are in orbit and the lab updates the model on Earth.
 
-The expensive message is the new model. At two bytes per parameter, a full
-copy takes **140 GB**. A receiver that actually gets 100 Gb/s needs
-**11.2 seconds** to load it over the link. A fleet of 200 needs 28 TB of
-deliveries per refresh. Multicast or forwarding can reduce the traffic
-sent directly from Earth.
+Now the expensive message travels in the opposite direction. The lab has a new version of the model, and every worker needs it. A round 70 billion parameters at two bytes each make **140 GB per worker**, or 28 terabytes delivered to 200 workers. They could forward copies to one another to spare the ground station some of the work. Each worker still needs 11.2 seconds to receive a copy at 100 Gb/s.
 
-How often can the lab afford to interrupt generation? Start with the
-[cost comparison](README.md) most favorable to orbit among the two
-reference cases. Reserving 250 kW on Earth costs \$3.337 per useful hour,
-against \$3.253 in orbit. Assume the ground alternative can hide its
-refreshes, while each orbital refresh stops otherwise billable work.
+How much is 11 seconds worth? Take the more generous of [two comparisons with a terrestrial data center](README.md). When the ground operator reserves the full 250 kW peak, one useful GPU-hour (the work a healthy graphics processor can do in an hour) costs \$3.337 on Earth and \$3.253 in orbit. Suppose the ground workers can keep busy throughout the change and the satellite workers have to stop.
 
-| Time between refresh starts | Extra orbital time lost | Orbital cost per useful hour |
+| Time between starts of updates | Extra time lost in orbit | Orbital cost per useful hour |
 | --- | ---: | ---: |
-| No extra pause | 0% | $3.25 |
-| 10 minutes | 1.87% | $3.32 |
-| 1 minute | 18.67% | $4.00 |
+| Updates hidden by other work | 0% | \$3.25 |
+| 10 minutes | 1.87% | \$3.32 |
+| 1 minute | 18.67% | \$4.00 |
 
-The satellite can give up **2.52%** of its previously useful time before
-its advantage disappears. That is **15.1 seconds in ten minutes**.
-At 100 Gb/s, full blocking refreshes must be at least **7 minutes 25 seconds**
-apart. Sending only changes or loading a second copy while the first runs
-could help. Stale answers that the lab discards hurt in the other direction.
+The bill is much the same whether the workers are busy or waiting. Divide \$3.253 by \$3.337. The satellite has to retain 97.48% of its formerly useful hours. It can spare **15.1 seconds in ten minutes**. With 11.2 seconds lost each time, full updates have to start at least **7 minutes 25 seconds apart**.
 
-This is a narrow win. At the 175 kW ground allocation Earth is cheaper
-before any pauses. The [seasonal power loss](POWER.md) alone could also
-use up the entire advantage. Count each lost hour once if outages overlap.
+A second copy of the model in memory could let a worker carry on with the old one while the new one arrives. What counts then is how many of the old answers the lab will still accept. A saving in idle time is worth little if the lab throws away the work. And if the terrestrial operator can get away with reserving just 175 kW, Earth is cheaper even with every update hidden.
 
 ## 3. Update the model together
 
-[Muon Space's Jonny Dyer singles out training bandwidth](https://www.youtube.com/watch?v=18EdMOJdD7w&t=1795s).
-Here is a concrete test. Give 200 spacecraft the same dense model and
-divide four million training tokens among them for each update. Each
-replica works on 20,000 tokens and computes a set of corrections called
-gradients. The workers must agree on the combined result.
+Suppose the lab offers to rent the same 200 computers for the job it kept on Earth. The machines have to agree on how to change the model at every step. Each gets a different share of four million tokens, works out how the model ought to change on the evidence of its own 20,000 and shares its findings. These proposed adjustments, the gradients, are as bulky as the model itself in this example.
 
-Arrange the machines in a logical ring. In one pass they sum pieces of
-the gradients. In a second pass they distribute the result. Each satellite
-sends 199 of the 200 pieces in each pass. Using two bytes per gradient,
-that is **2 × 199/200 × 140 GB = 278.6 GB** sent per satellite. It can
-receive at the same time.
+There’s a clever way of avoiding 199 deliveries of the whole thing per worker. Arrange the machines in a ring and divide the gradients into 200 parcels. Each machine passes a parcel to its neighbor, adding its own contribution to the one it receives. After 199 rounds each has a different parcel containing everybody’s contributions. In a second circuit the machines pass round the completed parcels. Each worker sends **2 × 199/200 × 140 GB**, or **278.6 GB**, and can receive as much at the same time.
 
-Assume 36 sustained petaflops per satellite while computing. At about
-six operations per parameter per token, each replica needs **0.233 seconds**
-of computation. To send 278.6 GB that quickly takes **9.55 Tb/s** of
-usable outbound bandwidth per satellite.
+That’s only about twice the size of the update the satellite could just afford every seven and a half minutes. The trouble is that this one falls due **several times a second** if the processors are to keep up their pace.
 
-![At about 9.55 Tb/s, the transfer takes as long as the computation. The processor works half the time if they run in sequence.](bandwidth.svg)
+At 36 million billion arithmetic operations per second per worker and [roughly six operations per parameter per token](https://arxiv.org/pdf/2001.08361#page=7), the computation takes 0.233 seconds. To move 278.6 GB in that time takes **9.55 terabits per second out of each satellite**, with as much coming in.
 
-At **1 Tb/s**, the transfer alone takes 2.23 seconds. Even ideal overlap
-leaves the processors computing for at most 10.5% of the step. At
-**10 Tb/s**, the transfer takes 0.223 seconds. If the exchange waits
-until computation ends, the processors work for only 51% of the step.
-The dashed curve shows the optimistic limit if computation can hide
-communication completely whenever it lasts long enough.
+![The share of each training step spent computing rises with outgoing bandwidth. At 9.55 Tb/s, computation and transfer take equal time.](bandwidth.svg)
 
-[Google's Project Suncatcher paper, page 3](https://services.google.com/fh/files/misc/suncatcher_paper.pdf#page=3)
-reports a bench demonstration of 800 Gb/s **each way** for a single
-transceiver pair and explores combining channels. A 200-machine test
-would also have to handle simultaneous traffic, pointing, routing and
-the slowest participant. Ground systems have communication costs too.
+At 1 Tb/s the transfer takes 2.23 seconds. Even if the entire computation takes place while data are moving, the processors spend at most 10.5% of the step computing. At 10 Tb/s the transfer takes 0.223 seconds. If the work has to happen in sequence the computers are still busy only 51% of the time.
+
+[Google’s Project Suncatcher team](https://arxiv.org/pdf/2511.19468v2#page=3) demonstrated 800 Gb/s in each direction on a laboratory bench with a single pair of transceivers. They describe how to combine many channels. The test for this job would be to keep all 200 workers supplied simultaneously. One slow participant can hold up the step.
 
 ### Could a different training design win?
 
-Doubling the tokens per update halves the equal-time bandwidth to
-4.78 Tb/s. That helps only if the training still reaches the desired
-quality efficiently. Splitting one model across spacecraft changes the
-messages altogether. Pipeline stages pass intermediate results forward
-and gradients back. Splitting individual layers can require exchanges
-inside every layer. The ring calculation applies to **replicas**.
+Doubling the number of tokens between updates halves the equal-time bandwidth to 4.78 Tb/s. The lab would want to know whether that change also increases the number of tokens it must buy to reach the same quality. Divide the layers of one model among satellites and entirely different messages pass between them. Ground clusters pay for their networks and wait for stragglers too.
 
-[Starcloud's Philip Johnston describes an inference-first plan](https://www.youtube.com/watch?v=94b6i5jI1nE&t=560s).
-The strongest test of that choice would compare **cost per accepted answer**
-for customers, **cost per usable example** for a lab, and **total cost to
-reach the same model quality** for training. A demonstration that finishes
-one training run leaves the last question open.
+The little spacecraft pointing itself at the Moon had an enviable customer. The customer already had the pictures, needed the result where the computer was, and had no reason to wait for 199 other opinions. A lab on Earth could ask for a price per usable solution to a math problem and a separate bid to train the model to the same standard. A satellite operator who could make money on the first contract might have excellent reasons to sit out the second.
 
-[Small training runs and onboard inference have flown](REFERENCES.md#workloads-in-orbit).
-A CubeSat learned to point itself at the Moon. An ISS experiment completed
-its inference jobs after operators reduced the load. Both show why a
-useful mission can exist at a much smaller scale than the training
-cluster above.
+*Independent analysis by Richard Harris, prepared with AI assistance.*
 
 <details>
 <summary>Equations, references and reproducible calculations</summary>
 
-Use [the calculator](workloads.py) to change the batch size, replica count,
-model size, throughput, request sizes, refresh interval or link rates.
+The [Python model](workloads.py) uses decimal units throughout. The cache
+example fixes the architecture in Meta’s table 3. Each list has 8,192 / 64
+= 128 elements. The examples of training use a round parameter count.
 
 ```text
+cache bytes = tokens × 80 × 8 × 2 × 128 × 2
 refresh seconds = model GB × 8 / receiver Gb/s
 extra lost fraction = blocking refresh seconds / interval seconds
 adjusted cost = baseline orbital cost / (1 − extra lost fraction)
@@ -179,5 +120,3 @@ python3 -m unittest -v
 ```
 
 </details>
-
-**Next** · [How much worse can a space computer be and still be competitive?](HARDWARE.md)

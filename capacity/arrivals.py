@@ -64,6 +64,45 @@ def measure(values, percentile, delay=15):
                 remaining=remaining, share=remaining/excess if excess else 0)
 
 
+def duration_groups(values, threshold, delay=15):
+    """Count both arrivals and runs, with one vote per excess arrival or per run."""
+    runs = episodes(values, threshold)
+    for lo, hi in ((1, 2), (3, 15), (16, 60), (61, float('inf'))):
+        group = [run for run in runs if lo <= len(run) <= hi]
+        yield len(group), sum(map(sum, group)), sum(sum(run[delay:]) for run in group)
+
+
+def dispatch(values, threshold, delay=15, grace=0, *, completed_only=False):
+    """Replay dispatch with the current or last completed minute as the signal.
+
+    No queue. Keep setting up or standing ready for up to 'grace' consecutive
+    quiet signals. Charge readiness and credit excess for the actual minute,
+    even if a start or stop decision uses the last completed minute.
+    """
+    if any(type(n) is not int or n < 0 for n in (delay, grace)):
+        raise ValueError('Use nonnegative whole minutes')
+    start = None
+    previous = threshold  # Assume quiet immediately before the trace.
+    starts = quiet = held = ready = captured = 0
+    for minute, value in enumerate(values):
+        signal = previous if completed_only else value
+        previous = value
+        if signal > threshold:
+            if start is None:
+                starts += 1
+                start = minute
+            quiet = 0
+        else:
+            quiet += 1
+            if quiet > grace:
+                start = None
+        if start is not None and minute - start >= delay:
+            ready += 1
+            held += value <= threshold
+            captured += max(0, value - threshold)
+    return dict(starts=starts, ready=ready, quiet=held, captured=captured)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--aggregate', type=Path)
@@ -76,3 +115,16 @@ if __name__ == '__main__':
         print(column, sum(series), min(series), max(series))
         for percentile in (75, 90, 95):
             print(percentile, measure(series, percentile))
+    calls = [int(row['requests']) for row in data]
+    line = measure(calls, 90)['threshold']
+    print('Runs, excess, remaining by duration (1–2, 3–15, 16–60, 61+ min)')
+    for row in duration_groups(calls, line):
+        print(*row)
+    for grace in (0, 1):
+        print('Quiet minutes allowed', grace, dispatch(calls, line, grace=grace))
+        print('Using only completed minutes', dispatch(calls, line, grace=grace,
+                                                       completed_only=True))
+    dip = next(i for i, row in enumerate(data) if row['minute_utc'] == '2024-05-13 15:10')
+    before, after = episodes(calls[:dip], line)[-1], episodes(calls[dip+1:], line)[0]
+    print('Rush before the dip (min, excess), slack, next rush (min, excess):',
+          len(before), sum(before), line-calls[dip], len(after), sum(after))
