@@ -1,7 +1,7 @@
 # Publishing Orbital inference
 
 The [site](https://rharriszzz.github.io/ai-economics/orbit/) is built from the
-five articles, the observation note, methods, reading guide and open questions.
+five articles, the observation and Lunarlink notes, methods, reading guide and open questions.
 Edit the Markdown in the orbit directory.
 Keep the title and repository navigation as the first two blocks. The
 builder replaces that navigation with website links and generates the
@@ -22,11 +22,16 @@ Separate entries with one blank line. Update the topic links in
 the linked bibliography, exports `references.ris` and generates `articles.bib`
 from page titles and URLs. `CITATION.cff` describes the software.
 `reading-guide.pdf` is a dated, seven-page snapshot of the literature review.
+`lunarlink.pdf` is a separate three-page supplement. Print the built
+`lunarlink.html` in Chrome with default calculator settings, A4 paper,
+background graphics, CSS page sizes and no browser headers or footers.
+For a local print, resolve relative article links against the canonical
+page URL first. Check that the PDF links open the public site.
 Check publication dates and citation metadata when revising an article.
 
-The `<!-- interactive -->` marker in the manufacturing and mission notes
+The `<!-- interactive -->` marker in the manufacturing, mission and lunar notes
 places the calculator on each page. `website/experiments.py` supplies model
-output at build time. The two HTML fragments in this folder use the data
+output at build time. The three HTML fragments in this folder use the data
 locally in the browser. All article text and tables remain available with
 scripting disabled.
 

@@ -6,6 +6,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from economics import Case, SITES, factor
+from latency import LEO_MS, LUNAR_MS, exchange_seconds
 from manufacturing import Run
 from observation_power import compare
 from power import Satellite
@@ -45,7 +46,14 @@ def missions():
     return rows
 
 
+def lunar():
+    """Provide per-exchange times for each choice directly from the article model."""
+    return {kb: {rate: [exchange_seconds(ms, kb, rate) for ms in (LEO_MS, LUNAR_MS)]
+                 for rate in (10, 100, 1_000, 10_000)}
+            for kb in (12, 1_000, 100_000)}
+
+
 def interactive(page):
-    data = {"scale.html": production, "missions.html": missions}[page]()
+    data = {"scale.html": production, "missions.html": missions, "lunarlink.html": lunar}[page]()
     template = (HERE / page).read_text(encoding="utf-8")
     return template.replace("/* MODEL */", json.dumps(data, separators=(",", ":")))

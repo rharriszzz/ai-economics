@@ -196,3 +196,50 @@ img { max-width:100%; height:auto; display:block }
 .records a { padding:5px }
 
 .collection{display:flex;gap:12px 28px;flex-wrap:wrap;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);font-weight:600}
+
+.edition { margin-top:6px; font:14px/1.5 var(--sans); color:var(--muted) }
+.lunar-feature { display:grid; gap:5px; padding:24px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--body) }
+.lunar-feature strong { font:normal clamp(26px,2.6vw,34px)/1.2 var(--serif); letter-spacing:-.025em; color:var(--ink) }
+.lunar-feature strong span { color:var(--teal) }
+.lunar-feature:hover strong { text-decoration:underline; text-underline-offset:.12em; text-decoration-thickness:1px }
+.lunar-links { display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; margin-bottom:23px; font-size:15px; font-weight:600 }
+.lunar-links .button { margin:0 }
+.timing { --wait:#b85926; background:white; border-radius:6px; padding:clamp(12px,2.5vw,22px); margin-bottom:12px; font-size:15px }
+.timing .key { display:flex; gap:4px 18px; flex-wrap:wrap; font-size:14px }
+.timing .key span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px; background:var(--teal) }
+.timing .key span+span::before { background:var(--wait) }
+.route { margin:16px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 8px }
+.route div { flex-basis:100%; display:flex; height:15px; border-radius:3px; overflow:hidden; background:#edf2f1 }
+.route i { background:var(--teal) }
+.route i+i { background:var(--wait) }
+.timing [role="status"] { padding-top:12px; border-top:1px solid var(--line) }
+.print-inputs { display:none }
+@media print {
+  :root:has(.lunar) { background:white }
+  .lunar .lunar-links, .lunar #cite, .lunar article>.eyebrow, .lunar article>.edition { display:none }
+  .lunar { page:lunar-note; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .lunar .reading { max-width:none }
+  .lunar .reading h1 { font-size:29pt; padding:9pt 0 12pt }
+  .lunar .prose { font-size:11.8pt; line-height:1.44 }
+  .lunar .prose h2 { font-size:21pt; padding:4pt 0 9pt }
+  .lunar .prose :is(p,table) { margin-bottom:.8em !important }
+  .lunar .prose table { font-size:10pt; line-height:1.35 }
+  .lunar .prose th, .lunar .prose td { padding:7pt 8pt }
+  .lunar .scroll { overflow:visible }
+  .lunar .prose a { text-decoration:none }
+  #delay:not([hidden]) { display:block; break-inside:avoid; background:white; padding:0; margin:0 0 10pt; border:0 }
+  #delay .lab-controls, #delay .lab-title, #delay small, #delay [role="status"] { display:none }
+  .timing { font-size:9pt; padding:8pt 10pt; margin:0; border:1px solid var(--line) }
+  .timing .key { font-size:9pt; gap:10pt }
+  .print-inputs { display:block; font-weight:600; margin-bottom:3pt }
+  .route { display:grid; grid-template-columns:90pt 1fr 72pt; align-items:center; gap:6pt; margin:3pt 0 0 }
+  .route div { grid-column:2; grid-row:1; height:9pt }
+  .route strong { grid-column:3; text-align:right }
+  #which-decisions-can-wait-for-earth, #where-would-the-ai-run { break-before:page }
+}
+@page lunar-note {
+  size:A4; margin:16mm 17mm 18mm;
+  @top-left { content:"ORBITAL INFERENCE     /     LUNARLINK"; font:600 9pt "Segoe UI", sans-serif; color:#006e70 }
+  @bottom-left { content:"Richard Harris     ·     31 December 2026"; font:9pt "Segoe UI", sans-serif; color:#526776 }
+  @bottom-right { content:counter(page) "   /   " counter(pages); font:9pt "Segoe UI", sans-serif; color:#526776 }
+}

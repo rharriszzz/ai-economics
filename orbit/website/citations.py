@@ -16,6 +16,7 @@ TOPICS = {
     "serving-conversations": (14, 15, 16, 17),
     "public-claims-and-emissions": (18, 19, 20, 21),
     "manufacturing-sources": (23, 24, 25, 26),
+    "lunarlink-sources": tuple(range(27, 38)),
 }
 
 
@@ -88,7 +89,7 @@ def ris_entry(r):
     return row
 
 
-def article_bib(page, title, site):
+def article_bib(page, title, site, edition):
     key = page.removesuffix(".html").title().replace("-", "")
     return f"""@misc{{Harris2026{key},
   author = {{Harris, Richard}},
@@ -96,5 +97,6 @@ def article_bib(page, title, site):
   year = {{2026}},
   month = dec,
   howpublished = {{Orbital Inference}},
+  note = {{{edition}}},
   url = {{{site}{page}}}
 }}"""

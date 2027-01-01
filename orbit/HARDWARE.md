@@ -40,6 +40,14 @@ the ability to point the solar arrays could take the whole service down.
 illustrates one approach to selective protection, combining
 radiation-tolerant parts with a watchdog that can trigger recovery.
 
+For a [lunar rover using a relay](LUNARLINK.md), I would test two failures
+separately. Interrupt the link while the rover is moving, then repeat the
+run with an image processor that returns a stale frame. A second radio
+could help with the first failure. The second calls for a local check on
+image age and a way to stop independently. [NASA’s CADRE project](https://www.nasa.gov/lunar-surface-technology/)
+gives a concrete example of small rovers designed to coordinate their own
+movements. The tests here are proposals.
+
 ## What reliability buys
 
 Start with the [five-year cost model](METHODS.md). At \$200/kg for launch,

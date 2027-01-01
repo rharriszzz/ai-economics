@@ -10,6 +10,7 @@ sys.path[:0] = [str(ROOT), str(ORBIT)]
 from analysis import Campus
 from manufacturing import Run
 from economics import Case
+from latency import added_time, LUNAR_MS
 
 HOURS = 8760
 MACHINE = Case()
@@ -60,14 +61,6 @@ def practice(seconds=600, gigabytes=140, gbps=100, rejected=0):
     return max(0, 1 - gigabytes * 8 / gbps / seconds) * (1 - rejected)
 
 
-def added_time(compute, trips, extra_ms=40, kb=12, mbps=100):
-    """Fractional slowdown for equally fast computers and serial exchanges."""
-    if (type(trips) is not int or trips < 0 or min(compute, mbps) <= 0 or
-            min(extra_ms, kb) < 0 or not all(map(isfinite, (compute,extra_ms,kb,mbps)))):
-        raise ValueError("Invalid time, payload, trip count or link rate")
-    return trips * (extra_ms + 8 * kb / mbps) / (1000 * compute)
-
-
 def orders():
     """Lower bounds for 64 B200s for 21 days, ignoring tax, restarts and storage."""
     return {name: 64 * 21 * 24 * price for name, price in [
@@ -89,5 +82,7 @@ if __name__ == '__main__':
         print(seconds, [practice(seconds, gbps=speed) for speed in (100, 8)])
     print('Minimum annual retainer at the ground usage rate',
           (SPACE-GROUND) * .8 * HOURS * MACHINE.gpus)
+    print('Compute seconds, trips, extra time in low Earth orbit and at lunar distance')
     for seconds, trips in ((.2,1), (10,1), (10,25), (10,100)):
-        print(seconds, trips, f'{added_time(seconds,trips):.2%}')
+        print(seconds, trips, f'{added_time(seconds,trips):.2%}',
+              f'{added_time(seconds,trips,LUNAR_MS):,.2%}')

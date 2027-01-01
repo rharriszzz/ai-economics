@@ -1,6 +1,6 @@
 # Who pays for the next AI data center?
 
-*The economics of artificial intelligence · 23 December 2026*
+*The economics of artificial intelligence · Revised 31 December 2026*
 
 [Interactive edition](https://rharriszzz.github.io/ai-economics/) · [Print edition](ai-economics.pdf) · [References for citation managers](references.bib) · [Reproduce the calculations](analysis.py)
 
@@ -102,7 +102,7 @@ A 100 MW computer installation has 100,000 of those kilowatts to sell. At 80% so
 | Other site operations | \$200,000 per MW of computing | \$20.0 |
 | **Total** | **Includes a 10% real return on capital** | **\$898.6** |
 
-I use the [same assumptions as our ground comparison](https://rharriszzz.github.io/orbital-inference/methods.html). The facility consumes 1.15 units of energy for every unit used by the computers. Power stays constant even if some capacity goes unsold. The model treats capital like a loan repaid in equal annual installments, with zero resale value. The 10% return is an assumption. Land, taxes, grid upgrades, construction delays and model development would need separate budgets.
+I use the [same assumptions as our ground comparison](https://rharriszzz.github.io/ai-economics/orbit/methods.html). The facility consumes 1.15 units of energy for every unit used by the computers. Power stays constant even if some capacity goes unsold. The model treats capital like a loan repaid in equal annual installments, with zero resale value. The 10% return is an assumption. Land, taxes, grid upgrades, construction delays and model development would need separate budgets.
 
 **The offer works if the operator can sell about 75% of capacity.** At 80%, it clears the annual requirement by \$61 million. At 60%, it misses by \$179 million. The operator should care as much about the buyer’s minimum commitment as the price on the contract.
 
@@ -167,6 +167,8 @@ Long commitments can make a supplier willing to build and give the lab cheaper c
 
 ### Does this strengthen the case for space?
 
-Only where an earlier delivery has measurable value. In the 100 MW example, the full electricity bill is about 8% of annual cost. Even eliminating that bill leaves the computers to buy and replace. A [space-based alternative](https://rharriszzz.github.io/orbital-inference/scale.html) could earn a premium by delivering useful work before the next ground site opens. I would first compare it with moving the work to a different terrestrial site and ask how long a customer would guarantee that premium.
+For a customer on Earth, the strongest case is an earlier start. Electricity accounts for about 8% of annual cost at the 100 MW campus. An [orbital supplier](https://rharriszzz.github.io/ai-economics/orbit/scale.html) still has to buy and replace computers. Ask whether it can finish the job before another ground site could.
 
-*This independent analysis was prepared with AI assistance. Company figures are historical disclosures or identified reporting. The scenarios and forecasts are the author’s judgments as of 23 December 2026.*
+**What about Lunarlink?** [SpaceX proposes 605 satellites](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) to serve lunar missions. A team may pay to reach a rover, but the filing specifies no AI capacity for a campus tenant. [Count relay sales separately](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html). Credit grid relief when a site cuts or cancels demand.
+
+*Prepared with AI assistance. The Lunarlink update leaves the December 23, 2026 figures and forecasts unchanged.*

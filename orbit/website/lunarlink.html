@@ -1,0 +1,81 @@
+<section id="delay" class="lab" aria-labelledby="delay-title" hidden>
+  <div class="lab-title"><h3 id="delay-title">How long until the answer?</h3><button type="button">Reset</button></div>
+  <div class="lab-controls">
+    <label>Serial round trips <output for="trips"></output>
+      <input id="trips" type="range" min="1" max="100" value="25"></label>
+    <label>Computing time for the whole job
+      <select id="seconds">
+        <option value="0.2">0.2 seconds</option>
+        <option value="1">1 second</option>
+        <option value="10" selected>10 seconds</option>
+        <option value="60">1 minute</option>
+        <option value="600">10 minutes</option>
+        <option value="3600">1 hour</option>
+      </select></label>
+    <label>Data per round trip, both ways
+      <select id="volume">
+        <option value="12">12 kB · Text</option>
+        <option value="1000">1 MB · Image crop</option>
+        <option value="100000">100 MB · Full image</option>
+      </select></label>
+    <label>Usable link speed
+      <select id="throughput">
+        <option value="10">10 Mb/s</option>
+        <option value="100" selected>100 Mb/s</option>
+        <option value="1000">1 Gb/s</option>
+        <option value="10000">10 Gb/s</option>
+      </select></label>
+  </div>
+  <div class="timing">
+    <div class="print-inputs"></div>
+    <div class="key"><span>Computing</span><span>Waiting for data</span></div>
+    <div class="route">Local <strong></strong><div aria-hidden="true"><i></i><i></i></div></div>
+    <div class="route">Low Earth orbit <strong></strong><div aria-hidden="true"><i></i><i></i></div></div>
+    <div class="route">Lunar distance <strong></strong><div aria-hidden="true"><i></i><i></i></div></div>
+    <div role="status" aria-atomic="true"></div>
+  </div>
+  <small>Each bar shows total elapsed time on the same scale. The computer runs at the same speed everywhere. Only the network wait changes. The two links are examples, with no queues or outages.</small>
+</section>
+<script>
+(() => {
+  const panel = document.getElementById("delay");
+  const secondsPerTrip = /* MODEL */;
+  const trips = panel.querySelector("#trips");
+  const volume = panel.querySelector("#volume");
+  const speed = panel.querySelector("#throughput");
+  const work = panel.querySelector("#seconds");
+  const routes = panel.querySelectorAll(".route");
+  const format = n => n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " s";
+  function update() {
+    const compute = Number(work.value);
+    const count = trips.valueAsNumber;
+    panel.querySelector("output").value = count;
+    const [low, moon] = secondsPerTrip[volume.value][speed.value];
+    panel.querySelector(".print-inputs").textContent =
+      count + (count === 1 ? " exchange" : " exchanges") + " · " + compute +
+      " s computing · " + volume.selectedOptions[0].textContent.split(" · ")[0] +
+      " per trip · " + speed.selectedOptions[0].textContent;
+    const wait = [0, low * count, moon * count];
+    const max = compute + wait[2];
+    routes.forEach((row, i) => {
+      row.querySelector("strong").textContent = format(compute + wait[i]);
+      const [running, waiting] = row.querySelectorAll("i");
+      running.style.width = 100 * compute / max + "%";
+      waiting.style.width = 100 * wait[i] / max + "%";
+    });
+    panel.querySelector('[role="status"]').textContent =
+      "The network adds " + format(wait[1]) + " in the low-orbit example and " +
+      format(wait[2]) + " at lunar distance.";
+  }
+  panel.addEventListener("input", update);
+  panel.querySelector("button").addEventListener("click", () => {
+    trips.value = trips.defaultValue;
+    for (const list of panel.querySelectorAll("select")) {
+      list.selectedIndex = Math.max(0, Array.from(list.options).findIndex(o => o.defaultSelected));
+    }
+    update();
+  });
+  update();
+  panel.hidden = false;
+})();
+</script>

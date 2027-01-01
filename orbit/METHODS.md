@@ -21,6 +21,24 @@ The specifications describe proposed hardware. They do not establish its
 production cost, flight mass, reliability or throughput. The rest of the
 inputs below are adjustable scenarios.
 
+### Which numbers apply to the Moon?
+
+The AI1 power rating and Earth launch prices describe the Earth-orbit
+comparison. [Lunarlink](LUNARLINK.md) contributes no billable hours to it.
+To test an alternative supply route, add the assumed launch charge back
+to the maximum build allowance. This gives the most an operator could
+spend on construction and delivery together, holding computer cost,
+output and operations fixed. [Part 5](SCALE.md#what-would-a-lunar-factory-have-to-beat)
+shows the result and what needs pricing.
+
+For the separate [delay experiment](latency.py), run `python3 orbit/latency.py`
+from the repository root. Each serial exchange adds the round-trip delay
+plus `8 × total kB / (1,000 × Mb/s)` seconds. Multiply by the number of
+exchanges and add local computing time. For the lunar path, use
+`2 × 384,400 / 299,792.458` seconds as the approximate propagation delay.
+For low Earth orbit the example allows 0.040 seconds including routing.
+The [source notes](REFERENCES.md#lunarlink-sources) distinguish these inputs.
+
 ### In orbit
 
 The spacecraft costs \$1.05 million before computing equipment and delivery.

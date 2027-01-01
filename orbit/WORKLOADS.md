@@ -42,6 +42,16 @@ show why the small request above can lead to a much larger transfer.
 For a [fire or flood alert](MISSIONS.md), the camera or radar already
 has the raw data in orbit.
 
+### What if the user is on the Moon?
+
+Imagine that a rover asks a model on Earth to plan a route. Its first
+question and the reply take about 2.56 seconds in light travel alone at
+the average distance. A controller that sends 25 questions in sequence
+spends about **64 seconds waiting**, even with tiny messages. I would put
+immediate obstacle detection on the rover and let a team on Earth review
+the next stretch of the route. [Compare a local model, Earth orbit and
+the Earth–Moon link](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay) with the same job and data.
+
 ## 2. Generate answers that help train the next model
 
 Suppose a lab sends thousands of math problems to independent workers.

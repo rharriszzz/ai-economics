@@ -2,7 +2,7 @@
 
 **Reading guide for the [Orbital Inference series](https://rharriszzz.github.io/ai-economics/orbit/) · 22 December 2026**
 
-[Download the seven-page guide](reading-guide.pdf) · [BibTeX](references.bib) · [RIS for reference managers](https://rharriszzz.github.io/ai-economics/orbit/references.ris) · [Cite this work](#how-to-cite-this-work)
+[Original seven-page guide, December 22](reading-guide.pdf) · [Lunarlink supplement, December 31](lunarlink.pdf) · [BibTeX](references.bib) · [RIS](https://rharriszzz.github.io/ai-economics/orbit/references.ris) · [Cite this work](#how-to-cite-this-work)
 
 The strongest practical reason to put a computer in orbit is that the data or the decision is already there. Sending an alert instead of a satellite image can save time and bandwidth. Serving ordinary customers on Earth asks a harder question. Can the spacecraft deliver the same answers at the same speed and quality for less money?
 
@@ -17,6 +17,12 @@ The strongest practical reason to put a computer in orbit is that the data or th
 
 ## What changes in the series
 
+**Lunarlink · December 31.** A rover could use a shared relay and still
+benefit from a computer on board. Our [new timing comparison](LUNARLINK.md)
+examines the cost in seconds of sending decisions to Earth. The proposal
+supplies no new production price or measured AI throughput. [Check the
+filing and mission announcements](#lunarlink-sources).
+
 **Costs.** Keep the launch thresholds as conditional results. Using one study’s optimistic prices, the array and cooling system for the 60°C example alone cost **\$1.28 million**. The series allows \$1.05 million for the entire spacecraft excluding the computer and launch. [Check the subtotal](#power-and-cooling-costs) and [vary the production run](SCALE.md).
 
 **Hardware.** Separate accumulated dose, temporary errors and permanent service loss. The memory temperature can limit performance even when a radiator can reject all the heat. See [radiation and memory](#radiation-and-memory) and [hotter computers](#hotter-computers).
@@ -29,9 +35,9 @@ The strongest practical reason to put a computer in orbit is that the data or th
 
 ## How to cite this work
 
-For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, 22 December 2026, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
+For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, the date and revision shown on the page, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
 
-For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 26 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). Entries 1–21 are papers, 22 is a white paper and 23–26 document the manufacturing comparison. Other engineering specifications and videos are linked directly in each article.
+For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 37 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). Entries 1–21 are papers, 22 is a white paper, 23–26 document the manufacturing comparison and 27–37 cover the lunar supplement. Other engineering specifications and videos are linked directly in each article.
 
 ## Radiation and memory
 
@@ -205,3 +211,13 @@ Those studies use different hardware, ground electricity supplies and accounting
 * **24 · Learning.** The [Congressional Budget Office](https://www.cbo.gov/publication/59175) illustrates a 95% learning curve for satellites. Part 5 tests what that rate would do if it applied to the power and cooling components alone.
 * **25 · Fleet size.** The [FCC order, pp. 2 and 5](https://eu-assets.contentstack.com/v3/assets/blt23eb5bbc4124baa6/bltf4cdf2af47159e12/6b071c5f5506bb38bca5b0ec/FCC_report_and_order_on_SpaceX_Starmind_AI_constellation_11-25-2026.pdf#page=2) defines the scope and conditions of Starmind’s backup communications authority.
 * **26 · Annual capacity.** [SpaceX’s May 2026 registration statement](https://www.sec.gov/Archives/edgar/data/1181412/000162828026036936/spaceexplorationtechnologi.htm) describes a goal of launching 100 gigawatts of computing capacity per year. The number of vehicles depends on their design.
+
+## Lunarlink sources
+
+**[Does Lunarlink put AI on the Moon?](LUNARLINK.md) · December 31, 2026**
+
+* **27–28 · What SpaceX requested.** See [FCC file SAT-LOA-20261228-00510](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510). The [narrative, pp. 2–5](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) describes communications, navigation, imaging and possible uses of AI. [Attachment A, table A.2.1](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/4297f0003b2d57507491fcc964e45adf#page=2) lists the orbit groups. The eight groups outside the 288 circular lunar orbits total 48 + 32 + 84 + 10 + 10 + 43 + 43 + 47 = 317.
+* **29–31 · Who could use a relay?** NASA describes [communications and power at Moon Base](https://www.nasa.gov/moonbase-systems/), its [2028 deployment demonstration](https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/) and the [CADRE rover project](https://www.nasa.gov/lunar-surface-technology/). Only the second of those sources awards a demonstration launch to SpaceX.
+* **32–33 · Two distinct proposals.** [Firefly and Starcloud](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) specify a camera and processor in lunar orbit. [SpaceX’s slide 43](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes manufacturing AI satellites on the surface.
+* **34–35 · Response time.** [NASA’s average distance](https://science.nasa.gov/moon/facts/) and [NIST’s value for the speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html) give the propagation time in the [timing calculator](latency.py). The data rates and job sizes are examples.
+* **36–37 · Scope.** Use [SpaceX’s AI1 specifications](https://www.spacex.com/spacexai/starmind) for the proposed Earth-orbit computer. The [FCC application record](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510) identifies Lunarlink as call sign S03253. Its status was Pending Review when checked on December 31.

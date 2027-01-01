@@ -60,7 +60,9 @@ class ArticleTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(data), (ROOT/name).read_bytes())
         bibliography = (ROOT/"references.bib").read_text(encoding="utf-8")
         urls = set(re.findall(r"url = \{([^}]+)\}",bibliography))
-        self.assertEqual(len(urls),24)
+        self.assertEqual(len(urls),26)
+        self.assertIn('https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html', urls)
+        self.assertIn('Revised 31 December 2026', text)
         article = text.split("<main>")[1].split("</main>")[0]
         self.assertEqual(urls,{url.split("#")[0] for url in re.findall(r'href="(https:[^"]+)"',article)})
         self.assertNotIn("file://",text)

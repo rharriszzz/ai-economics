@@ -18,6 +18,7 @@ summary{cursor:pointer;color:var(--ink);font-weight:600}
 .notes ol{margin-top:1em}
 @media screen and (max-width:680px){
 #price table,#market table{min-width:405px}
+#speed table{min-width:520px}
 #calculate{margin:1em -6px}
 }
 @media print{

@@ -20,6 +20,27 @@ Collect radar observations for flood maps, combine them with earlier imagery and
 
 The alternative is a group of smaller sensor satellites in different orbital planes. They can send selected images to a larger computer for joint analysis. Compare this with sending the same data directly to Earth. Charge for links, pointing, missed connections and additional delay. Put the AI on a separate spacecraft if array motion, pump vibration, heat, electromagnetic interference or obstruction would compromise the instrument.
 
+## What would a camera near the Moon send?
+
+SpaceX’s [Lunarlink filing, pp. 3–4](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=3)
+proposes cameras and describes up to ten satellites below 300 km for
+high-resolution imaging alone. I would test a change map of a landing
+area. Flag fresh debris or a blocked route, send the location and a
+small crop first, then deliver the full image for review. Measure missed
+changes and false alarms as well as the time saved.
+
+A 100 MB image takes eight seconds at 100 Mb/s. A 1 MB crop takes 0.08
+seconds. Both signals travel the same distance. Processing on the camera
+spacecraft can therefore use up to **7.92 seconds** of extra time before
+the first result loses its lead, assuming the same link is ready and
+the crop is sufficient. If a reviewer needs the full frame, time the
+decision again. [Try other sizes and rates](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay).
+
+[Firefly and Starcloud](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/)
+plan to process Solux images aboard Elytra in lunar orbit. That is a
+separate experiment with a named processor. The examples in the
+calculator below all orbit Earth.
+
 ## What changes with the orbit?
 
 Use 175 kW for computation, 15 kW for the spacecraft, 90% battery round-trip efficiency and tracking arrays. Solar output and usable battery delivery below sustain full load through the worst orbit. The last column caps computing at 175 kW with a 250 kW array, enough storage and the original 160 m², two-sided 75°C radiator.
@@ -49,4 +70,4 @@ For a first design I would add solar area and battery capacity or cut interrupti
 
 ## Reproduction
 
-Run [`python3 observation_power.py`](observation_power.py) from the repository root. The script extends the [Part 2 model](POWER.md) using the dot product of the orbit normal and the Sun direction. The two low-orbit crossing times refer to the 18:00 and 22:30 ascending nodes. The second crosses southbound at 10:30. The calculation samples 3,650 solar longitudes with a circular orbit, cylindrical shadow and constant local solar crossing time. It omits reserves, degradation, seasonal changes in solar intensity, time-varying pointing and orbital perturbations. The original 200 W/m² absorbed heat allowance is held fixed. A colder detector may need a dedicated cooling loop regardless of total heat rejection.
+Run [`python3 observation_power.py`](observation_power.py) from the `orbit` directory. The script extends the [Part 2 model](POWER.md) using the dot product of the orbit normal and the Sun direction. The two low-orbit crossing times refer to the 18:00 and 22:30 ascending nodes. The second crosses southbound at 10:30. The calculation samples 3,650 solar longitudes with a circular orbit, cylindrical shadow and constant local solar crossing time. It omits reserves, degradation, seasonal changes in solar intensity, time-varying pointing and orbital perturbations. The original 200 W/m² absorbed heat allowance is held fixed. A colder detector may need a dedicated cooling loop regardless of total heat rejection.

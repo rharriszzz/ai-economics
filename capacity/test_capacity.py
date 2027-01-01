@@ -10,7 +10,7 @@ import bibtexparser
 import rispy
 
 from arrivals import load, measure, episodes, MINUTES
-from market import added_time, Booking, practice, orders, Run, GROUND, SPACE, HOURS
+from market import added_time, Booking, practice, orders, Run, GROUND, SPACE, HOURS, LUNAR_MS
 from rush_chart import chart
 
 ROOT = Path(__file__).resolve().parent
@@ -66,6 +66,10 @@ class Study(unittest.TestCase):
                           [(.2,1),(10,1),(10,25),(10,100)]],[20.48,.41,10.24,40.96])
         self.assertLess(added_time(.82,1),.05)
         self.assertGreater(added_time(.81,1),.05)
+        page = (ROOT/'dist/index.html').read_text()
+        for seconds, trips in ((.2, 1), (10, 1), (10, 25), (10, 100)):
+            self.assertIn(f'{added_time(seconds, trips, LUNAR_MS):,.2%}', page)
+        self.assertIn('lunarlink.html#delay', page)
 
     def test_rl(self):
         self.assertAlmostEqual(practice(600,gbps=8,rejected=.2),.61333333333)
@@ -121,7 +125,7 @@ class Study(unittest.TestCase):
 
     def test_references(self):
         page = (ROOT/'dist/index.html').read_text().split('<main>')[1].split('</main>')[0]
-        for label,n in [('references',18),('article',1)]:
+        for label,n in [('references',22),('article',1)]:
             bib = bibtexparser.loads((ROOT/(label+'.bib')).read_text()).entries
             ris = rispy.loads((ROOT/'dist'/(label+'.ris')).read_text())
             self.assertEqual(len(bib),n)

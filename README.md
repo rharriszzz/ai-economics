@@ -2,6 +2,15 @@
 
 Richard Harris · [All projects](https://rharriszzz.github.io/)
 
+**[Does Lunarlink put AI on the Moon?](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html) · 31 December 2026**
+
+What did SpaceX ask to build, and where would a lunar mission run its AI?
+Compare a rover making a decision on its own with a computer that has to
+ask Earth for help 25 times. The revision also covers lunar power, satellite
+production, delivery costs and the evidence for a paying customer.
+
+[Compare response times](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay) · [Three-page PDF](orbit/lunarlink.pdf) · [Sources](orbit/REFERENCES.md#lunarlink-sources) · [Timing model](orbit/latency.py)
+
 **[Could AI satellites be the peaker plants of computing?](https://rharriszzz.github.io/ai-economics/capacity/)**
 
 The utility needs three hours of relief. An AI laboratory needs three weeks
@@ -31,10 +40,14 @@ hardware, prices, workloads and availability. [Open research questions](PLANS.md
 ## Cite the work
 
 Use the article title, author, date and URL for a conclusion. For calculations
-also include the Git commit and changed inputs. The new article provides
+also include the Git commit and changed inputs. The capacity study provides
 [BibTeX and RIS](https://rharriszzz.github.io/ai-economics/capacity/#sources).
 The earlier articles retain their separate [campus references](references.bib)
 and [orbital research guide](https://rharriszzz.github.io/ai-economics/orbit/references.html).
+
+The [earlier campus PDF](https://github.com/rharriszzz/ai-economics/blob/260c1b1f9274c4e43b3a5402d497962e9ba93a70/ai-economics.pdf)
+and [earlier capacity PDF](https://github.com/rharriszzz/ai-economics/blob/260c1b1f9274c4e43b3a5402d497962e9ba93a70/capacity/capacity.pdf)
+preserve the editions before the December 31 update.
 
 This is the working repository for both studies. The original
 [Orbital Inference edition](https://rharriszzz.github.io/orbital-inference/)
@@ -50,6 +63,7 @@ Run the numerical models with Python 3.11 or newer. No network is needed.
 ```sh
 python3 analysis.py
 python3 orbit/manufacturing.py
+python3 orbit/latency.py
 python3 capacity/arrivals.py
 python3 capacity/market.py
 ```

@@ -1,5 +1,6 @@
 """Check the rendered Pages artifact. Run after website/build.py."""
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import unittest
 from urllib.parse import urlsplit
@@ -42,7 +43,7 @@ class SiteTests(unittest.TestCase):
         expected = set(("index.html cost.html power.html workloads.html space-hardware.html "
                         "hardware.html methods.html calculator-offline.html mark.svg orbit.svg "
                         "cost.svg sunlight.svg bandwidth.svg hardware.svg style.css scale.svg "
-                        "scale.html missions.html plans.html references.html reading-guide.pdf "
+                        "scale.html missions.html lunarlink.html lunarlink.pdf plans.html references.html reading-guide.pdf "
                         "articles.bib references.bib references.ris").split())
         self.assertEqual({p.name for p in DIST.iterdir()}, expected)
         for path in DIST.iterdir():
@@ -89,11 +90,13 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(self.pages["calculator-offline.html"].links)
 
     def test_citation_downloads(self):
-        for asset in ("reading-guide.pdf", "references.bib"):
+        for asset in ("reading-guide.pdf", "lunarlink.pdf", "references.bib"):
             self.assertEqual((ROOT / asset).read_bytes(), (DIST / asset).read_bytes())
         bib = bibtexparser.loads((DIST / "references.bib").read_text(encoding="utf-8")).entries
         ris = rispy.loads((DIST / "references.ris").read_text(encoding="utf-8"))
-        self.assertEqual(len(bib), 26)
+        self.assertEqual(len(bib), 37)
+        self.assertEqual(bib[26]["ID"], "Lunarlink2026")
+        self.assertEqual(bib[27]["ID"], "LunarlinkOrbits2026")
         self.assertEqual(len(bib), len(ris))
         for i, (a, b) in enumerate(zip(bib, ris), 1):
             self.assertIn(f"ref-{i}", self.pages["references.html"].ids)
@@ -101,7 +104,11 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(a["title"].strip("{}"), b["title"])
             self.assertEqual(a.get("doi"), b.get("doi"))
             self.assertEqual([a["url"]], b["urls"])
-            self.assertEqual(len(a["author"].split(" and ")), len(b["authors"]))
+            if a["author"].startswith("{"):
+                # BibTeX braces protect institutional names containing "and".
+                self.assertEqual([a["author"].strip("{}")], b["authors"])
+            else:
+                self.assertEqual(len(a["author"].split(" and ")), len(b["authors"]))
         self.assertEqual(ris[0]["authors"][0], "Agüera y Arcas, Blaise")
         self.assertEqual(ris[4]["id"], "Lyu2026Orbital")
         self.assertEqual(ris[22]["doi"], "10.5281/zenodo.22698121")
@@ -110,7 +117,7 @@ class SiteTests(unittest.TestCase):
 
     def test_each_article_has_its_own_citation(self):
         articles = bibtexparser.loads((DIST / "articles.bib").read_text(encoding="utf-8")).entries
-        self.assertEqual(len({a["ID"] for a in articles}), 9)
+        self.assertEqual(len({a["ID"] for a in articles}), 10)
         for entry in articles:
             page = urlsplit(entry["url"]).path.split("/")[-1]
             doc = self.pages[page]
@@ -119,9 +126,11 @@ class SiteTests(unittest.TestCase):
             self.assertIn("references.html", doc.links)
             self.assertIn(entry["url"], doc.links)
             self.assertIn('name="citation_title"', (DIST / page).read_text(encoding="utf-8"))
+            self.assertIn('31 December 2026', entry['note'])
 
     def test_embedded_calculators_and_source_files(self):
-        for name, ident in (("scale.html", "production"), ("missions.html", "mission")):
+        for name, ident in (("scale.html", "production"), ("missions.html", "mission"),
+                            ("lunarlink.html", "delay")):
             self.assertIn(ident, self.pages[name].ids)
             self.assertIn("#" + ident, self.pages[name].links)
             self.assertNotIn("/* MODEL */", (DIST / name).read_text(encoding="utf-8"))
@@ -130,3 +139,23 @@ class SiteTests(unittest.TestCase):
             for link in page.links:
                 if link.startswith(prefix):
                     self.assertTrue((ROOT / link[len(prefix):]).is_file(), link)
+
+    def test_lunar_comparison(self):
+        page = (DIST / "lunarlink.html").read_text(encoding="utf-8")
+        self.assertIn("lunarlink.html", self.pages["index.html"].links)
+        self.assertIn("lunarlink.pdf", self.pages["lunarlink.html"].links)
+        self.assertTrue((DIST / "lunarlink.pdf").read_bytes().startswith(b"%PDF-"))
+        self.assertIn('name="citation_publication_date" content="2026/12/31"', page)
+        self.assertIn('name="citation_publication_date" content="2026/12/22"',
+                      (DIST / "workloads.html").read_text(encoding="utf-8"))
+        model = json.loads(page.split("const secondsPerTrip = ")[1].split(";")[0])
+        self.assertEqual(set(model), {"12", "1000", "100000"})
+        for kb, rates in model.items():
+            self.assertEqual(set(rates), {"10", "100", "1000", "10000"})
+            for rate, (low, moon) in rates.items():
+                transfer = int(kb) * 8000 / (int(rate) * 1e6)
+                self.assertAlmostEqual(low, .040 + transfer)
+                self.assertAlmostEqual(moon, 768800000 / 299792458 + transfer)
+        for trips in (1, 25, 100):
+            for delta in model["12"]["100"]:
+                self.assertIn(f"{10 + trips * delta:.2f} s", page)

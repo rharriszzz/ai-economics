@@ -1,6 +1,6 @@
 # Who would rent an AI satellite, and for how long?
 
-Research questions · 26 December 2026
+Research questions · 26 December 2026, revised 31 December 2026
 
 The [first study](capacity/README.md) includes a price comparison, an Azure traffic sample and [reproducible calculations](capacity/METHODS.md). The tests below extend that work. For spacecraft engineering see the [orbital research plan](orbit/PLANS.md).
 
@@ -32,6 +32,7 @@ delivery and the next best alternative. Leave undisclosed terms blank.
 | [SpaceX September 2026 10-Q, p. 11, Cloud Services Arrangements](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) describes continuous reserved compute for a fixed monthly fee. Its [June prospectus, PDF p. 98](https://content.spacex.com/cms-assets/FINAL_Documents%20and%20Updates/SpaceX%20-%20EU%20Prospectus%20%28Approved%20by%20Bafin%29%20-%20June%205%2C%202026.pdf#page=98) discusses terrestrial sales and orbital plans separately. | Is there an actual orbital buyer, and what service did they agree to buy? |
 | [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) offers both reserved throughput and priority requests. [EC2 Capacity Blocks](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html) sell scheduled time on machines. | Would the buyer accept a hosted model, or need to load private weights, data and software? |
 | [SF Compute](https://sfcompute.com/news/realized-discount) describes customers reselling unused capacity. | Could an existing terrestrial renter undersell the orbital operator on the same deadline? |
+| [Lunarlink’s filing](orbit/LUNARLINK.md) describes connectivity. [Firefly’s agreement with Starcloud](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) describes flying a processor. | Who pays to use the processor in flight, for which result and on what terms? Record launch, relay and processing revenue separately. |
 
 Look first for a cloud provider with many customers, an AI lab racing a
 release date and a business with a recurring processing deadline. Compare a
@@ -73,14 +74,14 @@ and time to reach the same quality target. Check whether generation,
 verification or updating the model actually limits progress.
 
 Include fixed-model document processing, synthetic data generation, live
-inference and tightly synchronized training. Use [onboard image analysis](https://rharriszzz.github.io/orbital-inference/missions.html)
+inference and tightly synchronized training. Use [onboard image analysis](orbit/MISSIONS.md)
 as a case where the inputs already start in orbit. Rank work by value delivered
 on time. Identify separately what earns a premium and what can be interrupted
 without much loss.
 
 ## 4. Price the promise
 
-Reconcile the [campus model](analysis.py) with the [orbital production model](https://rharriszzz.github.io/orbital-inference/scale.html).
+Reconcile the [campus model](analysis.py) with the [orbital production model](orbit/SCALE.md).
 Reproduce the earlier 438-hour example, then vary the shape of demand.
 
 **First check.** Hold annual premium demand at 438 hours per GPU. Assume 15

@@ -45,7 +45,7 @@ def build():
         pages.append(f"""<section id="{slug}">
 <header><span>AI economics</span><span>{i:02} &nbsp; / &nbsp; {label}</span></header>
 <article>{content}</article>
-<footer><span>23 December 2026</span><span>{i:02} &nbsp; / &nbsp; 06</span></footer></section>""")
+<footer><span>Richard Harris · Revised 31 December 2026</span><span>{i:02} &nbsp; / &nbsp; 06</span></footer></section>""")
     icon = b64encode((ROOT / "favicon.svg").read_bytes()).decode("ascii")
     edition = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -58,13 +58,15 @@ def build():
 <meta name="citation_title" content="{escape(title)}">
 <meta name="citation_author" content="Harris, Richard">
 <meta name="citation_publication_date" content="2026/12/23">
+<meta property="article:modified_time" content="2026-12-31">
 <meta name="citation_pdf_url" content="https://rharriszzz.github.io/ai-economics/ai-economics.pdf">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:url" content="https://rharriszzz.github.io/ai-economics/">
 <style>{source('style.css')}</style></head>
 <body><div class="mast"><div><span>{escape(date.strip('*'))}</span><a href="ai-economics.pdf">Read the PDF</a><a href="#test">Try the calculator ↓</a></div></div>
 <div class="collection"><a href="https://rharriszzz.github.io/ai-economics/capacity/">Could AI satellites be the peaker plants of computing? →</a>
-<a href="https://rharriszzz.github.io/ai-economics/orbit/">Orbital Inference series →</a></div>
+<a href="https://rharriszzz.github.io/ai-economics/orbit/">Orbital Inference series →</a>
+<a href="https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html">Does Lunarlink put AI on the Moon? →</a></div>
 <nav aria-label="Sections">{''.join(menu)}</nav>
 <main>{''.join(pages)}</main>
 <div class="notes">Richard Harris · <a href="https://rharriszzz.github.io/">All projects</a> · <a href="https://github.com/rharriszzz/ai-economics">GitHub</a> · {attachment('references.bib', 'BibTeX references')} ·

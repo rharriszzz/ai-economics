@@ -78,6 +78,11 @@ smaller if the design changes every few years. A pump used across
 generations might enjoy a much longer run. A [radar](MISSIONS.md) fitted
 to 1% of a million vehicles gets only 10,000 orders.
 
+I would count none of the [605 proposed Lunarlink satellites](LUNARLINK.md)
+toward a production run of AI1 computers. A shared component could benefit
+from both orders if its design and supplier carry over. Count deliveries
+of that component once the orders and parts lists are known.
+
 ## Where does the discount start?
 
 [The component calculation](REFERENCES.md#power-and-cooling-costs)
@@ -141,6 +146,32 @@ against shared capacity is **\$111/kg**. If a quarter of power and cooling
 costs cannot fall, the required savings on the rest rise from 19.17% to
 **33.52%** in the first row. A production line can improve assembly time
 without getting the same discount on raw materials.
+
+## What would a lunar factory have to beat?
+
+[SpaceX has proposed building AI satellites on the Moon](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43).
+Suppose two factories deliver the same working computer to the same orbit.
+How much can each spend on the rest of the vehicle and its entire journey?
+
+In the first row above, the spacecraft budget of \$788,372 already deducts
+\$665,000 for the trip from Earth. Add that back **once** to get the combined
+ceiling. Use the same 175 kW ground reservation, five years and 80% sales.
+
+| Annual permanent loss | Maximum build and delivery combined | Left for delivery if the build costs \$1.05 million |
+| ---: | ---: | ---: |
+| 0% | \$1,453,372 | \$403,372 |
+| 3% | \$1,138,767 | \$88,767 |
+
+These are limits for matching the ground price. To reproduce them run
+`python3 economics.py --launch 0` with and without `--loss 0.03` and read
+the reference build limit. Setting the launch line to zero puts the entire
+trip inside that limit. The computer and normal operations remain separate.
+
+A lunar bid would have to cover imports from Earth, a share of the factory
+and launcher, assembly losses, testing and final delivery. Producing panels
+locally could save freight even if processors still arrive from Earth.
+Ask for a cost per working vehicle delivered. A cheaper departure from
+the Moon tells us little about the cost of the whole trip.
 
 ## Could it make money?
 

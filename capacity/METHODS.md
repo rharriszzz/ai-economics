@@ -3,11 +3,12 @@
 [Article](README.md) · [Calculator](https://rharriszzz.github.io/ai-economics/capacity/#calculate) · [Sources with page and figure notes](references.bib)
 
 Run the following from the repository root with Python 3.11 or later. The
-two numerical scripts use only the standard library.
+three numerical scripts use only the standard library.
 
 ```sh
 python3 capacity/market.py
 python3 capacity/arrivals.py
+python3 orbit/latency.py
 ```
 
 ## A week of arrivals
@@ -128,6 +129,17 @@ tool times in the table. Bandwidth is dedicated, with no processing
 overlap. These scenario times are separate from booking setup and
 annual utilization. Bulk processing can overlap jobs but must still fit
 the aggregate bandwidth and meet first-response deadlines.
+
+**December 31 revision.** For the lunar column, the [shared timing model](../orbit/latency.py)
+substitutes twice [384,400 km](https://science.nasa.gov/moon/facts/) divided
+by [299,792.458 km/s](https://physics.nist.gov/cuu/Constants/Value/c.html)
+for the 0.040 seconds. The 12 kB transfer still takes 0.00096 seconds.
+The 5% boundary is 51.308 seconds per exchange. Use the unrounded delay
+to reproduce all percentages. A 641.35% increase takes a ten-second job
+to 74.14 seconds total. We assume mean center-to-center distance, no
+additional routing delay at lunar distance and no change to the computer.
+Actual endpoints, paths and distance vary. No lunar hardware or customer
+revenue enters the annual price model.
 
 ## Training and evaluation
 

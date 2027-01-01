@@ -27,18 +27,25 @@ CHAPTERS = [
 ]
 MISSIONS = ("MISSIONS.md", "missions.html", "Observation missions",
             "Add a fire detector or a radar. How do orbit, battery size and time to alert change?")
+LUNAR = ("LUNARLINK.md", "lunarlink.html", "Lunarlink",
+         "What SpaceX proposed, where lunar AI might run and how long a job takes when it keeps calling Earth.")
 GUIDE = ("REFERENCES.md", "references.html", "Research guide",
          "Compare 21 papers with the models and download the annotated reading guide and references.")
 PLANS = ("PLANS.md", "plans.html", "Open questions",
          "Which measurements and purchasing decisions could change the answer?")
 METHODS = ("METHODS.md", "methods.html", "Methods and sources",
            "Trace the hardware assumptions, power prices and equations behind the cost comparison.")
-PAGES = CHAPTERS + [MISSIONS, METHODS, GUIDE, PLANS]
+PAGES = CHAPTERS + [MISSIONS, LUNAR, METHODS, GUIDE, PLANS]
 DEST = {source: page for source, page, *_ in PAGES}
 CHARTS = ("cost.svg", "sunlight.svg", "bandwidth.svg", "hardware.svg", "scale.svg")
-DOWNLOADS = ("references.bib", "reading-guide.pdf")
+DOWNLOADS = ("references.bib", "reading-guide.pdf", "lunarlink.pdf")
 ASSETS = ("style.css", "orbit.svg", "mark.svg")
 MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
+
+
+def edition(page):
+    return ("31 December 2026" if page == LUNAR[1] else
+            "22 December 2026, revised 31 December 2026")
 
 
 def header():
@@ -65,8 +72,11 @@ def document(page, title, description, content):
         metadata = f"""<meta name="author" content="Richard Harris">
 <meta name="citation_author" content="Harris, Richard">
 <meta name="citation_title" content="{escape(title)}">
-<meta name="citation_publication_date" content="2026/12/22">
+<meta name="citation_publication_date" content="2026/12/{'31' if page == LUNAR[1] else '22'}">
+<meta property="article:modified_time" content="2026-12-31">
 <meta name="citation_public_url" content="{url}">"""
+        if page == LUNAR[1]:
+            metadata += f'\n<meta name="citation_pdf_url" content="{SITE}lunarlink.pdf">'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -85,7 +95,7 @@ def document(page, title, description, content):
 </head>
 <body>
 {header()}
-<main id="main">{content}</main>
+<main id="main"{' class="lunar"' if page == LUNAR[1] else ''}>{content}</main>
 {footer()}
 </body>
 </html>
@@ -108,6 +118,10 @@ What would it take to beat a data center on Earth?</p>
 <a class="text" href="hardware.html">Try the calculator</a></div></div>
 <img class="spacecraft" src="orbit.svg" width="960" height="600" alt="Concept illustration of a satellite with solar arrays and radiators crossing Earth's curved horizon.">
 </div></section>
+<a class="lunar-feature wrap" href="lunarlink.html">
+<span class="eyebrow">Research note · 31 December 2026</span>
+<strong>Does Lunarlink put AI on the Moon? <span aria-hidden="true">→</span></strong>
+<span>{LUNAR[3]}</span></a>
 <div class="collection wrap"><a href="https://rharriszzz.github.io/ai-economics/capacity/">Could AI satellites be the peaker plants of computing? →</a>
 <a href="https://rharriszzz.github.io/ai-economics/">Who pays for the next AI data center? →</a></div>
 <section class="wrap series" id="series" aria-labelledby="contents">
@@ -192,6 +206,7 @@ def article(entry, bib, bibliography):
         "HARDWARE.md": '<a class="button" href="hardware.html">Try the calculator →</a>',
         "SCALE.md": '<a class="button" href="#production">Price a production run ↓</a>',
         "MISSIONS.md": '<a class="button" href="#mission">Compare orbits ↓</a>',
+        "LUNARLINK.md": '<div class="lunar-links"><a class="button" href="#delay">Compare response times ↓</a><a href="lunarlink.pdf">Read the PDF</a></div>',
     }.get(source, "")
     content = f"""
 <div class="reading wrap">
@@ -199,11 +214,12 @@ def article(entry, bib, bibliography):
 {''.join(sections)}
 <a class="source" href="{REPO}/blob/main/orbit/{source}">View on GitHub ↗</a></nav></aside>
 <article><div class="eyebrow">{kicker}</div>
+<div class="edition">Richard Harris · {edition(page)}</div>
 <h1>{escape(title)}</h1>
 {cta}
 <div class="prose">{prose}
 <details id="cite"><summary>Cite this page</summary>
-<p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, 22 December 2026.
+<p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, {edition(page)}.
 <a href="{SITE}{page}">{SITE}{page}</a></p>
 <pre><code>{escape(bib)}</code></pre>
 <a href="articles.bib" download>Download the series in BibTeX</a> ·
@@ -245,7 +261,7 @@ def build(output):
     for entry in PAGES:
         source, page, *_ = entry
         title = (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
-        bib = article_bib(page, title, SITE)
+        bib = article_bib(page, title, SITE, edition(page))
         citations.append(bib)
         pages[page] = article(entry, bib, bibliography)
     exports = {"articles.bib": "\n\n".join(citations) + "\n", "references.ris": ris}

@@ -60,7 +60,7 @@ def build(draft=False):
         if i==1:
             content = '<h1>'+title+'</h1>'+content
         pages.append(f'''<section id="{slug}"><header><span>AI economics</span><span>{i:02} &nbsp; / &nbsp; {topic}</span></header>
-<article>{content}</article><footer><span>Richard Harris · 26 December 2026</span><span>{i:02} &nbsp; / &nbsp; 08</span></footer></section>''')
+<article>{content}</article><footer><span>Richard Harris · Revised 31 December 2026</span><span>{i:02} &nbsp; / &nbsp; 08</span></footer></section>''')
     entries = ''.join(f'<li><a href="{escape(r["url"])}">{escape(r["title"].strip("{}"))}</a> · {escape(r["note"])}</li>' for r in refs)
     icon = b64encode((ROOT.parent / "favicon.svg").read_bytes()).decode("ascii")
     html = f'''<!doctype html>
@@ -73,6 +73,7 @@ def build(draft=False):
 <meta name="description" content="Who would pay for computing in orbit on short notice? Explore 27 million requests, the cost of a three-week rental and an interactive price calculator.">
 <meta name="citation_author" content="Harris, Richard">
 <meta name="citation_publication_date" content="2026/12/26">
+<meta property="article:modified_time" content="2026-12-31">
 <meta name="citation_title" content="{title}">
 <meta name="citation_pdf_url" content="{SITE}capacity/capacity.pdf">
 <meta property="og:title" content="{title}">
@@ -80,12 +81,13 @@ def build(draft=False):
 <style>{read('../style.css')}{read('article.css')}</style></head>
 <body><div class="mast"><div><span>{byline.strip('*')}</span>
 <a href="capacity.pdf">Read the PDF</a><a href="#calculate">Try the calculator ↓</a><a href="#sources">Cite &amp; download</a></div></div>
-<div class="collection"><a href="{SITE}">Who pays for the next AI data center? →</a><a href="{SITE}orbit/">Orbital Inference series →</a></div>
+<div class="collection"><a href="{SITE}">Who pays for the next AI data center? →</a><a href="{SITE}orbit/">Orbital Inference series →</a>
+<a href="{SITE}orbit/lunarlink.html">Does Lunarlink put AI on the Moon? →</a></div>
 <nav aria-label="Sections">{''.join(nav)}</nav>
 <main>{''.join(pages)}</main>
 <div class="notes" id="sources">
 <h2>Sources and calculations</h2>
-<p>Cite this article · Richard Harris, 26 December 2026 · <a href="article.bib" download>BibTeX</a> · <a href="article.ris" download>RIS</a></p>
+<p>Cite this article · Richard Harris, 26 December 2026, revised 31 December 2026 · <a href="article.bib" download>BibTeX</a> · <a href="article.ris" download>RIS</a></p>
 <p>All {len(refs)} references · <a href="references.bib" download>BibTeX</a> · <a href="references.ris" download>RIS</a></p>
 <p><a href="{CODE}blob/main/capacity/METHODS.md">Methods and reproducibility</a> · <a href="{CODE}tree/main/capacity">Python code</a> · <a href="minutes.csv" download>Minute counts (CSV)</a> · <a href="rush.svg" download>Chart</a></p>
 <details><summary>Browse the sources</summary><ol>{entries}</ol></details>

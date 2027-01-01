@@ -53,6 +53,19 @@ view, downlink opportunities, pointing, battery reserves and the temperature
 limits of the detector. Measure lost computing sales when the instruments
 take priority. Ask what a customer would pay for the time saved.
 
+## Test a lunar relay and a lunar computer separately
+
+For [Lunarlink](LUNARLINK.md), record the first successful two-way exchange,
+site and time covered, gaps between passes, useful data rate, timing accuracy
+and price per mission. Match any claimed purchase to the service named in the
+contract. A launch order pays for transportation.
+
+Then send the same image through three paths. Process it on the rover,
+on a spacecraft or on Earth. Count time to an accepted decision, bytes,
+energy, missed hazards and false alarms. Repeat during a gap in coverage.
+The first comparison prices connectivity. The second tests the value of
+processing close to the camera.
+
 ## Put the factory and the customers on one calendar
 
 Build a year-by-year schedule of production, launches, replacements and

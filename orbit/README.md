@@ -20,6 +20,12 @@ need to synchronize a training run across satellites. A useful GPU-hour
 means the work one ground GPU completes in an hour at the same quality and
 response time.
 
+**How does Lunarlink affect the price?** SpaceX’s [proposal for the Moon](LUNARLINK.md)
+could let a mission team buy communications by sharing a network. The
+\$121/kg figure prices delivery of an AI computer to Earth orbit. The filing
+gives us no new delivery price or evidence that a customer can rent GPUs
+from the relays. I have left both thresholds unchanged.
+
 ## Where the launch savings go
 
 The satellite carries a \$4.375 million computer. The rest of the spacecraft

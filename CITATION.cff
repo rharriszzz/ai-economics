@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Harris
     given-names: Richard
-version: "2026.12.26"
-date-released: 2026-12-26
+version: "2026.12.31"
+date-released: 2026-12-31
 repository-code: "https://github.com/rharriszzz/ai-economics"
 url: "https://rharriszzz.github.io/ai-economics/"

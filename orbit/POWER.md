@@ -156,4 +156,21 @@ What if the satellite also carries an imager? [Compare six observation
 and orbit choices](MISSIONS.md), including the power penalty of moving
 the same computer to a morning pass.
 
+## What if the computer sits on the Moon?
+
+The [Lunarlink proposal](LUNARLINK.md) raises a separate question about
+the power a base would need to run its own computer. Start with the same
+175 kW of computing and 15 kW of other loads. The worst eclipse in our
+Earth orbit calls for **67.1 kWh** from storage. A day without generation
+on the surface would require **4,560 kWh** at the same load, about 68 times
+as much energy delivered. Two days would require 9,120 kWh. Both examples
+exclude losses and reserves.
+
+I chose those durations to show what each extra day costs in energy.
+[NASA’s Moon Base power plan](https://www.nasa.gov/moonbase-systems/)
+describes how terrain and the low Sun change the hours of darkness from
+site to site near the south pole. Get the lighting record for the site
+and decide which jobs can pause. The radiator calculation also needs the
+local ground temperature and the fraction of each face that sees the sky.
+
 **Next** · [Which AI jobs would actually benefit from orbit?](WORKLOADS.md)

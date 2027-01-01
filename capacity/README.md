@@ -1,6 +1,6 @@
 # Could AI satellites be the peaker plants of computing?
 
-*Richard Harris · 26 December 2026*
+*Richard Harris · Revised 31 December 2026*
 
 [Interactive edition](https://rharriszzz.github.io/ai-economics/capacity/) · [Print edition](capacity.pdf) · [Methods and data](METHODS.md) · [References](references.bib)
 
@@ -43,7 +43,9 @@ That last figure assumes the lowest price lasts and no work is lost. A customer 
 
 A fleet owner could sell its entire output to one lab, keep it for its own work or give outsiders the right to interrupt its jobs. In the last case I would ask for two prices. What would the operator charge to guarantee a start tomorrow? What if I accept whatever becomes available? [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) already distinguishes priority requests from reserved throughput. A service that answers questions with a model it already hosts has a head start over one that must accept a stranger's software and private data.
 
-Consider the buyer who has to spend two days qualifying a new provider. A three-hour emergency is over before the first test finishes. Even the three-week rental loses almost a tenth of its time.
+What about [Lunarlink](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2)? SpaceX is seeking authority for a network serving lunar missions. [NASA has ordered a communications deployment demonstration](https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/) for 2028. Neither document offers the lab a single GPU-hour. The rental calculation still requires computers already in service.
+
+Even after the computers arrive, a buyer who needs two days to qualify a new provider loses almost a tenth of a three-week booking. A three-hour emergency would be over before the first test finished.
 
 ---
 
@@ -97,16 +99,16 @@ I would try to fill the ordinary hours with document batches and synthetic train
 
 Suppose the weights, the program and any test data are already aboard. Give both machines the same computing speed. How long can the satellite work before it has to ask Earth for something else?
 
-Take the [small text example](https://rharriszzz.github.io/ai-economics/orbit/workloads.html) of 8 kB up and 4 kB down. Allow 100 Mb/s of usable bandwidth and an extra 40 milliseconds per round trip for routing, propagation and other delays. Moving the bytes adds another 0.96 millisecond. These are illustrative assumptions for an available link, with no queue or handoff.
+Take the [small text example](https://rharriszzz.github.io/ai-economics/orbit/workloads.html) of 8 kB up and 4 kB down. At 100 Mb/s the bytes take 0.96 milliseconds. Add 40 milliseconds per round trip for an illustrative low Earth orbit service. For the Moon, use light travel alone across [the average distance](https://science.nasa.gov/moon/facts/) and back, about 2.56 seconds. Both examples assume an open link.
 
-| Example with the same local computing time on either machine | Compute | Trips to Earth | Extra time |
-| --- | ---: | ---: | ---: |
-| A short classification | 0.2 s | 1 | 20.48% |
-| A long mathematical answer | 10 s | 1 | 0.41% |
-| An assistant consulting remote tools | 10 s | 25 | 10.24% |
-| A simulation driven step by step from Earth | 10 s | 100 | 40.96% |
+| Job | Compute | Round trips | Extra time in low Earth orbit | Extra time at lunar distance |
+| --- | ---: | ---: | ---: | ---: |
+| A short classification | 0.2 s | 1 | 20.48% | 1,282.70% |
+| A long mathematical answer | 10 s | 1 | 0.41% | 25.65% |
+| An assistant consulting remote tools | 10 s | 25 | 10.24% | 641.35% |
+| A simulation driven step by step | 10 s | 100 | 40.96% | 2,565.40% |
 
-With those assumptions **about 0.82 seconds of computation per round trip** keeps the added time below 5%. Count every exchange that must finish before the next step can start. A large file, a busy link or a wait for the next pass changes the calculation.
+For 5% extra time, allow **0.82 seconds of computing per round trip** in the low-orbit example and **51.3 seconds** at lunar distance. Count exchanges that must finish before the next step starts. These are [timing scenarios you can vary](https://rharriszzz.github.io/ai-economics/orbit/lunarlink.html#delay). No Lunarlink service benchmark went into them.
 
 ### What I would send
 
@@ -114,7 +116,7 @@ With those assumptions **about 0.82 seconds of computation per round trip** keep
 * **Repeated tests of a fixed model.** Keep the test collection on board and return scores and selected failures. The same arrangement works for generating examples that a laboratory can check later.
 * **Images that start in orbit.** A camera can send a few coordinates and a small crop instead of downlinking every pixel. Even a slower processor might get the alert to the ground sooner.
 
-For live conversation, the wait for the first word matters. For a batch of independent jobs, other requests can keep the computer busy while an answer travels. Measure both waiting time and accepted answers per hour. The network calculation alone cannot tell us how fast the flight hardware will run.
+For conversation, measure the wait for the first word. For a batch, other requests can keep the computer busy while an answer travels. Count accepted answers per hour as well as waiting time.
 
 ---
 
