@@ -9,9 +9,11 @@
 .cover .intro>a {font-size:16px; color:var(--mint); font-weight:600}
 .spacecraft {position:absolute; width:65%; height:auto; left:42%; bottom:0; mask-image:linear-gradient(to right,transparent 0%,black 6%,black 94%,transparent 100%)}
 .series {padding:44px 0}
-.series h2,.chapters h3 {font:normal clamp(32px,3.4vw,42px)/1.2 var(--serif); letter-spacing:-.036em; padding-bottom:.5em}
+.series-heading {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px 20px; padding-bottom:18px}
+.series-heading a {font-size:14px; padding:5px 0}
+.series h2,.chapters h3 {font:normal clamp(32px,3.4vw,42px)/1.2 var(--serif); letter-spacing:-.036em}
 .chapters {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:6%}
-.chapters h3 {grid-column:1/-1; padding-top:.7em}
+.chapters h3 {grid-column:1/-1; padding:.7em 0 .5em}
 .chapter {padding:22px 0 26px; border-top:1px solid var(--line); text-decoration:none; color:var(--muted)}
 .chapter strong {display:block; font:normal clamp(25px,2.4vw,31px)/1.21 var(--serif); color:var(--ink); letter-spacing:-.022em; padding:7px 0 10px}
 .chapter:hover {border-color:var(--teal)}

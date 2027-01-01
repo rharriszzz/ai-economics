@@ -83,6 +83,15 @@ class SiteTests(unittest.TestCase):
                                           "workloads.html", "space-hardware.html", "scale.html",
                                           "missions.html", "lunarlink.html"])
 
+    def test_collected_edition(self):
+        name = "ai-economics-collection.pdf"
+        link = "https://rharriszzz.github.io/ai-economics/" + name
+        self.assertEqual(self.pages["index.html"].links.count(link), 1)
+        pdf = (ROOT.parent / name).read_bytes()
+        self.assertTrue(pdf.startswith(b"%PDF-"))
+        self.assertNotIn(b"file:///", pdf)
+        self.assertNotEqual(pdf, (ROOT.parent / "ai-economics.pdf").read_bytes())
+
     def test_all_chapters_feature_their_charts(self):
         for chapter, chart in (("cost", "cost"), ("power", "sunlight"),
                                ("workloads", "bandwidth"), ("space-hardware", "hardware"),

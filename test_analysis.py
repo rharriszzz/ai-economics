@@ -112,7 +112,7 @@ class ArticleTests(unittest.TestCase):
         ElementTree.fromstring(chart())
         self.assertEqual(chart(), (ROOT/"costs.svg").read_text(encoding="utf-8"))
         dist = ROOT / "dist"
-        assets = {"ai-economics.pdf", "analysis.py", "references.bib", "costs.svg"}
+        assets = {"ai-economics.pdf", "ai-economics-collection.pdf", "analysis.py", "references.bib", "costs.svg"}
         self.assertEqual({p.name for p in dist.iterdir()}, assets | {"index.html"})
         for asset in assets:
             self.assertEqual((dist/asset).read_bytes(), (ROOT/asset).read_bytes())

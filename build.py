@@ -64,7 +64,7 @@ def build():
     (ROOT/"ai-economics.html").write_text(edition, encoding="utf-8")
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    files = ("ai-economics.pdf", "references.bib", "analysis.py", "costs.svg")
+    files = ("ai-economics.pdf", "ai-economics-collection.pdf", "references.bib", "analysis.py", "costs.svg")
     if dist.is_symlink() or any(f.is_symlink() or f.name not in (*files, "index.html") for f in dist.iterdir()):
         raise ValueError("Unexpected files in the publication directory")
     (dist / "index.html").write_text(edition, encoding="utf-8")

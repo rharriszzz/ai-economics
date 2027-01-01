@@ -130,7 +130,11 @@ What would it take to beat a data center on Earth?</p>
 <img class="spacecraft" src="orbit.svg" width="960" height="600" alt="Concept illustration of a satellite with solar arrays and radiators crossing Earth’s horizon.">
 </div></section>
 <section class="wrap series" id="series" aria-labelledby="contents">
+<div class="series-heading">
 <h2 id="contents">AI Economics</h2>
+<a href="{COLLECTION}ai-economics-collection.pdf" type="application/pdf" download
+   title="1 January 2027 edition">Download all nine articles (PDF, 47 pages)</a>
+</div>
 <div class="chapters">{''.join(cards)}</div>
 <nav class="resources" aria-label="Further reading"><a href="references.html">Research guide</a>
 <a href="methods.html">Methods and sources</a><a href="plans.html">Open questions</a>
