@@ -6,6 +6,7 @@ See METHODS.md for assumptions, omissions and sources.
 
 from argparse import ArgumentDefaultsHelpFormatter, ArgumentParser
 from dataclasses import dataclass
+from math import isfinite
 from typing import Optional
 
 
@@ -27,6 +28,23 @@ SITES = {
 def factor(years, rate, retention=1.0):
     """Present value of a year-end stream starting at 1 in year one."""
     return sum(retention**t / (1 + rate)**(t + 1) for t in range(years))
+
+
+def avoided_bills(annual_power, annual_room, spare_years, years=5, rate=.10):
+    """Present value when a room would otherwise stand idle for the first years.
+
+    Electricity is avoidable throughout. An alternative use earns the full
+    facility charge from the end of the idle period. All other costs and
+    saleable hours must match to treat this sum as the space budget.
+    """
+    if type(years) is not int or years <= 0:
+        raise ValueError("Use a positive whole number of years")
+    if type(spare_years) is not int or not 0 <= spare_years <= years:
+        raise ValueError("Idle time must be whole years within the project life")
+    if not all(isfinite(x) and x >= 0 for x in (annual_power, annual_room, rate)):
+        raise ValueError("Use finite nonnegative annual costs and discount rate")
+    all_years = factor(years, rate)
+    return annual_power * all_years + annual_room * (all_years - factor(spare_years, rate))
 
 
 @dataclass(frozen=True)
@@ -137,6 +155,10 @@ def main():
     ref = case.evaluate(SITES["reference"])
     print(f"Reference ground charges/year: building ${ref['facility_per_year']:,.2f},"
           f" energy ${ref['energy_per_year']:,.2f}")
+    for spare in sorted({0, min(2, case.years), case.years}):
+        savings = avoided_bills(ref['energy_per_year'], ref['facility_per_year'],
+                                spare, case.years, case.rate)
+        print(f"Value of avoided power and room alone, {spare} years spare: ${savings:,.0f}")
     print(f"Ground capacity at equal cost: {ref['parity_kw']:.2f} kW"
           " (below mean load is infeasible)")
     print(f"Alternatively, ground power price at equal cost: "

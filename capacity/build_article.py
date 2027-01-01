@@ -19,9 +19,10 @@ from rush_chart import chart, curve
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
-SLUGS = ('choice', 'market', 'rush', 'training', 'speed', 'price', 'shortage', 'decision')
-TOPICS = ('The two calls', 'Three weeks of computing', 'A week of traffic', 'Ordinary jobs',
-          'Response times', 'The price of a booking', 'Shortages', 'The second satellite')
+SLUGS = ('choice', 'rush', 'market', 'speed', 'training', 'price', 'shortage', 'decision')
+TOPICS = ('One quiet minute', 'A week of traffic', 'Three weeks of computing',
+          'Response times', 'Ordinary jobs', 'The price of a booking', 'Shortages',
+          'The second satellite')
 
 
 def read(name):

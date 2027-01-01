@@ -83,14 +83,37 @@ class SiteTests(unittest.TestCase):
                                           "workloads.html", "space-hardware.html", "scale.html",
                                           "missions.html", "lunarlink.html"])
 
+    def test_article_credits_and_optional_notes(self):
+        for name in self.pages["index.html"].chapters[2:]:
+            with self.subTest(name=name):
+                html = (DIST / name).read_text(encoding="utf-8")
+                self.assertEqual(html.count('<p class="credit">'), 1)
+                credit = html.split('<p class="credit">')[1].split('</p>')[0]
+                self.assertIn('Richard Harris', credit)
+                self.assertIn('AI assistance', credit)
+                for label in re.findall(r'<summary[^>]*>(.*?)</summary>', html, re.S):
+                    self.assertTrue(label.strip())
+                    self.assertNotIn(r'\$', label)
+
     def test_collected_edition(self):
-        name = "ai-economics-collection.pdf"
+        name = "ai-economics-2027-01-01-second-edition.pdf"
         link = "https://rharriszzz.github.io/ai-economics/" + name
         self.assertEqual(self.pages["index.html"].links.count(link), 1)
+        html = (DIST / "index.html").read_text(encoding="utf-8")
+        self.assertIn(">Second edition · 1 Jan 2027 (PDF, 51 pages)</a>", html)
         pdf = (ROOT.parent / name).read_bytes()
         self.assertTrue(pdf.startswith(b"%PDF-"))
         self.assertNotIn(b"file:///", pdf)
         self.assertNotEqual(pdf, (ROOT.parent / "ai-economics.pdf").read_bytes())
+
+    def test_first_collected_edition_is_still_available(self):
+        archive = "ai-economics-collection.pdf"
+        link = "https://rharriszzz.github.io/ai-economics/" + archive
+        self.assertIn(link, self.pages["references.html"].links)
+        self.assertNotIn(link, self.pages["index.html"].links)
+        first = (ROOT.parent / archive).read_bytes()
+        self.assertTrue(first.startswith(b"%PDF-"))
+        self.assertNotEqual(first, (ROOT.parent / "ai-economics-2027-01-01-second-edition.pdf").read_bytes())
 
     def test_all_chapters_feature_their_charts(self):
         for chapter, chart in (("cost", "cost"), ("power", "sunlight"),
@@ -130,7 +153,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((ROOT / asset).read_bytes(), (DIST / asset).read_bytes())
         bib = bibtexparser.loads((DIST / "references.bib").read_text(encoding="utf-8")).entries
         ris = rispy.loads((DIST / "references.ris").read_text(encoding="utf-8"))
-        self.assertEqual(len(bib), 58)
+        self.assertEqual(len(bib), 60)
+        self.assertEqual(bib[58]["ID"], "Lang2020")
+        self.assertEqual(bib[59]["ID"], "Chaikin2004")
         self.assertEqual(bib[26]["ID"], "Lunarlink2026")
         self.assertEqual(bib[27]["ID"], "LunarlinkOrbits2026")
         self.assertEqual(bib[36]["ID"], "FCCLunarlink2026")
@@ -169,6 +194,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn('name="citation_title"', (DIST / page).read_text(encoding="utf-8"))
             revision = '31 December 2026' if page == 'plans.html' else '1 January 2027'
             self.assertIn('revised ' + revision, entry['note'])
+            self.assertEqual("second edition" in entry["note"], page in self.pages["index.html"].chapters)
 
     def test_embedded_calculators_and_source_files(self):
         for name, ident in (("scale.html", "production"), ("missions.html", "mission"),

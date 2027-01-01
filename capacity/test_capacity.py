@@ -118,6 +118,17 @@ class Study(unittest.TestCase):
                          dict(starts=2, ready=2, quiet=1, captured=5))
         self.assertEqual(dispatch([7]*15, 5)['captured'], 0)
 
+    def test_minutes_diverted_include_abandoned_starts(self):
+        calls = [int(r['requests']) for r in load()]
+        for grace, total, setup in ((0, 1006, 748), (1, 1250, 717)):
+            ready = dispatch(calls, 3743, grace=grace)['ready']
+            diverted = dispatch(calls, 3743, grace=grace, delay=0)['ready']
+            self.assertEqual(diverted, total)
+            self.assertEqual(diverted - ready, setup)
+        # The first two minutes count as setup even if there is no delivery.
+        self.assertEqual(dispatch([6, 6, 4], 4, delay=0)['ready'], 2)
+        self.assertEqual(dispatch([6, 6, 4], 4, delay=15)['ready'], 0)
+
     def test_dispatch_after_observation(self):
         # The first peak cannot trigger help until the next minute. A dip
         # can now use a minute of readiness before the order to stand down.
@@ -130,6 +141,24 @@ class Study(unittest.TestCase):
                          dict(starts=244, ready=258, quiet=13, captured=147936))
         self.assertEqual(dispatch(counts, 3743, grace=1, completed_only=True),
                          dict(starts=142, ready=533, quiet=55, captured=244421))
+
+    def test_monday_restart_and_bounded_service(self):
+        data = load()
+        calls = [int(row['requests']) for row in data]
+        dip = next(i for i, r in enumerate(data) if r['minute_utc'] == '2024-05-13 15:10')
+        window = calls[dip-72:dip+46]
+        for late, difference in ((False, 5854), (True, 6367)):
+            def kept(grace):
+                return dispatch(window, 3743, grace=grace, completed_only=late)['captured']
+            self.assertEqual(kept(1)-kept(0), difference)
+        for grace, count in ((0, 24165), (1, 46027)):
+            actual = dispatch(calls, 3743, grace=grace, completed_only=True, limit=100)
+            self.assertEqual(actual['captured'], count)
+            self.assertEqual(actual['ready'], (258, 533)[grace])
+        self.assertEqual(dispatch([40, 50, 20], 20, delay=0, limit=0)['starts'], 1)
+        self.assertEqual(dispatch([40, 50, 20], 20, delay=0, limit=0)['captured'], 0)
+        with self.assertRaises(ValueError):
+            dispatch(calls, 3743, limit=-1)
 
     def test_browser_math(self):
         examples = [Booking(),Booking(latest=5),Booking(1,30240,notice=1440),
@@ -178,7 +207,7 @@ class Study(unittest.TestCase):
 
     def test_references(self):
         page = (ROOT/'dist/index.html').read_text().split('<div class="prose">')[1].split('</article>')[0]
-        for label,n in [('references',23),('article',1)]:
+        for label,n in [('references',24),('article',1)]:
             bib = bibtexparser.loads((ROOT/(label+'.bib')).read_text()).entries
             ris = rispy.loads((ROOT/'dist'/(label+'.ris')).read_text())
             self.assertEqual(len(bib),n)
@@ -195,3 +224,4 @@ class Study(unittest.TestCase):
                                   'https://creativecommons.org/licenses/by/4.0/'})
             else:
                 self.assertIn('Revised 1 January 2027', bib[0]['note'])
+                self.assertIn('second edition', bib[0]['note'])

@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from xml.etree import ElementTree
 
-from economics import Case, SITES, factor
+from economics import Case, SITES, avoided_bills, factor
 from figure import chart
 
 
@@ -53,6 +53,22 @@ class CostTests(unittest.TestCase):
         ride = case.mass * case.launch / (1000 * case.mw)
         self.assertEqual(ride / case.years, 760)
         self.assertEqual(round(ride / factor(case.years, case.rate)), 1002)
+
+    def test_otherwise_idle_ground_room(self):
+        r = Case().evaluate(self.site)
+        power, room = r['energy_per_year'], r['facility_per_year']
+        for spare, value in ((0, 1453372), (2, 1002151), (5, 467808)):
+            self.assertEqual(round(avoided_bills(power, room, spare)), value)
+            flows = sum((power + room * (t > spare)) / 1.1**t for t in range(1, 6))
+            self.assertAlmostEqual(flows, avoided_bills(power, room, spare))
+        empty = replace(self.site, facility_per_mw=0)
+        self.assertAlmostEqual(Case(launch=0).evaluate(empty)['build_limit'],
+                               avoided_bills(power, room, 5))
+        self.assertEqual(avoided_bills(1, 10, 2, 3, 0), 13)
+        for args in ((power, room, 6), (power, room, .5), (power, room, 0, 0),
+                     (power, room, 0, 5, -1), (float('nan'), room, 0)):
+            with self.assertRaises(ValueError):
+                avoided_bills(*args)
 
     def test_article_table(self):
         for capacity, ground, limits in [(175, 3.12, [121, 27, -63]), (250, 3.34, [248, 147, 51])]:

@@ -74,6 +74,18 @@ class PowerTests(unittest.TestCase):
         self.assertLess(replace(sat, solar_kw=420, panel_c=60).balance()["it_kw"], 150)
         self.assertFalse(replace(sat, solar_kw=10).balance()["auxiliary_met"])
 
+    def test_seasonal_energy_deficit(self):
+        sat = Satellite()
+        year = sat.year()
+        self.assertEqual(round(year["average_solar_kw"], 1), 200.3)
+        self.assertEqual(round(year["deficit_kwh"]), 43763)
+        self.assertAlmostEqual(year["deficit_kwh"], sat.year(14600)["deficit_kwh"], delta=1)
+        self.assertEqual(replace(sat, solar_kw=250).year()["deficit_kwh"], 0)
+        self.assertEqual(replace(sat, solar_kw=0).year()["deficit_kwh"], 190 * 8766)
+        # One sample puts every orbit at the longest eclipse.
+        daily = (sat.balance()["battery_kwh"] - sat.favor_sunlight()["battery_kwh"])
+        self.assertAlmostEqual(sat.year(1)["deficit_kwh"], daily * 60 * 8766 / sat.period_minutes)
+
     def test_seasonal_average_and_upgrade_budgets(self):
         sat = Satellite()
         year = sat.year()
@@ -119,6 +131,16 @@ class WorkloadTests(unittest.TestCase):
         self.assertAlmostEqual(cost_with_pauses(seconds, interval), 3.337325, places=6)
         with self.assertRaises(ValueError):
             cost_with_pauses(60, 60)
+
+    def test_serial_copies_and_rounds(self):
+        ring = Training()
+        self.assertEqual(ring.separate_copies_s(100), 37*60 + 20)
+        self.assertAlmostEqual(ring.ring_light_s(100), 39800/299792.458)
+        self.assertEqual(round(ring.ring_light_s(.2)*1000, 2), .27)
+        self.assertEqual(round(ring.ring_light_s(100)*1000), 133)
+        self.assertAlmostEqual(replace(ring, replicas=2).ring_light_s(1), 2/299792.458)
+        with self.assertRaises(ValueError):
+            ring.ring_light_s(-5)
 
     def test_ring_traffic_and_compute(self):
         ring = Training()

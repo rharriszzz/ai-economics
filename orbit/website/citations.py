@@ -17,9 +17,9 @@ TOPICS = {
     "public-claims-and-emissions": (18, 19, 20, 21),
     "manufacturing-sources": (23, 24, 25, 26),
     "lunarlink-sources": tuple(range(27, 38)),
-    "evidence-from-the-field": tuple(range(38, 45)),
+    "evidence-from-the-field": (*range(38, 45), 59),
     "fire-observations-and-alerts": (*range(45, 53), 57, 58),
-    "lunar-navigation-and-communications": tuple(range(53, 57)),
+    "lunar-navigation-and-communications": (*range(53, 57), 60),
 }
 
 

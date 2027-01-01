@@ -77,11 +77,35 @@ class ArticleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             site.renewal(first_years=5)
 
+    def test_accept_a_lease_below_original_break_even(self):
+        for rate in (0, .1):
+            site = Campus(discount=rate)
+            offer = site.renewal()
+            self.assertAlmostEqual(site.lease_value(offer["later_rent"], 2),
+                                   offer["net_sale"], places=4)
+        self.assertEqual(round(site.equipment_cash(1000)/1e6), 721)
+        self.assertEqual(round(site.equipment_cash(700)/1e6), 433)
+        self.assertEqual(round(site.lease_value(700, 2)/1e6), 751)
+        self.assertLess(600e6, site.lease_value(700, 2))
+        self.assertLess(site.lease_value(700, 2), offer["net_sale"])
+        for args in ((-100, 2), (700, 0), (float("nan"), 1)):
+            with self.assertRaises(ValueError):
+                site.lease_value(*args)
+
     def test_demand_charge(self):
         self.assertEqual(billing_mw(115, 60, 60), 97.5)
         self.assertEqual(billing_mw(115, 60, 115), 97.75)
         self.assertEqual(billing_mw(150, 60, 60), 127.5)
         self.assertEqual(billing_mw(115, 110, 115), 110)
+
+    def test_credits_and_inline_emphasis(self):
+        from reading import MARKDOWN
+        prose = MARKDOWN.render("A *useful GPU-hour* buys work.\n\n*First* and *second*.")
+        self.assertNotIn('class="credit"', prose)
+        self.assertIn('<em>useful GPU-hour</em>', prose)
+        credit = MARKDOWN.render("*Source — [the trace](minutes.csv).*")
+        self.assertIn('<p class="credit"><em>Source', credit)
+        self.assertIn('href="minutes.csv"', credit)
 
     def test_interactive_edition(self):
         text = (ROOT/"ai-economics.html").read_text(encoding="utf-8")
@@ -93,7 +117,7 @@ class ArticleTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(data), (ROOT/name).read_bytes())
         bibliography = (ROOT/"references.bib").read_text(encoding="utf-8")
         urls = set(re.findall(r"url = \{([^}]+)\}",bibliography))
-        self.assertEqual(len(urls),30)
+        self.assertEqual(len(urls),31)
         self.assertIn("https://auktionspunkt.de/auction/218-high-performance-hardware/", urls)
         self.assertIn('Revised 1 January 2027', text)
         self.assertIn('PDF snapshot of 31 December 2026', text)
@@ -103,6 +127,8 @@ class ArticleTests(unittest.TestCase):
         self.assertIn("€52,900", article)
         self.assertIn("$941 million", article)
         self.assertIn("$814 per sold kilowatt", article)
+        self.assertIn('class="credit"', article)
+        self.assertNotIn(r'\$', article)
         self.assertEqual(urls,{url.split("#")[0] for url in re.findall(r'href="(https:[^"]+)"',article)})
         self.assertNotIn("file://",text)
 
@@ -112,7 +138,8 @@ class ArticleTests(unittest.TestCase):
         ElementTree.fromstring(chart())
         self.assertEqual(chart(), (ROOT/"costs.svg").read_text(encoding="utf-8"))
         dist = ROOT / "dist"
-        assets = {"ai-economics.pdf", "ai-economics-collection.pdf", "analysis.py", "references.bib", "costs.svg"}
+        assets = {"ai-economics.pdf", "ai-economics-collection.pdf",
+                  "ai-economics-2027-01-01-second-edition.pdf", "analysis.py", "references.bib", "costs.svg"}
         self.assertEqual({p.name for p in dist.iterdir()}, assets | {"index.html"})
         for asset in assets:
             self.assertEqual((dist/asset).read_bytes(), (ROOT/asset).read_bytes())

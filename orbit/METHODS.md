@@ -83,6 +83,17 @@ full capacity, the satellite costs as much as a ground site reserving
 illustrate why a builder might share equipment. The contract and workload
 determine whether that saving is available.
 
+For an existing room with no other use in the first *d* years, keep the
+energy saving in all five years and count the construction charge only
+in years *d* + 1 through five. That charge represents the net value of
+the next available use of the facility. The model assumes the alternative
+tenant would cover its own electricity and other operating costs.
+`avoided_bills` in [economics.py](economics.py) prints the savings for
+zero, two and five idle years at the reference site. The corresponding
+budgets are \$1,453,372, \$1,002,151 and \$467,808 when all other costs
+and useful output match. The main table always charges for a full room
+from the first year.
+
 In the same example, dividing the \$665,000 launch by 175 kW and five
 years gives \$760 per kW-year. Replace five by the five-year present value
 factor to annualize the up-front payment at 10%. This gives \$1,002 per

@@ -18,20 +18,20 @@ from phone_figures import FIGURES
 SITE = COLLECTION + "orbit/"
 CHAPTERS = [
     ("README.md", "cost.html", "Cost per useful hour",
-     "Halve the launch bill and lose 3% of the computer’s remaining capacity each year. Which matters more?"),
+     "Halving the launch bill sounds irresistible. The value of an empty room on Earth could matter more."),
     ("POWER.md", "power.html", "Power and cooling",
-     "NASA saved a weather mission by turning the radar off in darkness. How much would an AI operator pay to stay open at night?"),
+     "NASA kept a radar in service by turning it off at night. A weather station in the Southern Ocean gives us an idea of what it missed."),
     ("WORKLOADS.md", "workloads.html", "Training or inference?",
-     "The shortest follow-up question can leave the next computer with gigabytes of reading to catch up on."),
+     "A reader asks for a shorter answer. The next computer may need gigabytes of notes to pick up the conversation."),
     ("HARDWARE.md", "space-hardware.html", "Space hardware",
-     "One computer can withstand radiation. Another can answer more questions before it wears out. The launch contract may decide between them."),
+     "A computer in orbit reset sixteen times on a single pass. Two tests later it went silent. What had failed?"),
     ("SCALE.md", "scale.html", "Mass production",
-     "The millionth spacecraft meets the target. The order misses it. Lockheed’s airplane factory offers a clue to what happens after a redesign."),
+     "How does a factory forget how to build an airplane? A provision in the machinists’ contract at Lockheed offers a clue."),
 ]
 MISSIONS = ("MISSIONS.md", "missions.html", "Observation missions",
-            "A California wildfire was visible from orbit within a minute of the first glow on camera. Firefighters were dispatched before the satellite alarm.")
+            "A weather satellite had a picture of a California fire within a minute of the first glow on camera. By the time the software spotted it, help was on the way.")
 LUNAR = ("LUNARLINK.md", "lunarlink.html", "Lunarlink",
-         "A relay can see around the Moon. Can it get an answer from Earth before a rover works out what to do for itself?")
+         "The driver of a Soviet rover steered clear of boulders. A geologist wanted a closer look. Which decisions should a rover make for itself?")
 GUIDE = ("REFERENCES.md", "references.html", "Research guide",
          "Flight tests, operating records and engineering studies behind the articles.")
 PLANS = ("PLANS.md", "plans.html", "Open questions",
@@ -50,9 +50,10 @@ TOOLS = {
 }
 
 
-def edition(page):
+def edition(page, *, citation=False):
     issued = "31 December 2026" if page == LUNAR[1] else "22 December 2026"
-    return f"{issued}, revised {revision(page)}"
+    collected = citation and page in {item[1] for item in CHAPTERS + [MISSIONS, LUNAR]}
+    return f"{issued}, revised {revision(page)}" + (", second edition" if collected else "")
 
 
 def revision(page):
@@ -106,9 +107,9 @@ def document(page, title, description, content):
 def home():
     stories = [
         (COLLECTION, "Data centers", "Who pays for the next AI data center?",
-         "Eight old graphics cards go to auction in Munich. What could a developer recover on $2.5 billion of equipment?"),
+         "A scientist would like to keep renting an old computer. Why might the owner of the building want it out?"),
         (COLLECTION + "capacity/", "Computing capacity", "Could AI satellites be the peaker plants of computing?",
-         "The typical rush in a week of Azure traffic lasted two minutes. Nearly half the excess requests came after minute fifteen."),
+         "At 3:10 the rush is over. At 3:11 another begins. One quiet minute in a week of Azure traffic could cost a supplier 6,367 requests."),
     ]
     for source, url, label, description in CHAPTERS + [MISSIONS, LUNAR]:
         title = (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
@@ -132,8 +133,7 @@ What would it take to beat a data center on Earth?</p>
 <section class="wrap series" id="series" aria-labelledby="contents">
 <div class="series-heading">
 <h2 id="contents">AI Economics</h2>
-<a href="{COLLECTION}ai-economics-collection.pdf" type="application/pdf" download
-   title="1 January 2027 edition">Download all nine articles (PDF, 47 pages)</a>
+<a href="{COLLECTION}ai-economics-2027-01-01-second-edition.pdf" type="application/pdf" download>Second edition · 1 Jan 2027 (PDF, 51 pages)</a>
 </div>
 <div class="chapters">{''.join(cards)}</div>
 <nav class="resources" aria-label="Further reading"><a href="references.html">Research guide</a>
@@ -213,7 +213,7 @@ def article(entry, bib, bibliography):
 {title_block(title, kicker, edition(page), sections)}
 <div class="prose">{prose}
 <details id="cite"><summary>Cite this page</summary>
-<p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, {edition(page)}.
+<p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, {edition(page, citation=True)}.
 <a href="{SITE}{page}">{SITE}{page}</a></p>
 <pre><code>{escape(bib)}</code></pre>
 <a href="articles.bib" download>Series BibTeX</a> ·
@@ -248,7 +248,7 @@ def build(output):
     for entry in PAGES:
         source, page, *_ = entry
         title = (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
-        bib = article_bib(page, title, SITE, edition(page))
+        bib = article_bib(page, title, SITE, edition(page, citation=True))
         citations.append(bib)
         pages[page] = article(entry, bib, bibliography)
     exports = {"articles.bib": "\n\n".join(citations) + "\n", "references.ris": ris}

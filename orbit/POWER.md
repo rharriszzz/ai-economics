@@ -2,9 +2,13 @@
 
 [AI Economics](../README.md) · [Research guide](REFERENCES.md) · Revised 1 January 2027
 
-In April 2011 a satellite that could see through clouds acquired a peculiar limitation. It could work only by daylight. The instrument on [NASA’s CloudSat](https://www.jpl.nasa.gov/news/cloudsat-exits-the-a-train/) was radar. It made its own illumination. What it needed from the Sun was electricity.
+A satellite that could see through clouds acquired a peculiar limitation in 2011. It could work only by daylight. The instrument on [NASA’s CloudSat](https://www.jpl.nasa.gov/news/cloudsat-exits-the-a-train/) was radar. It could illuminate the clouds with its own radio waves. What it needed from the Sun was electricity.
 
-A battery problem had left the spacecraft unable to supply enough current for all its systems in Earth’s shadow. Engineers worked out how to resume observations on the sunlit part of each orbit. The price of recovery is visible in the [scientific record](https://www.cloudsat.cira.colostate.edu/start-here). After the change in 2011, all the profiles are daytime profiles. [The mission lasted until 2024](https://www.jpl.nasa.gov/news/nasas-cloudsat-ends-mission-peering-into-the-heart-of-clouds/).
+In April a battery problem left the spacecraft unable to supply enough current for all its systems in Earth’s shadow. The radar went silent. On [October 27 it came back to life](https://www.cloudsat.cira.colostate.edu/start-here), with orders to work only on the sunlit part of each orbit. [The mission lasted until 2024](https://www.jpl.nasa.gov/news/nasas-cloudsat-ends-mission-peering-into-the-heart-of-clouds/).
+
+What did the scientists miss? A weather station on Macquarie Island in the Southern Ocean had a record of precipitation for every hour of the day. [Francisco Lang and colleagues](https://researchmgt.monash.edu/ws/portalfiles/portal/312394952/301436462_oa.pdf#page=9) took observations from 1998 to 2016 and asked what the island’s weather would have looked like to somebody sampling only at the hours of CloudSat’s passes. On average, more precipitation fell at night and in the early morning. The rate reached a low in the afternoon.
+
+With both the afternoon and nighttime passes, the researchers estimated, the sampling schedule would have understated average daily precipitation by less than 1% over a year. With the afternoon pass alone it was about **9%**. That’s an estimate for one weather station. You could give the scientists twice as many afternoon observations there and they’d still miss the wet part of the day.
 
 A computer operator has a freedom a weather scientist lacks. A document can wait until sunrise. The cloud that needed measuring at midnight will be gone. How much would it cost an operator to insist on working through the night?
 
@@ -16,9 +20,13 @@ I take 210 kW as the usable total in sunlight and 160 m² as the footprint of a 
 
 In a dawn–dusk orbit the spacecraft follows the boundary between night and day. For much of the year it can see the Sun all the way around. Earth’s tilt changes the angle between the orbital plane and the Sun with the seasons. Eventually even a spacecraft this high can slip behind the Earth.
 
+Add 15 kW for pumps and other equipment to the computer’s 175 kW. That gives us a steady load of 190 kW. In this orbit the satellite would spend just 4.6% of the year in shadow. Even allowing for all those dark minutes the array generates an average of **200 kW**. Over the year there’s energy to spare.
+
+Yet for **89 days** of that same year the satellite would have to slow down, draw on energy put away earlier in the season or find more power. A battery big enough to get through the longest night would barely get us started.
+
 ![The modeled array needs 190 kW outside eclipse season and peaks near 250 kW. A 210 kW array falls short for about 89 days.](sunlight.svg)
 
-The longest eclipse in the example lasts **21.18 minutes**. That leaves **74.99 minutes** to run the computer and pay back everything borrowed from the battery. Add 15 kW for pumps and other equipment to the computer’s 175 kW. The load is 190 kW.
+The longest eclipse lasts **21.18 minutes**. Start it with a full battery. An hour at 190 kW would take 190 kilowatt-hours of energy. In the time before sunrise the load draws 67.1. Now we have 74.99 minutes to refill the battery while continuing to run the computer.
 
 | In one 96-minute orbit | Calculation | Result |
 | --- | --- | ---: |
@@ -27,15 +35,17 @@ The longest eclipse in the example lasts **21.18 minutes**. That leaves **74.99 
 | Charging power | Spread the refill over 74.99 minutes | 59.6 kW |
 | Required solar output | 190 kW for work plus 59.6 kW for charging | **249.6 kW** |
 
-A larger battery can get the computer through a longer night. It cannot make up an energy deficit that repeats every orbit. Even perfect storage and no auxiliary load would require 224.4 kW in sunlight to support 175 kW continuously that day.
+The two figures near 250 kW have quite different meanings. The computer can draw that much at its peak. Here the array needs to supply almost that much while the computer is quietly drawing 175 kW.
 
-The near coincidence of the **250 kW computer peak** and **250 kW solar requirement** is accidental. Running the computer at its peak for long periods would require a new calculation.
+The smaller array has just 20 kW left after daytime expenses. In 75 minutes that buys 25 kWh of charging, of which the battery can give back 22.5. We took out 67.1. Go around again and we’re another **44.6 kWh** in the hole.
+
+A big enough battery really could carry energy from one season to another. Sum those deficits over the season, allowing for the shorter eclipses at either end. At full load the satellite would have to draw about **44,000 kWh** from its earlier savings, more than 650 times what it needs to get through a single night. There’s a good reason to look at the work schedule.
 
 ### Two ways to spend the same sunlight
 
 Keep the smaller 210 kW array. One option is to slow the computer to **144.8 kW** all the way around the worst orbit. The lower daytime load leaves more power to charge the battery, and the lower nighttime load gives the battery less to do.
 
-Another is to run at the full **175 kW** in sunlight. That leaves 20 kW for charging, enough for the battery to deliver 22.5 kWh in darkness. Over 21.18 minutes that supplies 63.7 kW, of which 15 kW is already spoken for. The computer gets **48.7 kW** in shadow.
+Another is to run at the full **175 kW** in sunlight and make the 22.5 kWh stretch through the eclipse. That supplies 63.7 kW for 21.18 minutes, of which 15 kW is already spoken for. The computer gets **48.7 kW** in shadow.
 
 | Computer load | In sunlight | In shadow | Orbit average |
 | --- | ---: | ---: | ---: |
@@ -46,13 +56,17 @@ The second schedule gets slightly more computing energy because less electricity
 
 ## What does a square metre of radiator mean?
 
-The largest heat load in the continuous full-power case occurs **in sunlight**. Charging consumes 74.5 kWh to put back 67.1 kWh. Assign all that loss to charging and the panel must shed another 6 kW while the Sun is up. Almost all the 190 kW going to the computer and its support equipment ends up as heat too. That makes **196 kW** to dispose of.
+Say the owner wants to sell the same service round the clock and buys the larger array. Where does the extra energy go?
 
-A square metre of ideal black surface at 20°C emits 419 watts into cold space. That would give [Scott Manley’s 20 kW example](https://www.youtube.com/watch?v=FlQYU3m1e80&t=145s) about 48 m² of emitting surface. With two exposed faces the plate need occupy only 24 m².
+A computer on Earth can send warm air out of a vent. Our spacecraft has no outside air to warm up. Its panel sheds the heat as infrared light. The worst time for the radiator turns out to be **in sunlight**. Charging consumes 74.5 kWh to put back 67.1 kWh. Assign all that loss to charging and the panel must shed another 6 kW while the Sun is up. Almost all the 190 kW going to the computer and its support equipment ends up as heat too. That makes **196 kW** to dispose of.
+
+A square metre of ideal black surface at 20°C emits 419 watts into cold space. That would give [the 20 kW example in Scott Manley’s video](https://www.youtube.com/watch?v=FlQYU3m1e80&t=145s) about 48 m² of emitting surface. With two exposed faces the plate need occupy only 24 m².
 
 This resolves an apparent puzzle in [Starcloud chief executive Philip Johnston’s estimate](https://www.youtube.com/watch?v=94b6i5jI1nE&t=320s) of 800 watts per square metre at 50°C. An ideal surface at that temperature emits at most 618 watts per square metre *per face*. Eight hundred watts per square metre of two-sided panel is quite plausible.
 
-A real radiator both gives and receives. Suppose each face emits 90% as much infrared as a black surface and the panel, kept edge-on to the Sun, absorbs a total of 200 W/m² from its surroundings. A light-colored coating can reflect most of the sunlight bounced off Earth while absorbing much of Earth’s own infrared radiation. [NASA’s thermal guide](https://www.nasa.gov/smallsat-institute/sst-soa/thermal-control/) explains why those properties differ.
+A real radiator gives and receives heat. Suppose each face emits 90% as much infrared as a black surface and the panel, kept edge-on to the Sun, absorbs a total of 200 W/m² from its surroundings. A light-colored coating can reflect most of the sunlight bounced off Earth while absorbing much of Earth’s own infrared radiation. [NASA’s thermal guide](https://www.nasa.gov/smallsat-institute/sst-soa/thermal-control/) explains why those properties differ.
+
+Watch the third column as the panel warms up. We’re looking for a way to dispose of 196 kW without buying another square metre of radiator.
 
 | Effective panel temperature | Net watts per m² of panel | Heat shed by 160 m² | Panel needed for 196 kW |
 | ---: | ---: | ---: | ---: |
@@ -62,7 +76,7 @@ A real radiator both gives and receives. Suppose each face emits 90% as much inf
 | 75°C | 1,300 | 208 kW | 151 m² |
 | 80°C | 1,388 | 222 kW | 141 m² |
 
-Radiation rises with the fourth power of absolute temperature. The two-sided panel just manages at **70.6°C**. Give it only 160 m² of total emitting surface, represented here by a single face with the same total external heating, and the required temperature rises to **135.6°C**.
+The heat emitted by a surface rises as the fourth power of its absolute temperature. Double the temperature in kelvins and it radiates sixteen times as much. Even the modest increase from 60°C to 75°C gets us comfortably over the line. The two-sided panel just manages at **70.6°C**. Give it only 160 m² of total emitting surface, represented here by a single face with the same total external heating, and the required temperature rises to **135.6°C**.
 
 There is a further trap in those temperatures. A pump moves warm liquid from the computer to the panel. Without a heat pump, heat flows from a hotter chip into cooler liquid and on to a cooler radiator. If the far corners of a large panel stay cold, they contribute less than the area on a drawing might suggest.
 
@@ -70,19 +84,23 @@ There is a further trap in those temperatures. A pump moves warm liquid from the
 
 ## Would it pay to build the extra array?
 
-The 210 kW array falls short for about 89 days a year. With steady service within each orbit and the panel limited to 75°C, it delivers **96.9%** of the annual computing energy a continuous 175 kW service would have used. Earth’s shadow takes 4.6% of the time. The battery buys some of it back.
+Return to the 210 kW array. Let the computer slow down in eclipse season, holding it at a steady speed within each orbit. Allow the radiator to reach 75°C. At year’s end the computer has had **96.9%** of the energy it would have used running flat out at 175 kW. The battery lets it recover some of the work it would have missed during the 4.6% of the year spent in darkness.
 
-Suppose sales fall in proportion to computing energy. At the \$6.223 million discounted mission cost in the [original example](README.md), an hour of useful output rises from \$3.253 to **\$3.357**. Restoring all the lost hours is worth up to **\$199,000** in extra cost at that price. A ground operator reserving the full 250 kW peak can supply the work for \$3.337 an hour. Matching that competing offer leaves **\$161,000** to pay for the larger array and its delivery. A ground operator sharing peak capacity is cheaper already.
+How much could the operator spend to get the missing 3.1% back? Consider a service that sells the same fraction of its computing capacity at every hour. Reduce the power by 10% for an hour and, by assumption, it loses 10% of that hour’s sales. A question that goes unanswered while the satellite is in shadow earns nothing later.
 
-Now suppose the operator can postpone every job and would have sold only 80% of all hours. In a year with 96.9% of the energy available, there may be room for all the paying work. Then the extra panels earn nothing from those orders. The difference between a batch that can wait and a service that must respond now could pay for a good deal of hardware.
+Take the [five-year cost comparison](README.md) and allow the same \$6.223 million in today’s money for the computer, spacecraft with its smaller array, launch and operations. Each of 72 graphics processors sells 80% of its hours, or 504,576 hours a year for the whole machine. Recover the cost in five annual payments at a 10% real return. At full power that works out to **\$3.253 per useful processor-hour**. With the smaller array the same bill is spread over fewer answers, raising the cost to **\$3.357**.
 
-At 250 W/m², full power takes roughly 999 m² of array, against 160 m² of radiator. The two systems cost the same if each square metre of cooling costs 6.24 times as much as a square metre of generation. The comparison has to include batteries, pumps, deployment and the cost of launching their mass. The largest part in a drawing need not be the most expensive.
+Restoring full power would let the operator sell 3.2% more answers than it does now. If customers will pay \$3.357, that allows an equal percentage increase in the budget, up to **\$199,000** in extra hardware and delivery costs. Would customers pay that? A competitor on Earth who buys electricity at seven cents a kilowatt-hour and pays for a building equipped to deliver this computer’s full 250 kW peak can match the work for \$3.337 an hour. At that price, even with all the lost output restored, there’s only **\$161,000** to spend. A competitor able to share the peak among several machines can already beat the satellite at full power.
+
+Now give the operator exactly the same annual orders, all for documents due by the end of the year. The computer has 96.9% of its full output available to do work that takes only 80%. If the documents arrive in time and can wait their turn, the extra panels earn **nothing** from those orders.
 
 ## What if the computer sits on the Moon?
 
 The worst eclipse above calls for **67.1 kWh** from storage. A single day without generation on the Moon would require **4,560 kWh** at the same load, about 68 times as much. Two days take 9,120 kWh. These are amounts delivered, before sizing for losses and reserves.
 
-The duration is a choice for the calculation. [NASA’s south polar plans](https://www.nasa.gov/moonbase-systems/) describe a low Sun and shadows cast by terrain and even neighboring equipment. A buyer needs the lighting record for the actual site. CloudSat’s engineers could turn off the radar in shadow. A lunar base could postpone a week’s worth of image processing. What would it have to keep running even on the darkest day?
+How much darkness to allow for depends on where the computer goes. [NASA’s south polar plans](https://www.nasa.gov/moonbase-systems/) describe a low Sun and shadows cast by terrain and even neighboring equipment. A buyer needs the lighting record for the actual site and a list of the jobs that absolutely have to go on in the dark.
+
+Think of the scientists studying nineteen years of weather on Macquarie Island. They could wait until morning for a measurement to reach them. What they needed at night was for the radar to make it.
 
 *Independent analysis by Richard Harris, prepared with AI assistance.*
 
@@ -93,8 +111,18 @@ The [calculator](power.py) samples 3,650 equally spaced solar longitudes.
 It assumes a spherical Earth, cylindrical shadow, an orbit plane following
 the dawn–dusk line, perfectly tracking arrays, sufficient usable battery
 capacity, and a steady computing load within each orbit capped at 175 kW.
-There is no seasonal storage. The worst Sun elevation above the orbital
+The base service has no seasonal storage. The worst Sun elevation above the orbital
 plane is 90° − 7.7° − 23.44° = 58.86°. The shadow cutoff is 66.5°.
+
+Gross mean output is the sunlit fraction of the year times 210 kW. For
+the seasonal test, each hour in shadow draws 190 kWh. Each hour in
+sunlight replenishes 20 × 0.90 = 18 kWh of usable energy. Sum only the
+orbits with a net deficit over a 365.25-day year. The total of 43,763 kWh
+is the draw on an earlier reserve, before allowing for storage leakage,
+any margin for a particular eclipse or equipment limits. The service
+schedules instead assume the battery returns to its starting charge on
+every orbit. Even perfect storage and no auxiliary load would require
+224.4 kW in sunlight to support 175 kW on the shortest sunlit arc.
 
 ```text
 R = 6,378.137 km              a = R + altitude
@@ -120,6 +148,8 @@ Actual orientation, obstruction, thermal storage, temperature gradients,
 degradation and battery reserve margins need separate engineering checks.
 The array powers the loads at its stated output after conversion. The
 model assumes the array rejects its own unused solar heat separately.
+
+At 250 W/m², full power takes roughly 999 m² of array, against 160 m² of radiator. The two systems cost the same if each square metre of cooling costs 6.24 times as much as a square metre of generation. The comparison has to include batteries, pumps, deployment and the cost of launching their mass. The largest part in a drawing need not be the most expensive.
 
 The upgrade budgets use the original five-year economics with no permanent
 loss. Multiply total discounted cost by `1 / 0.968985 − 1` for the first

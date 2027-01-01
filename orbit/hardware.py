@@ -113,6 +113,12 @@ class Study:
             loss = lo
         return dict(premium=premium, speed=speed, loss=loss)
 
+    def retry_share(self, design, target_rate):
+        """Uniform share of work lost every year at parity, negative if already behind."""
+        if not isfinite(target_rate) or target_rate <= 0:
+            raise ValueError("Use a positive finite target cost per useful hour")
+        return 1 - self.rate(design) / target_rate
+
 
 def main():
     parser = ArgumentParser(description=__doc__, formatter_class=ArgumentDefaultsHelpFormatter)
@@ -146,6 +152,10 @@ def main():
         print(f"{label:22} {target:8.5f} {caps['premium']:15,.0f}"
               f" {caps['speed']:12.2%} {loss:>17}")
     print("Vary one input at a time. A negative premium requires a price cut.")
+    standard = study.alternatives()["Standard in orbit"]
+    retry = study.retry_share(candidate, standard)
+    if retry >= 0:
+        print(f"Extra time that can go to retries vs standard: {retry*3600:.2f} s per paid hour")
     print("Unreachable means even zero permanent loss costs more at this price and speed.")
 
 

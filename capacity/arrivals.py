@@ -72,15 +72,19 @@ def duration_groups(values, threshold, delay=15):
         yield len(group), sum(map(sum, group)), sum(sum(run[delay:]) for run in group)
 
 
-def dispatch(values, threshold, delay=15, grace=0, *, completed_only=False):
+def dispatch(values, threshold, delay=15, grace=0, *, completed_only=False,
+             limit=None):
     """Replay dispatch with the current or last completed minute as the signal.
 
     No queue. Keep setting up or standing ready for up to 'grace' consecutive
     quiet signals. Charge readiness and credit excess for the actual minute,
-    even if a start or stop decision uses the last completed minute.
+    even if a start or stop decision uses the last completed minute. A finite
+    limit caps only the work accepted in each ready minute, never the signal.
     """
     if any(type(n) is not int or n < 0 for n in (delay, grace)):
         raise ValueError('Use nonnegative whole minutes')
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise ValueError('Use a nonnegative whole number of requests per minute')
     start = None
     previous = threshold  # Assume quiet immediately before the trace.
     starts = quiet = held = ready = captured = 0
@@ -99,7 +103,8 @@ def dispatch(values, threshold, delay=15, grace=0, *, completed_only=False):
         if start is not None and minute - start >= delay:
             ready += 1
             held += value <= threshold
-            captured += max(0, value - threshold)
+            excess = max(0, value - threshold)
+            captured += excess if limit is None else min(limit, excess)
     return dict(starts=starts, ready=ready, quiet=held, captured=captured)
 
 
@@ -121,10 +126,19 @@ if __name__ == '__main__':
     for row in duration_groups(calls, line):
         print(*row)
     for grace in (0, 1):
-        print('Quiet minutes allowed', grace, dispatch(calls, line, grace=grace))
+        replay = dispatch(calls, line, grace=grace)
+        print('Quiet minutes allowed', grace, replay)
+        # With no setup delay every minute diverted from ordinary work
+        # is counted as ready. The signals and release policy are unchanged.
+        diverted = dispatch(calls, line, grace=grace, delay=0)['ready']
+        print('Minutes diverted, of which in setup:', diverted, diverted - replay['ready'])
         print('Using only completed minutes', dispatch(calls, line, grace=grace,
                                                        completed_only=True))
+        print('With room for 100 extra starts per minute',
+              dispatch(calls, line, grace=grace, completed_only=True, limit=100))
     dip = next(i for i, row in enumerate(data) if row['minute_utc'] == '2024-05-13 15:10')
     before, after = episodes(calls[:dip], line)[-1], episodes(calls[dip+1:], line)[0]
     print('Rush before the dip (min, excess), slack, next rush (min, excess):',
           len(before), sum(before), line-calls[dip], len(after), sum(after))
+    print('Excess during restart, immediate signal vs completed minute:',
+          sum(after[:15]), sum(after[:16]))

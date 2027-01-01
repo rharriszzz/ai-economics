@@ -3,6 +3,7 @@
 from argparse import ArgumentDefaultsHelpFormatter, ArgumentParser
 from dataclasses import dataclass
 from math import acos, asin, cos, degrees, isfinite, pi, radians, sin, sqrt
+from statistics import fmean
 
 from economics import Case, SITES, factor
 
@@ -109,11 +110,24 @@ class Satellite:
                     average_it_kw=self.it_kw*(1-f) + (night-self.auxiliary_kw)*f)
 
     def year(self, samples=3650):
-        """Sample solar longitude uniformly. Same starting charge each orbit."""
-        if samples <= 0:
+        """Sample solar longitude uniformly.
+
+        Operating levels restore the battery every orbit. The separate
+        full-load deficit sums the energy a seasonal store would supply.
+        """
+        if type(samples) is not int or samples <= 0:
             raise ValueError("Use a positive sample count")
         rows = [self.balance(2 * pi * k / samples) for k in range(samples)]
-        return dict(shadow=sum(x["shadow"] for x in rows) / samples,
+        shadow = fmean(x["shadow"] for x in rows)
+        # Count usable energy. Send daylight surplus through storage once.
+        # Ignore thermal limits and self-discharge in this full-load test.
+        load = self.it_kw + self.auxiliary_kw
+        daylight_gap = load - self.solar_kw
+        if daylight_gap < 0:
+            daylight_gap *= self.efficiency
+        deficits = [load * x["shadow"] + daylight_gap * (1 - x["shadow"]) for x in rows]
+        return dict(shadow=shadow, average_solar_kw=self.solar_kw * (1 - shadow),
+                    deficit_kwh=365.25 * 24 * fmean(max(0, d) for d in deficits),
                     shortfall_days=365.25 * sum(x["required_solar_kw"] > self.solar_kw
                                                 for x in rows) / samples,
                     it_fraction=sum(x["it_kw"] for x in rows) / (samples * self.it_kw),
@@ -169,6 +183,9 @@ def main():
         print(f"Full computing power in sunlight: {fast['battery_kwh']:.2f} kWh delivered,"
               f" {fast['eclipse_it_kw']:.2f} kW in shadow, {fast['average_it_kw']:.2f} kW mean IT")
     print(f"Days with insufficient solar output for target load {year['shortfall_days']:.1f}")
+    print(f"Mean gross solar output over the year {year['average_solar_kw']:.2f} kW")
+    print(f"Full-load energy deficit across orbits with too little sunlight {year['deficit_kwh']:,.0f} kWh"
+          " (before cooling limits, in usable energy)")
     if not year["auxiliary_met"]:
         print("This design cannot sustain the auxiliary load throughout the year.")
         return

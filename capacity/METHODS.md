@@ -63,14 +63,22 @@ In `dispatch`, setup starts at the beginning of a busy minute, granting
 the dispatcher knowledge of that minute’s total. An active dispatch
 continues through at most `grace` consecutive minutes at or below the
 line, whether setting up or ready. The next quiet minute releases it.
-Each ready minute counts once, even if quiet. There is no queue, charge
-for a failed start or upper limit on help. The May 13 dip at 15:10 UTC
+Each ready minute counts once, even if quiet. This first comparison has
+no queue, price for setup or upper limit on help. The May 13 dip at 15:10 UTC
 separates spells of 72 and 45 minutes in the first row.
 
 | Quiet minutes tolerated | Starts | Ready minutes | Of which quiet | Excess while ready |
 | ---: | ---: | ---: | ---: | ---: |
 | 0 | 244 | 258 | 0 | 153,708 |
 | 1 | 142 | 533 | 44 | 248,133 |
+
+Rerun each rule with `delay=0` to count all minutes away from ordinary
+work. The signal and release rules are independent of setup. The totals
+are 1,006 and 1,250 minutes. Subtract ready time to get 748 and 717
+minutes spent setting up, including starts abandoned before completion.
+The new rule adds 244 minutes away from ordinary work and saves 31
+minutes of setup, making 275 extra ready minutes. It assumes an instant
+return to ordinary work when the dispatcher releases the machines.
 
 With `completed_only=True`, the decision at the start of each minute uses
 the *previous* minute’s count for both starting and standing down. Treat
@@ -80,6 +88,19 @@ but the two policies now spend 13 and 55 ready minutes, respectively,
 without excess. The counts while ready fall to 147,936 and 244,421.
 The threshold in both tests still uses the entire sample. It is a fixed
 capacity for this replay, not an estimate made live.
+
+For May 13, use the 118 minutes from 13:58 through 15:55 UTC. Releasing
+the spare machines at the dip misses the 5,854 excess starts from 15:11
+through 15:25. With only completed counts available, restarting takes
+through 15:26 inclusive and misses 6,367. Keeping the machines through
+one quiet minute avoids that restart in both replays.
+
+For a finite pool, `limit=100` caps extra starts per ready minute. Keep
+the full week's 353,724 excess requests in the denominator and use the
+unmodified count as the signal. With completed counts and no grace the
+pool can take 24,165. With one quiet minute of grace it can take 46,027
+(13.0%). Unserved work expires each minute. This test specifies neither
+the size of a request nor the number of GPUs needed to handle it.
 
 ## A buyer with a deadline
 

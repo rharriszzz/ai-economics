@@ -28,6 +28,19 @@ class DesignTests(unittest.TestCase):
         self.assertAlmostEqual(hours / self.study.hours(Design(speed=1)), .947223, places=6)
         self.assertAlmostEqual(self.ceiling(STANDARD), 0)
 
+    def test_retries_versus_permanent_loss(self):
+        target = self.study.rate(STANDARD)
+        limit = self.study.limits(self.candidate, target)
+        fraction = self.study.retry_share(self.candidate, target)
+        self.assertEqual(round(3600*fraction, 1), 3.7)
+        self.assertEqual(round(100*limit["loss"], 3), .057)
+        self.assertAlmostEqual(self.study.rate(self.candidate)/(1-fraction), target)
+        self.assertGreater(self.study.rate(self.candidate)/(1-4/3600), target)
+        self.assertLess(self.study.retry_share(self.candidate, target/2), 0)
+        for value in (0, -1, float("inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                self.study.retry_share(self.candidate, value)
+
     def test_radiator_and_memory_loop(self):
         self.assertAlmostEqual(panel_area(60), 185.341, places=3)
         self.assertAlmostEqual(panel_area(80), 141.232, places=3)

@@ -4,6 +4,18 @@ from math import asin, cos, isfinite, pi, radians, sin
 from power import Satellite, eclipse_fraction
 
 
+def mean_wait(*gaps):
+    """Minutes to the next view for uniform arrivals over a repeating schedule.
+
+    Each gap catches a share of arrivals proportional to its length. Inside
+    a gap the remaining wait averages half its length. Zero permits two
+    simultaneous views, but a full cycle must have positive duration.
+    """
+    if not all(isfinite(g) and g >= 0 for g in gaps) or not sum(gaps):
+        raise ValueError("Use nonnegative gaps with a positive total duration")
+    return sum(g*g for g in gaps) / (2 * sum(gaps))
+
+
 def alert_times(gap=60, processing=17, preparation=.8):
     """Minutes to a message for a random ignition, before a common review time.
 
@@ -60,6 +72,9 @@ def compare(height, inclination, ascending_hour, payload_kw, array_kw=250,
 
 if __name__ == "__main__":
     print("Minutes to an alert before review, then the gap at parity", alert_times())
+    for gaps in ((60,), (30, 30), (5, 55)):
+        wait = mean_wait(*gaps)
+        print(f"View gaps {gaps} min: wait {wait:.2f} min, message in {wait + 17:.2f} min")
     scenarios = {
         "Original": compare(575, 97.7, 18, 0),
         "Fire": compare(575, 97.7, 18, 1),
@@ -74,11 +89,13 @@ if __name__ == "__main__":
         assert 0 < result["compute_kw"] <= 175
         assert result["heat_kw"] <= reference["rejection_kw"]
         print(label, {k: round(v, 5) for k, v in result.items() if v is not None})
-    served = scenarios["Morning 575"]["annual_fraction"]
     morning = scenarios["Morning 575"]
     extra = morning["solar_kw"] - 250
     # A constant generator also displaces battery demand in eclipse.
     continuous = Satellite().it_kw - morning["compute_kw"]
     print(f"Generation gap: {extra:.2f} kW solar ({extra*1000/250:.1f} m²)"
           f" or {continuous:.2f} kW continuously, {continuous*(1/.25-1):.2f} kW waste heat")
-    print(f"Illustrative annual sales displaced at $3.50/hour: ${(1-served)*504576*3.5:,.0f}")
+    paid_hours = 72 * 8760 * .8
+    for name in ("Fire", "Morning 575"):
+        served = scenarios[name]["annual_fraction"]
+        print(f"{name} annual sales displaced at $3.50/hour: ${(1-served)*paid_hours*3.5:,.0f}")

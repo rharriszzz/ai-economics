@@ -102,6 +102,23 @@ class Campus:
         return dict(net_sale=sale, later_rent=(c["annual"] - credit) / volume,
                     power_price=self.price_kwh + surplus / c["kwh"])
 
+    def equipment_cash(self, rent):
+        """End-of-year rent remaining for the computers after normal site costs."""
+        if not isfinite(rent) or rent < 0:
+            raise ValueError("Use a nonnegative monthly rent")
+        c = self.costs()
+        return rent * c["sold_kw_months"] - (c["annual"] - c["hardware"])
+
+    def lease_value(self, rent, years):
+        """Value at renewal, over a new lease, with no proceeds at retirement.
+
+        Compare with a net sale price if the replacement use of the room just
+        pays for itself. Any extra value of that use belongs on the sale side.
+        """
+        if type(years) is not int or years <= 0:
+            raise ValueError("Use a positive whole number of years")
+        return self.equipment_cash(rent) / annual_charge(1, self.discount, years)
+
 
 def main():
     # Anthropic 424B4, quarterly statements, and OpenAI reported adjusted figures.
@@ -117,12 +134,21 @@ def main():
     print(f"Share of time savings required to cover 30 cents: {.30/saving_per_case():.2%}")
     print(f"Saving on short-term computing to cover Q3 operating loss: {567/5000:.2%}")
     print(f"A100 throughput needed relative to B200 at list prices: {3.19/7.69:.2%}")
+    print("Two or three A100s per hour vs a B200:", 2*3.19, 3*3.19, "vs", 7.69)
     print("Eight A100 cards in Munich, euros (low, high, sum):",
           min(A100_EUR), max(A100_EUR), sum(A100_EUR))
     base = Campus()
     print("Base case", base.costs())
     print("Three-year lease at $1,000, net sale ($), later rent ($/kW-month),"
           " five-year energy ceiling ($/kWh)", base.renewal())
+    balance = base.equipment_per_mw * base.it_mw
+    for year in (1, 2, 3):
+        balance = balance * (1 + base.discount) - base.equipment_cash(1000)
+        print(f"End of year {year}: ${balance:,.2f} of equipment cost still to recover")
+    for rent in (base.renewal()["later_rent"], 700):
+        print(f"Renewal at ${rent:,.2f} per kW-month: ${base.equipment_cash(rent):,.0f} per year,"
+              f" worth ${base.lease_value(rent, 2):,.0f} today")
+    print(f"Gain over $600M sale at $700: ${base.lease_value(700, 2)-600e6:,.0f}")
     for previous in (60, 115):
         print(f"DCT billed MW at 60 MW with prior high {previous} MW:",
               billing_mw(115, 60, previous))

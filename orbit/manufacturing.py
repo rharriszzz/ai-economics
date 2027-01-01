@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from math import expm1, isfinite, log, log2
 
 from check_papers import power_and_cooling
-from economics import Case, SITES
+from economics import Case, SITES, factor
 
 
 @dataclass(frozen=True)
@@ -79,6 +79,27 @@ class Run:
                 low = mid
         return high
 
+    def redesign_gain(self, reset_share, launch=100):
+        """Extra useful output per redesigned vehicle at unchanged power and life.
+
+        Compare average cost per answer across both halves with the ground
+        price, and the remaining order alone with the old design. The second
+        decision excludes development costs already incurred. All machines
+        sell the same fraction of their time, with no attrition.
+        """
+        if not isfinite(launch) or launch < 0:
+            raise ValueError("Use a nonnegative launch price")
+        changed = self.redesign(reset_share)
+        first_components = replace(self, units=self.units // 2).components()
+        remaining_old = 2*self.components() - first_components + self.other
+        extra = 2*(changed - self.build())
+        case = Case(launch=launch)
+        common = case.computer + case.mass * launch + case.orbital_ops * factor(case.years, case.rate)
+        limit = self.economics(case)["build_limit"]
+        return dict(second_half_extra=extra,
+                    vs_earth=2*(changed-limit)/(common+limit),
+                    vs_old=extra/(common+remaining_old))
+
     def economics(self, case=Case()):
         return replace(case, build=self.build()).evaluate(SITES["reference"])
 
@@ -107,6 +128,10 @@ def main():
         budget = run.economics(Case(launch=100))["build_limit"]
         print(f"Unchanged design, first half ${half:,.0f}, second ${2*run.build()-half:,.0f}")
         print(f"At $100/kg, limit ${budget:,.0f}, full restart adds ${half-run.build():,.0f}")
+        gains = run.redesign_gain(1)
+        print(f"Extra build per changed vehicle ${gains['second_half_extra']:,.0f}. "
+              f"Output gain to match Earth on the full run {gains['vs_earth']:.2%}, "
+              f"to match the existing design on the remaining order {gains['vs_old']:.2%}")
         if half > run.build():
             print(f"Share at parity (outside 0–100% means no crossing): "
                   f"{(budget-run.build())/(half-run.build()):.2%}")

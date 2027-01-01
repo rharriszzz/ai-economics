@@ -9,8 +9,8 @@ from analysis import Campus
 from reading import MODIFIED, REPO, REVEAL, SITE, header, sections, title_block, tool
 
 ROOT = Path(__file__).resolve().parent
-TOPICS = ("Who profits", "Model builders", "Customers", "A 100 MW campus", "Grid limits", "The next lease")
-SLUGS = ("income", "models", "customers", "campus", "power", "outlook")
+TOPICS = ("The Munich auction", "A 100 MW campus", "The utility", "The lab", "Customers", "The next lease")
+SLUGS = ("income", "campus", "power", "models", "customers", "outlook")
 
 
 def source(name):
@@ -37,7 +37,7 @@ def build():
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">
 <title>{escape(title)}</title>
 <link rel="canonical" href="{SITE}">
-<meta name="description" content="A scientist rents yesterday’s GPU. What does the second lease mean for the economics of a new 100 MW data center?">
+<meta name="description" content="Two used graphics cards fetch very different prices in Munich. Who needs to know what an AI computer will be worth when its first tenant leaves?">
 <meta name="author" content="Richard Harris">
 <meta name="citation_title" content="{escape(title)}">
 <meta name="citation_author" content="Harris, Richard">
@@ -64,7 +64,8 @@ def build():
     (ROOT/"ai-economics.html").write_text(edition, encoding="utf-8")
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    files = ("ai-economics.pdf", "ai-economics-collection.pdf", "references.bib", "analysis.py", "costs.svg")
+    files = ("ai-economics.pdf", "ai-economics-collection.pdf",
+             "ai-economics-2027-01-01-second-edition.pdf", "references.bib", "analysis.py", "costs.svg")
     if dist.is_symlink() or any(f.is_symlink() or f.name not in (*files, "index.html") for f in dist.iterdir()):
         raise ValueError("Unexpected files in the publication directory")
     (dist / "index.html").write_text(edition, encoding="utf-8")

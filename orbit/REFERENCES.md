@@ -35,9 +35,11 @@ The original review covered 21 papers and one engineering note. The [additional 
 
 ## How to cite this work
 
+The nine essays on the site appear in the [second edition of AI Economics](https://rharriszzz.github.io/ai-economics/ai-economics-2027-01-01-second-edition.pdf) (51 pages). The [first edition](https://rharriszzz.github.io/ai-economics/ai-economics-collection.pdf) (47 pages) and [its calculations](https://github.com/rharriszzz/ai-economics/tree/355abe86a149756aa2f43222d79f7cd54a3b8c47) are still available. Both editions are dated 1 January 2027. Include the edition number when citing a page.
+
 For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, the date and revision shown on the page, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
 
-For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 58 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). The original numbering is unchanged. Entries 23–26 document the manufacturing comparison, 27–37 cover the lunar supplement and 38–58 accompany the January revision. The articles link directly to further specifications, papers and videos.
+For a measurement from a paper, cite that paper directly. The numbers below follow the order of the [BibTeX file](references.bib). [Browse all 60 citation records](https://rharriszzz.github.io/ai-economics/orbit/references.html#bibliography). The original numbering is unchanged. Entries 23–26 document the manufacturing comparison, 27–37 cover the lunar supplement and 38–58 accompany the January 1 edition. Entries 59 and 60 describe the cost of missing the night pass on CloudSat and the experience of driving Lunokhod from Earth. The articles link directly to further specifications, papers and videos.
 
 ## Radiation and memory
 
@@ -218,7 +220,7 @@ Those studies use different hardware, ground electricity supplies and accounting
 
 **[Does Lunarlink put AI on the Moon?](LUNARLINK.md) · December 31, 2026**
 
-* **27–28 · What SpaceX requested.** See [FCC file SAT-LOA-20261228-00510](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510). The [narrative, pp. 2–5](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) describes communications, navigation, imaging and possible uses of AI. [Attachment A, table A.2.1](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/4297f0003b2d57507491fcc964e45adf#page=2) lists the orbit groups. The eight groups outside the 288 circular lunar orbits total 48 + 32 + 84 + 10 + 10 + 43 + 43 + 47 = 317.
+* **27–28 · What SpaceX requested.** See [FCC file SAT-LOA-20261228-00510](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510). The [narrative, pp. 2–5](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) describes communications, navigation, imaging and possible uses of AI. [Attachment A, table A.2.1](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/4297f0003b2d57507491fcc964e45adf#page=2) lists the orbit groups. The eight groups outside the 288 circular lunar orbits total 48 + 32 + 84 + 10 + 10 + 43 + 43 + 47 = 317. The narrative on page 4 mentions up to ten imaging satellites below 300 km. The table lists no separate allocation for them. I use its stated total of 605.
 * **29–31 · Who could use a relay?** NASA describes [communications and power at Moon Base](https://www.nasa.gov/moonbase-systems/), its [2028 deployment demonstration](https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/) and the [CADRE rover project](https://www.nasa.gov/lunar-surface-technology/). Only the second of those sources awards a demonstration launch to SpaceX.
 * **32–33 · Two distinct proposals.** [Firefly and Starcloud](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) specify a camera and processor in lunar orbit. [SpaceX’s slide 43](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes manufacturing AI satellites on the surface.
 * **34–35 · Response time.** [NASA’s average distance](https://science.nasa.gov/moon/facts/) and [NIST’s value for the speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html) give the propagation time in the [timing calculator](latency.py). The data rates and job sizes are examples.
@@ -229,6 +231,8 @@ Those studies use different hardware, ground electricity supplies and accounting
 * **38–39 · [Power on Earth](README.md) and [in orbit](POWER.md).** Patel and colleagues measured how near clusters came to their provisioned power. A short run of measurements cannot settle a long-term capacity contract. CloudSat shows what an operator did when an existing spacecraft could no longer run all its systems in darkness.
 * **40–42 · [Answers](WORKLOADS.md) and [errors](HARDWARE.md).** Google received the poem from space. The cache calculation uses the architecture in the Llama paper, a different model. Dunkel and colleagues checked classifiers on the ISS against ground runs. A count of correct results needs a clock beside it to price the service.
 * **43–44 · [Production](SCALE.md).** Benkard studied direct labor at Lockheed. Airbus reported a replacement order and a change of production line. Neither gives the cost of making a radiator. The calculation asks how much experience has to survive a redesign.
+
+* **59 · [The missing night pass](POWER.md).** [Lang and colleagues, p. 9](https://researchmgt.monash.edu/ws/portalfiles/portal/312394952/301436462_oa.pdf#page=9) used hourly precipitation at Macquarie Island to estimate the effect of sampling only at the hours of CloudSat’s passes. The estimate isolates the time of day at that station. It cannot be applied to worldwide rainfall.
 
 ## Fire observations and alerts
 
@@ -241,5 +245,7 @@ Those studies use different hardware, ground electricity supplies and accounting
 
 * **53–55 · [Lunarlink](LUNARLINK.md).** Queqiao returned a panorama from a location with no direct view of Earth. LuGRE obtained a position using signals from Earth’s satellites. NASA’s illustration notes the narrow angle those satellites occupy in the lunar sky. Neither demonstration measured coverage at a planned landing site.
 * **56 · [How fast is fast enough?](LUNARLINK.md#which-decisions-can-wait-for-earth)** The two laser data rates refer to opposite directions in a 2013 experiment with a spacecraft in lunar orbit. The 100 MB picture, three-second local response and ideal link calculations are illustrative.
+
+* **60 · [Steering from Earth](LUNARLINK.md#which-decisions-can-wait-for-earth).** [Andrew Chaikin’s account](https://www.smithsonianmag.com/air-space-magazine/the-other-moon-landings-6457729/) distinguishes the wait for a new picture from the time it takes a radio signal to cover the distance. A driver also had to remember ground that had already passed out of view. Geologist Alexander Basilevsky describes the effort it took to persuade the supervisors to stop for stereo photographs.
 
 *Independent analysis by Richard Harris, prepared with AI assistance.*

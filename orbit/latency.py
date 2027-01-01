@@ -49,3 +49,4 @@ if __name__ == "__main__":
             print(f"{seconds:g} s, {trips} trips: {extra:.2%} extra, "
                   f"{seconds * (1 + extra):,.3f} s total")
         print("100 MB and a negligible reply, s:", exchange_seconds(ms, 100_000))
+        print("1 MB crop and a negligible reply, s:", exchange_seconds(ms, 1_000))

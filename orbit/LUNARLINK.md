@@ -6,9 +6,11 @@ When China’s Chang’e 4 sent home a panorama in January 2019, there was a sma
 
 The picture went [by way of Queqiao](https://www.cnsa.gov.cn/english/n6465719/c6805231/content.html), a Chinese relay satellite farther from Earth than the photographer was. From its orbit around a point beyond the Moon, Queqiao could see both the far side and Earth.
 
-The traveler’s first use for [Lunarlink, announced by SpaceX on December 29, 2026](https://www.tomshardware.com/tech-industry/space/elon-musks-spacex-reveals-605-satellite-lunarlink-constellation-to-bring-high-speed-internet-to-the-moon-lunar-satellite-constellation-would-connect-to-starlink-using-optical-links), may be much the same. Elon Musk’s company wants to sell people and machines a connection they would otherwise have to arrange for themselves. It also proposes navigation signals and cameras to keep watch on the surface.
+A traveler on the far side might find much the same use for [Lunarlink, which SpaceX announced on December 29, 2026](https://www.tomshardware.com/tech-industry/space/elon-musks-spacex-reveals-605-satellite-lunarlink-constellation-to-bring-high-speed-internet-to-the-moon-lunar-satellite-constellation-would-connect-to-starlink-using-optical-links). Elon Musk’s company wants to sell people and machines a connection they would otherwise have to arrange for themselves. It also proposes navigation signals and cameras to keep watch on the surface.
 
-**SpaceX has proposed building AI satellites on the Moon.** The distinction between building an AI satellite there and putting a data center there is worth a moment’s thought. The factory and its product could end up a very long way apart. The Lunarlink filing specifies neither a surface data center nor a quantity of AI computing for sale.
+So where does AI come in? [SpaceX’s application](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=3) imagines people on the Moon working with AI agents on anything from medical research to city planning. **There’s no data center on the lunar surface in the application.** That leaves a wonderfully practical question open. When somebody on the Moon asks a computer for help, where should the computer be?
+
+For a job that takes an hour of computing it could very well stay on Earth. For a job that takes three seconds I’d like to know more.
 
 ## What did SpaceX apply for?
 
@@ -16,10 +18,14 @@ There are up to **605 satellites** in [the application dated December 28](https:
 
 | Where they would go | Maximum | Main job |
 | --- | ---: | --- |
-| Circular lunar orbits, 300 to 1,800 km up | 288 | Serve the surface, help users navigate and take pictures |
+| Circular orbits around the Moon | 288 | Serve the surface, help users navigate and take pictures |
 | Eight other groups in the Earth–Moon system | 317 | Relay traffic and serve Starship and other spacecraft in transit |
 
-[The orbit table](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/4297f0003b2d57507491fcc964e45adf#page=2) includes ten near the same point beyond the Moon that Queqiao used. Most traffic bound for Earth would travel by laser through the Starlink network in low Earth orbit. The proposed radio links include those to customers.
+[The orbit table](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/4297f0003b2d57507491fcc964e45adf#page=2) places ten of the relays near the same point beyond the Moon that Queqiao used. Most traffic bound for Earth would travel by laser through the Starlink network in low Earth orbit. The proposed radio links include service to crews in transit.
+
+There’s a wrinkle for anyone planning to buy pictures. The table puts the circular orbits 300 to 1,800 km above the Moon. [The written proposal](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=4) also describes up to ten satellites flying lower for imaging alone. The table gives them no separate entry. I’ve kept its total of 605.
+
+SpaceX offers the example of a university team sending a rover. The students could buy a connection much as a traveler buys satellite internet. If several teams share the same relays, each can spend more of its budget on the reason for going. The same argument applies to finding out where you are.
 
 Even the navigation business has competition from Earth. In March 2025 a receiver called [LuGRE obtained a position fix on the Moon](https://www.nasa.gov/missions/artemis/clps/nasa-successfully-acquires-gps-signals-on-moon/) using signals from GPS and Europe’s Galileo. Why build local navigation satellites if the ones we already have reach that far?
 
@@ -29,17 +35,27 @@ NASA has already [selected SpaceX to launch communications satellites on Starshi
 
 ## Which decisions can wait for Earth?
 
-A rover spots a boulder. I’d let the rover stop on its own, then send the picture and ask the team which way to go. A better connection makes the second decision easier. How good would the connection have to be to entrust the first one to Earth?
+In 1970 the Soviet Union put an eight-wheeled vehicle on the Moon and gave it a driver. He sat in a room in Crimea.
 
-Give the rover three seconds to process a 100 megabyte image locally. Give Earth a computer so fast it takes no time at all. Radio and laser signals travel at the [speed of light in vacuum](https://physics.nist.gov/cuu/Constants/Value/c.html). Double [the average distance of 384,400 km](https://science.nasa.gov/moon/facts/) and divide by that speed. The reply takes **2.56 seconds** in travel alone. That leaves 0.44 seconds to send 800 megabits of picture and get a tiny command back.
+[Vyacheslav Dovgan, one of the drivers of Lunokhod 1, described the job to Andrew Chaikin](https://www.smithsonianmag.com/air-space-magazine/the-other-moon-landings-6457729/). A new television picture arrived every seven to twenty seconds. A strip of ground immediately in front of the vehicle was invisible to the cameras. As the rover approached a rock, the driver had to remember where it was after it had disappeared from view.
 
-It takes **1.84 gigabits a second** of clear capacity from rover to Earth just to draw level. And that assumes a straight shot over the mean distance between the two centers, no waiting for a relay and no processing delay anywhere. The distance varies. A route around the far side would be longer.
+With a modern link the driver might get a beautiful moving picture. Unfortunately, every frame would be a little out of date.
 
-For perspective, in 2013 [MIT Lincoln Laboratory’s laser system](https://archive.ll.mit.edu/news/2014_RD100awards.html) sent data from NASA’s LADEE spacecraft in lunar orbit to Earth at **622 megabits per second**. In the other direction it demonstrated 20 megabits per second. At the faster rate our picture and negligible reply would still take about 3.85 seconds. At 100 megabits per second they’d take 10.56. Those are comparisons with an earlier experiment and an assumed service, respectively. We have no measured Lunarlink rate for a rover.
+Suppose a rover spots a boulder. I’d let the rover stop on its own, then send the picture and ask the team which way to go. A better connection makes the second decision easier. How good would the connection have to be to entrust the first one to Earth?
 
-A rover can save on transmission by sending a smaller picture. An AI agent can have the opposite problem. It may have almost nothing to say, but need an answer each time before deciding what to ask next.
+Give the rover three seconds to process a 100-megabyte image locally. Give Earth a computer so fast it takes no time at all. Radio and laser signals travel at the [speed of light in vacuum](https://physics.nist.gov/cuu/Constants/Value/c.html). Double [the average distance of 384,400 km](https://science.nasa.gov/moon/facts/) and divide by that speed. The round trip takes **2.56 seconds** in travel alone. That leaves less than 0.44 seconds to put the picture on the link and send a tiny command back. At eight bits to the byte the picture contains 800 megabits.
 
-Suppose the job takes ten seconds of computation in total wherever it runs. Each request carries 8 kilobytes and each reply 4. A dedicated 100 megabit connection moves the bytes in 0.96 milliseconds per exchange. Keep the ten seconds fixed and vary the number of times the questions have to cross space.
+Using the unrounded travel time, the rover needs **1.84 gigabits a second** of clear capacity to Earth just to draw level. And that assumes a straight shot over the mean distance between the two centers, no waiting for a relay and no processing delay anywhere. The distance varies. A route around the far side would be longer.
+
+For perspective, in 2013 [MIT Lincoln Laboratory’s laser system](https://archive.ll.mit.edu/news/2014_RD100awards.html) sent data from NASA’s LADEE spacecraft in lunar orbit to Earth at **622 megabits per second**. In the other direction it demonstrated 20 megabits per second. At the faster rate our picture and negligible reply would still take about 3.85 seconds. Give our rover a more modest 100 megabits a second and they’d take 10.56. We have no measured Lunarlink rate for a rover.
+
+But who says the rover has to send 100 megabytes? Let a small computer on board pick out the patch of ground in question. At 100 megabits a second, a **one-megabyte** picture and a tiny reply would take **2.64 seconds**. Now there’s more than a third of a second to spare for picking out the patch and deciding what to do with it. Whether a machine can pick the right patch in the first place is just the sort of thing I’d want to know before entrusting it with the brakes.
+
+### A conversation with very little to say
+
+An AI agent can have the opposite problem. It may have almost nothing to send, but need an answer before it can decide what to ask next. Imagine it looking up an entry in a maintenance manual, using the part number to query a stock list, then checking whether the substitute in stock fits this particular vehicle.
+
+Suppose the job takes ten seconds of computation in total wherever it runs. Each request carries 8 kilobytes and each reply 4. A dedicated link carrying 100 megabits a second moves the bytes in 0.96 milliseconds per exchange. Keep the ten seconds fixed and vary the number of times the questions have to cross space.
 
 | Where the job runs | One exchange | 25 exchanges | 100 exchanges |
 | --- | ---: | ---: | ---: |
@@ -47,29 +63,44 @@ Suppose the job takes ten seconds of computation in total wherever it runs. Each
 | Low Earth orbit from Earth, assuming 40 ms per round trip plus data | 10.04 s | 11.02 s | 14.10 s |
 | Earth from the Moon, light travel plus data | 12.57 s | 74.14 s | 266.54 s |
 
-With 25 exchanges the lunar job spends **64 seconds waiting**. Making the link ten times faster saves 22 milliseconds. Put the software tools and the files they use beside the model, so only the initial request and final answer have to travel, and the job takes about 13 seconds. For an hour’s computation done that way the same delay adds just 0.07%.
+With 25 exchanges the customer on the Moon spends **64 seconds waiting**. Making the link ten times faster saves 22 milliseconds. Move the manuals, stock list and software tools to the same computer on Earth as the model, so only the initial request and final answer have to travel, and the job takes about 13 seconds. For an hour’s computation done that way the same delay adds just 0.07%.
 
-A file can often be moved. The boulder stays put.
+It’s easy enough to send Earth a copy of a manual. The rover still has to deal with the boulder.
 
 ## Where would the AI run?
 
-**On a rover.** [NASA’s CADRE project](https://www.nasa.gov/lunar-surface-technology/) aims to have three small rovers map terrain and avoid obstacles together. I would measure how far they can travel safely between instructions. A reliable link could make local intelligence more valuable by giving the rovers more places to explore where they can still report what they find.
+I’d start with the rover. [NASA’s CADRE project](https://www.nasa.gov/lunar-surface-technology/) aims to have three small rovers map terrain and avoid obstacles together. I would measure how far they can travel safely between instructions. A reliable link could make local intelligence more valuable by giving the rovers more places to explore where they can still report what they find.
 
-**In lunar orbit.** [Firefly and Starcloud signed a payload agreement](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) to put a processor called SC-1L beside the Solux camera system on Firefly’s Elytra spacecraft. The target is launch no earlier than 2028. This separate project names a processor, an instrument and a job. The results to watch are image quality, time saved and how much raw data still has to come home.
+In lunar orbit we have a particularly useful example of what an order for AI hardware looks like. [Firefly and Starcloud signed a payload agreement](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) to put a processor called SC-1L beside the Solux camera system on Firefly’s Elytra spacecraft. Launch is planned for 2028 at the earliest. This separate project names a processor, an instrument and a job. We’ll be able to ask how good the processed images are, how much time was saved and how much raw data still had to come home.
 
-**On the surface.** A base might share a larger computer. A single day without generation at [the 190 kW total load used in this series](POWER.md#what-if-the-computer-sits-on-the-moon) would take 4.56 megawatt-hours of delivered energy. Someone would have to specify the site, the customer and the power plant.
+A base on the surface might share a larger computer. To get an idea of the size of the power plant it might need, borrow the 175 kW average load of [SpaceX’s proposed AI1 computer for Earth orbit](https://www.spacex.com/spacexai/starmind) and allow 15 kW more for pumps and other equipment. [One day without generation](POWER.md#what-if-the-computer-sits-on-the-moon) would take 4.56 megawatt-hours of stored energy delivered to the load. How often the base could recharge its batteries would depend on where it was built.
 
-**In satellites built on the Moon.** [Slide 43 of SpaceX’s investor presentation](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes lunar factories and a mass driver, an electromagnetic launcher. The attraction is the Moon’s weak gravity and almost complete lack of air resistance. The Lunarlink application imagines people working with AI agents and leaves open where the agents run.
+**SpaceX has also proposed building AI satellites on the Moon.** The [opening paragraph of the Lunarlink application](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) alludes to this idea. [Slide 43 of the company’s investor presentation](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes lunar factories and a mass driver, an electromagnetic launcher. The attraction is the Moon’s weak gravity and almost complete lack of air resistance. The factory and the computers it makes could end up a very long way apart.
 
 ## What changes in the cost estimate?
 
-[Starmind’s AI1](https://www.spacex.com/spacexai/starmind) supplies the 175 kW average computing load in the Earth-orbit study. Assigning it to each Lunarlink satellite would invent an entire fleet of AI computers.
+Suppose the lunar factory ships a computer back to Earth orbit to serve customers here. What could they afford to pay for the spacecraft and its delivery? If the same computer does the same work either way, they can offer what they save on a room in a data center and five years’ electricity. In [one example that comes to \$1.45 million](README.md).
 
-I’d leave the [Earth-orbit break-even price](README.md) unchanged. At 80% utilization, five years of service, no permanent losses and 175 kW reserved on Earth, the builder has **\$1.45 million for the vehicle and delivery together**, excluding the computer. If the vehicle costs \$1.05 million, that leaves about \$403,000 for delivery.
+I’d leave that estimate alone. Lunarlink could make it easier to run the factory. The application gives us no price for that service and no order for computers. Assigning a 175 kW machine to every one of those 605 satellites would invent an entire fleet of AI computers.
+
+<details>
+<summary>How much could the customer pay the lunar factory?</summary>
+
+Take a five-year computer with 175 kW of ground capacity reserved, 80% of the hours sold and no permanent loss. The building costs \$11,300 per kW, paid off over fifteen years. At seven cents per kWh, with another 15% of the computer’s load for cooling and overhead, the annual electricity bill comes to \$123,407. The annual building charge at a 10% real return is \$259,989.
+
+Five years of those two savings are worth **\$1.45 million today** for the vehicle and delivery together. The buyer pays for the same computer either way. If the vehicle costs \$1.05 million, about \$403,000 is left for delivery.
 
 For a [lunar factory](SCALE.md#what-would-a-lunar-factory-have-to-beat), the same test applies only if the machine reaches the same orbit and delivers the same work. Count the parts shipped from Earth, factory power and upkeep, rejected units and final delivery. An inexpensive launch from the Moon could still leave the whole journey too costly.
 
-The first buyer I’d look for is a mission team paying for a map or a faster decision. The team that brought home the panorama already had a reason to pay for a relay. It would take a separate order, with a price and a deadline for the work, to show what anybody will pay to rent a computer there.
+</details>
+
+The first buyer I’d look for is a mission team paying for a map or a faster decision. The team that brought home the panorama already had a reason to pay for a relay. The value of the picture would depend on what the team had gone there to see.
+
+There’s one more thing about the boulder. [Chaikin also spoke to the geologist Alexander Basilevsky](https://www.smithsonianmag.com/air-space-magazine/the-other-moon-landings-6457729/), who brought a chair into the Lunokhod control room and stayed. The drivers gave large rocks a wide berth. Basilevsky wanted to get close enough to study them. A high-resolution panorama required the rover to stand still, and the people in charge were keeping score in kilometres. Basilevsky recalled their answer to one request for a stop. “Sasha, it is Lunokhod, not Lunostop.”
+
+To see the terrain in three dimensions he needed two panoramas of much the same place, taken from slightly different angles. He laid out one of his rare pairs in the control room and invited the colonel in charge of the crew to look through a stereo viewer. After the colonel had seen the Sea of Rains in three dimensions, Basilevsky found it much easier to get his pictures.
+
+I’d still let the rover apply the brakes. I’d want the geologist in the room when we decided what to teach it to stop for.
 
 *Independent analysis by Richard Harris, prepared with AI assistance.*
 

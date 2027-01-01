@@ -19,11 +19,18 @@ class LunarTests(unittest.TestCase):
         self.assertAlmostEqual(25 * saved, .0216)
         full = exchange_seconds(LUNAR_MS, kb=100_000)
         self.assertEqual(round(full, 2), 10.56)
-        self.assertAlmostEqual(full - exchange_seconds(LUNAR_MS, kb=1_000), 7.92)
         self.assertEqual(round(exchange_seconds(LUNAR_MS, 100_000, 622), 2), 3.85)
         self.assertEqual(round(required_mbps(3)/1000, 2), 1.84)
         self.assertAlmostEqual(exchange_seconds(LUNAR_MS, 100_000, required_mbps(3)), 3)
         self.assertIsNone(required_mbps(2))
+
+    def test_rover_crop(self):
+        full = exchange_seconds(LUNAR_MS, kb=100_000)
+        crop = exchange_seconds(LUNAR_MS, kb=1_000)
+        self.assertAlmostEqual(full - crop, 7.92)
+        self.assertEqual(round(crop, 2), 2.64)
+        self.assertGreater(3 - crop, 1 / 3)
+        self.assertGreater(full, 3)
 
     def test_invalid_inputs(self):
         for args in ((0, 1), (1, -1), (1, 2.5), (1, True), (1, 1, -1),

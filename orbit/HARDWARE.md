@@ -4,11 +4,15 @@
 
 A computer in orbit went through sixteen resets on a single pass through a region of unusually intense radiation. Two tests later it stopped answering altogether. One suspect was the way the experimenters turned it off.
 
-The pass was part of test 13 in [a series run by Won and colleagues](https://link.springer.com/article/10.1007/s42405-026-01130-w). Their commercial NVIDIA Jetson had been spending more of its working time in the South Atlantic Anomaly, where charged particles come particularly close to Earth. Yet in test 12 the team had already seen nine or ten resets during runs **outside** the anomaly.
+The pass was part of test 13 in [a series run by Dongshik Won and colleagues](https://link.springer.com/article/10.1007/s42405-026-01130-w). Their commercial NVIDIA Jetson had been spending more of its working time in the South Atlantic Anomaly, where charged particles come particularly close to Earth. Yet in test 12 the team had already seen nine or ten resets during runs **outside** the anomaly.
 
 The Jetson started up from a solid-state drive. At the end of a run the experimenters cut the power abruptly. Repeated interruptions could have damaged the file system. The engineers had neither the operating system’s diagnostic logs nor readings of the drive’s health during the failures. They could describe the sequence in great detail and still be unsure what killed the computer.
 
 Suppose you’d paid a handsome premium for a processor that could withstand radiation. How much of your investment would it have saved?
+
+There was a second computer aboard, built around a Microchip PolarFire processor. Counting any reset as a failure, 38% of its runs outside the anomaly failed, against 19% for the Jetson. The Jetson looks like the better bet even for someone chiefly interested in reliability.
+
+But what was failing on the second machine? It had trouble starting Linux. A problem with its intended storage had obliged the team to start it from a little removable memory card. Sometimes it appeared to get stuck reading the card. Between them the two boards gave us quite an education about the hazards of getting in and out of the operating system. They tell us remarkably little about which processor would last longer in space.
 
 ## Two computers that went to Mars together
 
@@ -16,7 +20,7 @@ NASA sent two very different answers to the hardware question on the same missio
 
 A satellite answering text requests for customers on Earth could make both choices at once. Lose one worker and another might finish the job. Lose the ability to point the solar arrays and there may soon be no workers. I’d protect the controller separately and give it the means to save a record of the failure and restart the machine even if its usual copy of the software is bad. [NVIDIA’s Kyber Galaxy design](https://developer.nvidia.com/blog/nvidia-space-computing-platform-expands-computing-in-orbit-and-accelerates-geospatial-agents) includes a separate hardware watchdog that can trigger recovery.
 
-A working computer can be more deceptive than a dead one. [JPL researchers](https://ai.jpl.nasa.gov/public/documents/papers/Dunkel-DL-ISS-ASTRA-2022.pdf) ran a cloud classifier nine times on the International Space Station and found no discrepancy with the ground runs. [A second ISS team](https://www.mdpi.com/2072-4292/18/19/3371) had to restrict its image-processing job to eight processor cores at 2 GHz to avoid thermal shutdowns. All three tasks then finished and accuracy agreed with the ground tests to the precision reported. The paper gives no in-flight running times. A buyer could be entirely satisfied with the answers and still have no idea how many to expect in an hour.
+Even when the machine keeps running, the buyer would like to know how much work it gets through. [JPL researchers](https://ai.jpl.nasa.gov/public/documents/papers/Dunkel-DL-ISS-ASTRA-2022.pdf) ran a cloud classifier nine times on the International Space Station and found no discrepancy with the ground runs. [A second ISS team](https://www.mdpi.com/2072-4292/18/19/3371) had to restrict its image-processing job to eight processor cores at 2 GHz to avoid thermal shutdowns. All three tasks then finished and accuracy agreed with the ground tests to the precision reported. The paper gives no in-flight running times. A buyer could be entirely satisfied with the answers and still have no idea how many to expect in an hour.
 
 ## What reliability buys
 
@@ -32,39 +36,45 @@ Give both computers 175 kW and count only answers that meet the same quality and
 | 4 | 91.3 | 95.0 |
 | 5 | 88.5 | 95.0 |
 
-The custom machine pulls ahead in year three. The early years count more to an investor who wants a 10% annual return. Allow for that and the standard machine delivers 94.72% of the output of a perfect machine. The custom one delivers 95%.
+The custom computer starts producing more answers per hour in year three. Does it ever catch up on the work it missed in the first two? It does, just. Give early answers a little more weight because we can sell them sooner. At a 10% real return, the standard machine supplies **94.72%** of the output of a perfect machine over five years. The custom one delivers **95%**.
 
-The [five-year cost of the entire mission](METHODS.md), including the ride at \$200 per kilogram and the present value of operating expenses, comes to \$6.223 million. At equal cost per good answer the custom machine can spend the same fraction more than that as its lead in output, about 0.29%. **Its edge is worth \$18,242.** We still have to find most of the \$100,000.
+The satellite with the standard computer costs [about \$6.223 million in today’s money](METHODS.md). That includes \$4.375 million for the computer, \$1.05 million for the spacecraft, \$665,000 for the ride and five years of operations at \$35,000 a year. To hold the cost per answer steady, we can afford to spend as much more on the custom satellite as we get back in extra work, about 0.29%. On the unrounded figures **the extra answers are worth \$18,242**. We still have to find most of the \$100,000.
 
 Had the standard computer proved equally durable, accommodating a 5% slowdown would have required \$311,134 in savings elsewhere. The rocket and the solar array still have to be paid for when the computer runs slowly.
 
 ## How much does running hotter save?
 
+A radiator in space sheds energy by emitting infrared light. Warm it up and every square meter can dispose of more heat. The savings could include the price of launching the metal we leave behind.
+
+The computer’s 175 kW turns almost entirely into heat. Put another 15 kW through pumps and other equipment and allow 6 kW of losses while the solar array is charging the battery. In sunlight we have to get rid of all 196 kW.
+
 [A two-sided radiator disposing of 196 kW](POWER.md) takes 185.3 square meters of panel at 60°C. At 80°C it takes 141.2. Suppose each square meter removed saves \$2,000, including the ride. The 44.1 square meters save \$88,217. Add that to the value of the extra answers and the most we can pay above the standard price is **\$106,460** using unrounded figures.
 
-That leaves just \$6,460 of change. What if some of the computer has to stay cool?
-
-Without a heat pump, the chip has to be hotter than the coolant, and the coolant hotter than the panel where it gives up its heat. NASA [ran an oscillator at 460°C](https://science.nasa.gov/science-research/science-enabling-technology/technology-highlights/electronics-demonstrate-operability-in-simulated-venus-conditions/) under simulated Venus conditions. That circuit had 12 transistors. An AI computer has to keep a great deal of dense memory working as well.
-
-The change in our pocket buys back **7.3%** of the area we thought we could remove. If more than that fraction of the heat must still leave through a 60°C panel, the standard computer wins. Keep a quarter of the heat on a cooler circuit, throw in the extra plumbing for free, and the premium we can afford falls to **\$84,405**.
+What if the processor can stand the heat but its memory can’t? Set aside part of the old, cooler radiator for the memory. Our **\$6,460** of change will buy back 3.23 square meters, just **7.3%** of the area we thought we could remove. If more than 7.3% of the heat has to go through that cooler circuit, the standard computer wins. Keep a quarter of the heat on a cooler circuit, throw in the extra plumbing for free, and the premium we can afford falls to **\$84,405**.
 
 ![The custom computer’s maximum premium at 95% speed and zero loss rises from \$18,242 at 60°C to \$106,460 at 80°C. With 1% permanent loss per year even the hot panel is insufficient.](hardware.svg)
 
 ## Could bigger memory cells change the answer?
 
-A bit in dynamic memory is a little store of charge that leaks away. The machine must read and replenish it periodically. More capacitance buys more time at the same voltage and leakage. [One way of enlarging the capacitor](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/) is to dig a deeper trench for it. If instead its footprint grows 25%, a fixed area of cells holds 20% fewer bits, all else equal.
+Without a heat pump, the chip has to be hotter than the coolant, and the coolant hotter than the panel where it gives up its heat. NASA [ran an oscillator at 460°C](https://science.nasa.gov/science-research/science-enabling-technology/technology-highlights/electronics-demonstrate-operability-in-simulated-venus-conditions/) under simulated Venus conditions. That circuit had 12 transistors. An AI computer has to keep a great deal of dense memory working as well.
 
-How fast does the charge escape? [Jamie Liu and colleagues](https://people.inf.ethz.ch/omutlu/pub/dram-retention-time-characterization_isca13.pdf#page=6) found a 10°C rise shortened typical retention time in DDR3 memory by about 39%. [Kwon and colleagues, figures 14 and 15](https://www.mdpi.com/2079-9292/12/1/32), deliberately made stacked high-bandwidth memory wait so long between refreshments that errors appeared. In one part of the stack they saw a particular error rate at intervals of 1.022 seconds with the logic beneath the memory at 70°C. At 80°C that interval shrank to 0.640 seconds, down 37%. The temperatures were inside the package. The two numbers tell us neither how hot the radiator can be nor how much useful work a refresh will displace.
+In dynamic memory a tiny capacitor stores a bit as electric charge. The charge leaks away. The computer periodically reads each cell and restores the charge, a process called refreshing. More capacitance buys more time at the same voltage and leakage. [One way of enlarging the capacitor](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/) is to dig a deeper trench for it. If instead its footprint grows 25%, a fixed area of cells holds 20% fewer bits, all else equal.
 
-Radiation gave Google an equally good reason to look at the memory, and a surprise when the researchers repeated their experiment.
+How fast does the charge escape? [Jamie Liu and colleagues](https://people.inf.ethz.ch/omutlu/pub/dram-retention-time-characterization_isca13.pdf#page=6) found a 10°C rise shortened typical retention time in DDR3 memory by about 39%. [Kwon and colleagues, figures 14 and 15](https://www.mdpi.com/2079-9292/12/1/32), deliberately made stacked high-bandwidth memory go so long between refreshes that errors appeared. In one part of the stack they saw a particular error rate at intervals of 1.022 seconds with the logic beneath the memory at 70°C. At 80°C that interval shrank to 0.640 seconds, down 37%. The temperatures were inside the package. The two numbers tell us neither how hot the radiator can be nor how much useful work a refresh will displace.
 
-**Correction · 22 December 2026.** An earlier edition followed [the original report, page 10](https://services.google.com/fh/files/misc/suncatcher_paper.pdf#page=10) in identifying high-bandwidth memory as the part most sensitive to individual particle strikes. In [the repeated proton tests](https://arxiv.org/pdf/2511.19468v2#page=10), processor logic and the small fast memories on the chip were most sensitive to those strikes. Sometimes the machine kept going and silently produced a wrong result. Uncorrectable errors in the high-bandwidth memory stopped tests. That memory was most sensitive to radiation **accumulated over time**.
+An engineer could keep the memory cooler than the processor. That gets us back to the second cooling circuit. Or the machine could refresh its memory more often and spend less time answering questions. How much time could it spare?
 
-[The team’s results](https://doi.org/10.1016/j.joule.2026.102678) give us no annual rate of permanent loss. Correcting a bit, redoing a job, slowing down to stay cool and permanently losing a processor have four different prices. At 95% speed with all the heat on the hot panel, a permanent loss of just **0.057% a year** uses up our \$6,460.
+**About four seconds an hour.** Take the custom computer at its word about getting 95 answers and letting all the heat out through the hot panel. Ask it to spend an extra four seconds of every paid hour refreshing memory or repeating a calculation whose answer it can’t trust. Four seconds out of 3,600 is just over a tenth of one percent. So is \$6,460 on a mission costing over \$6 million. That much lost time wipes out the advantage.
+
+What if the computer quietly gives the wrong answer instead? Google’s researchers got a surprise when they repeated a radiation experiment.
+
+**Correction · 22 December 2026.** An earlier edition followed [page 10 of the original report](https://services.google.com/fh/files/misc/suncatcher_paper.pdf#page=10) in identifying high-bandwidth memory as the part most sensitive to individual particle strikes. In [the repeated proton tests](https://arxiv.org/pdf/2511.19468v2#page=10), processor logic and the small fast memories on the chip were most sensitive to those strikes. Sometimes the machine kept going and silently produced a wrong result. Uncorrectable errors in the high-bandwidth memory stopped tests. That memory was most sensitive to radiation **accumulated over time**.
+
+[The team’s results](https://doi.org/10.1016/j.joule.2026.102678) give us no annual rate of permanent loss. A repeat calculation costs us the seconds it takes. Damage that lasts costs us the work the missing hardware could have done for the rest of the mission. Lose a processor at the end of year one and we’ll still be missing it in year five. Even a permanent loss of **0.057% of the custom machine’s remaining capacity each year** would use up the same \$6,460.
 
 ## Which design would I fly?
 
-Here’s the third offer I’d seek. Keep the commercial processor and spend \$50,000 protecting selected parts. Suppose it delivers 99 answers initially and loses 1% a year. Each price includes the extra cost of design and testing spread over the spacecraft built. An hour here buys as many good answers as a healthy graphics processor on Earth can produce in an hour.
+Here’s the third offer I’d seek. Keep the commercial processor and spend \$50,000 protecting selected parts. Suppose it delivers 99 answers initially and loses 1% a year. Each price includes the extra cost of design and testing spread over the spacecraft built. The healthy machine has 72 graphics processors and sells 80% of its time, or 504,576 processor-hours a year. An hour here buys as many good answers as a healthy graphics processor on Earth can produce in an hour.
 
 | Design | Initial output | Annual loss | Panel | Cost per useful hour |
 | --- | ---: | ---: | ---: | ---: |
@@ -73,13 +83,20 @@ Here’s the third offer I’d seek. Keep the commercial processor and spend \$5
 | Custom | 95 | 0% | 80°C | \$3.431 |
 | Faster custom | 98 | 0% | 80°C | **\$3.326** |
 
-The custom computer needs to deliver 96.63 answers to match selective protection at the assumed prices. Three more answers in the time it took to deliver 95 would make it the cheapest to fly. They’d even put it ahead of a terrestrial site charging this customer for the full 250 kW peak, which takes 97.67 answers. At a site that can charge for just 175 kW it would need 104.59. **If I can buy there, I’d keep the work on Earth.**
+The custom computer needs to deliver 96.63 answers to match selective protection. That ought to make the last row interesting to the designer. Three more answers in the time it took to deliver 95 would make it the cheapest to fly.
+
+Would I buy it? At seven cents per kilowatt-hour, a ground operator who reserves enough electrical equipment for the full 250 kW peak needs \$3.337 per useful hour in the [ground comparison](README.md). The faster custom machine just beats that offer. A site where customers can share the equipment and pay for their 175 kW average can supply the hour for \$3.116. To compete there, the custom computer would need to produce 104.59 answers. **If I can buy there, I’d keep the work on Earth.**
+
+<details>
+<summary>Can the 95-answer machine beat selective protection?</summary>
 
 There’s another way the 95-answer machine could win in orbit. Its maker should ask the launch company an awkward question. If we lighten the payload, will you actually cut the bill?
 
 The custom design draws level with selective protection at **\$4,388 saved per square meter** removed. Applying [the University of Michigan group’s optimistic component prices](https://crucible.eecs.umich.edu/data/papers/paper-30-orbital-ai-datacenter-an-architectural-analysis.pdf#page=7) gives \$4,200 if both the panel and the rest of the cooling circuit shrink in proportion. Selective protection still wins. If all 4.2 kilograms per square meter disappear from the launch bill too, the saving rises to **\$5,040**. Now the custom machine wins at \$3.357 an hour. Keep just 13% of the heat on the cool circuit and the lead is gone again.
 
-I’d ask the hardware teams to run the same requests at several coolant temperatures, check the answers and meter the heat going to each panel. And I’d want a log that survives the next restart. A buyer needs to know what work came back after the power went on again.
+</details>
+
+I’d ask the hardware teams to run the same requests at several coolant temperatures, check the answers and meter the heat going to each panel. And I’d want a log that survives the next restart. A buyer needs to know how much work came back after the power went on again.
 
 *Independent analysis by Richard Harris, prepared with AI assistance.*
 
@@ -125,6 +142,11 @@ C = 6,090,000 + 35,000 × F(5, 1)        baseline discounted cost
 cost per useful hour = (C + P − S) / H
 maximum premium against an alternative costing g per hour = g × H − C + S
 ```
+
+To price a constant share of time spent on extra retries, divide the original
+hourly cost by one minus that share. The tie with the standard design occurs
+at 1 − 3.430989 / 3.434544, about 3.73 seconds out of 3,600. This assumes
+all lost time would otherwise have earned revenue.
 
 Solve that last equality for **s** with price and loss fixed to get the
 throughput thresholds. Hold speed and price fixed and increase **l** until

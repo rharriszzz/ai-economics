@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 from economics import Case, SITES
+from latency import LIGHT_KM_S
 
 
 def positive(value):
@@ -54,6 +55,14 @@ class Training:
 
     def refresh_s(self, gbps):
         return self.model_gb * 8 / positive(gbps)
+
+    def separate_copies_s(self, gbps):
+        """A single source sends the full model once to each worker, serially."""
+        return self.replicas * self.refresh_s(gbps)
+
+    def ring_light_s(self, hop_km):
+        """Propagation alone for a ring with a barrier at every one-hop round."""
+        return 2 * (self.replicas - 1) * positive(hop_km) / LIGHT_KM_S
 
 
 def request_mbps(requests_per_s, kilobytes):
@@ -114,6 +123,7 @@ def main():
     print(f"Llama 3 70B, 8,192 tokens: {cache_bytes():,} cache bytes,"
           f" {cache_bytes()*8/100e9:.3f} s at 100 Gb/s, {cache_bytes()*8/100e6:.2f} s at 100 Mb/s")
     print(f"Model {ring.model_gb:g} GB, full refresh per receiver {refresh:.2f} s")
+    print(f"Sending separate copies on one link: {ring.separate_copies_s(args.refresh_gbps):.2f} s")
     print(f"Blocking refresh takes {refresh / args.interval:.2%} of the interval")
     if refresh < args.interval:
         print(f"At baseline costs, hourly rate after pauses = ${cost_with_pauses(refresh, args.interval):.4f}")
@@ -123,6 +133,8 @@ def main():
     print(f"Minimum time between refresh starts at parity {refresh / max_pause(250, 1):.2f} s")
     print(f"Ring sends {ring.sent_gb:g} GB per replica per step, compute {ring.compute_s:.4f} s")
     print(f"Equal compute and transfer durations at {ring.equal_time_tbps:.3f} Tb/s")
+    for km in (.2, 100):
+        print(f"Propagation alone at {km:g} km per synchronized hop: {ring.ring_light_s(km)*1000:.3f} ms")
     print("Outbound Tb/s   Transfer s   Compute share, serial   With ideal overlap")
     for rate, values in steps:
         print(f"{rate:13g} {values['send_s']:12.5f}"

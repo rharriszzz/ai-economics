@@ -9,7 +9,7 @@ from check_papers import power_and_cooling
 from economics import Case
 from figure import scale
 from manufacturing import Run
-from observation_power import alert_times, compare
+from observation_power import alert_times, compare, mean_wait
 from power import Satellite
 
 
@@ -68,6 +68,26 @@ class ManufacturingTests(unittest.TestCase):
         self.assertAlmostEqual(run.components(), run.subtotal * (1+log(2))/2)
         self.assertAlmostEqual(run.components(False), run.subtotal/2)
 
+    def test_output_needed_from_second_design(self):
+        run = Run()
+        gains = run.redesign_gain(1)
+        self.assertEqual(round(gains["second_half_extra"]), 168_517)
+        self.assertEqual(round(100*gains["vs_earth"], 2), 1.58)
+        self.assertEqual(round(100*gains["vs_old"], 2), 2.89)
+        base = run.economics(Case(launch=100))
+        half = replace(run, units=500_000).economics(Case(launch=100))
+        self.assertAlmostEqual(half["space"] / (1 + gains["vs_earth"]/2), base["ground"])
+        self.assertAlmostEqual(half["space"] / (1 + gains["vs_old"]),
+                               2*base["space"] - half["space"])
+        self.assertEqual(run.redesign_gain(0)["vs_old"], 0)
+        # Sunk development changes the full-program comparison only.
+        sunk = replace(run, development=1e9).redesign_gain(1)
+        self.assertAlmostEqual(sunk["vs_old"], gains["vs_old"])
+        self.assertGreater(sunk["vs_earth"], gains["vs_earth"])
+        self.assertAlmostEqual(run.redesign_gain(.5)["vs_old"], gains["vs_old"]/2)
+        with self.assertRaises(ValueError):
+            run.redesign_gain(1, launch=-1)
+
     def test_redesign(self):
         run = Run()
         first = replace(run, units=500_000).build()
@@ -110,6 +130,17 @@ class ManufacturingTests(unittest.TestCase):
 
 
 class MissionTests(unittest.TestCase):
+    def test_view_spacing(self):
+        self.assertEqual(mean_wait(60), mean_wait(0, 60))
+        self.assertEqual(mean_wait(30, 30), 15)
+        self.assertEqual(round(mean_wait(5, 55), 1), 25.4)
+        self.assertEqual(round(mean_wait(5, 55) + 17, 1), 42.4)
+        self.assertLess(mean_wait(30, 30) + 17, alert_times()["faster"])
+        self.assertGreater(mean_wait(5, 55) + 17, alert_times()["faster"])
+        for gaps in ((), (0, 0), (-1, 60), (4, float('inf'))):
+            with self.assertRaises(ValueError):
+                mean_wait(*gaps)
+
     def test_alert_chain(self):
         self.assertEqual(alert_times(), dict(baseline=47, faster=40.2, extra_view=32,
                                              equal_gap=4 * .4 * 17))
@@ -129,6 +160,8 @@ class MissionTests(unittest.TestCase):
         self.assertAlmostEqual(base["solar_kw"], Satellite().balance()["required_solar_kw"])
         self.assertEqual(base["annual_fraction"], 1)
         self.assertEqual(round(compare(575, 97.7, 18, 1)["compute_kw"], 1), 174.3)
+        fire = compare(575, 97.7, 18, 1)
+        self.assertEqual(round((1-fire["annual_fraction"])*72*8760*.8*3.5), 216)
 
     def test_orbits_and_displaced_work(self):
         for args, solar, battery, it in [

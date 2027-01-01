@@ -1,6 +1,6 @@
 # AI Economics
 
-Richard Harris · [Read the collection online](https://rharriszzz.github.io/ai-economics/orbit/#series) · [All projects](https://rharriszzz.github.io/)
+Richard Harris · [Read the collection online](https://rharriszzz.github.io/ai-economics/orbit/#series) · [Second edition (PDF, 51 pages)](ai-economics-2027-01-01-second-edition.pdf) · [All projects](https://rharriszzz.github.io/)
 
 The company selling an AI computer can make money on delivery. How many
 useful answers must the buyer sell to make money too?
@@ -9,9 +9,10 @@ useful answers must the buyer sell to make money too?
 
 **[Who pays for the next AI data center?](AI-ECONOMICS.md)**
 
-Eight old graphics cards go to auction in Munich. A scientific research company
-books time on the same generation of chip through 2029. How much of a
-\$2.5 billion equipment bill can a developer afford to write off in year three?
+In Munich two used processors of the same design sell for €8,750 and €4,600.
+Elsewhere a research company books time on that design into 2029. What matters
+more to the building owner, the price of an old computer or the rent on its
+replacement?
 
 **[Could AI satellites be the peaker plants of computing?](capacity/README.md)**
 
@@ -22,15 +23,15 @@ rental shows what a second satellite can do to the price of the first.
 ### Orbital Inference
 
 1. **[Can cheaper launches make orbital AI competitive?](orbit/README.md)**
-   Half the launch bill disappears. A small loss of computing power each year eats nearly the entire saving.
+   A rocket company offers half-price launches. The decisive question could be how soon a tenant will move into an empty room on Earth.
 2. **[Can a satellite keep a 175 kW computer running?](orbit/POWER.md)**
-   NASA saved a cloud-watching radar by turning it off at night. What would a computer operator pay to stay open?
+   NASA saved a cloud-watching radar by turning it off at night. A weather station on Macquarie Island gives us a clue to what it missed.
 3. **[Would satellites train AI models or answer questions?](orbit/WORKLOADS.md)**
    A request to shorten an answer may take a few dozen bytes. The next computer could have gigabytes of catching up to do.
 4. **[How much worse can a space computer be and still be competitive?](orbit/HARDWARE.md)**
-   A slower computer can earn its keep if it runs hot enough. The price of taking a square meter off the radiator can decide the sale.
+   One pass through intense radiation, sixteen resets. Could the way the computer was switched off help explain why it failed?
 5. **[What if we build a million satellites?](orbit/SCALE.md)**
-   The millionth vehicle meets the target. The whole order misses it. Lockheed’s TriStar factory offers a lesson in what happens when the design changes.
+   Lockheed needed fewer hours to build its 112th TriStar than its 181st. How good must a new design be to justify disrupting a production line?
 
 ### Two missions
 
@@ -42,8 +43,8 @@ alarm. Would a faster processor have changed the outcome?
 
 **[Does Lunarlink put AI on the Moon?](orbit/LUNARLINK.md)**
 
-A relay can see around the Moon. Can it get an answer from Earth before a
-rover works out what to do for itself?
+What should a rover do when it comes to a boulder? The driver of Lunokhod
+and the geologist in the control room had different ideas.
 
 Richard Harris developed these independent articles and programs with AI assistance.
 The articles distinguish operating records and flight results from proposals
@@ -52,7 +53,8 @@ and hypothetical prices. See the [questions about demand](PLANS.md) and
 
 ## Cite the work
 
-The articles were first published in December 2026 and revised on 1 January 2027.
+The articles first appeared in December 2026. The second collected edition
+of 1 January 2027 includes all nine revised articles.
 Give the author, article title, edition and URL. For a calculation, include the
 Git commit and any inputs you changed.
 
@@ -70,6 +72,10 @@ by aggregating requests and tokens by minute.
 [Stojkovic et al., DynamoLLM](https://doi.org/10.1109/HPCA61900.2025.00102).
 
 ### Earlier editions
+
+The [47-page first edition](ai-economics-collection.pdf) preserves all nine articles
+as they first appeared on 1 January 2027. The [corresponding source files and calculations](https://github.com/rharriszzz/ai-economics/tree/355abe86a149756aa2f43222d79f7cd54a3b8c47)
+are available together.
 
 The [campus](ai-economics.pdf), [capacity](capacity/capacity.pdf) and
 [Lunarlink](orbit/lunarlink.pdf) PDFs preserve the 31 December 2026 editions.

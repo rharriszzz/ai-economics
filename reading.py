@@ -11,6 +11,22 @@ MODIFIED = "2027-01-01"
 MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 
 
+def paragraph(renderer, tokens, index, options, env):
+    """Only a whole paragraph in emphasis is a source or author credit.
+
+    CSS :only-child ignores text nodes, so a single italicized term in a
+    long paragraph would otherwise switch the entire paragraph to small type.
+    """
+    parts = tokens[index + 1].children or []
+    if (parts and parts[0].type == "em_open" and parts[-1].type == "em_close"
+            and not any(part.type == "em_close" for part in parts[:-1])):
+        tokens[index].attrSet("class", "credit")
+    return renderer.renderToken(tokens, index, options, env)
+
+
+MARKDOWN.add_render_rule("paragraph_open", paragraph)
+
+
 def header():
     return f"""<a class="skip" href="#main">Skip to article</a>
 <header class="mast"><div class="wrap">
