@@ -97,8 +97,27 @@ class Run:
         common = case.computer + case.mass * launch + case.orbital_ops * factor(case.years, case.rate)
         limit = self.economics(case)["build_limit"]
         return dict(second_half_extra=extra,
+                    remaining_old=common+remaining_old, remaining_new=common+remaining_old+extra,
+                    revised_average=common+changed, ground_value=common+limit,
+                    vs_fixed_price=extra/(common+limit),
                     vs_earth=2*(changed-limit)/(common+limit),
                     vs_old=extra/(common+remaining_old))
+
+    def sales_value(self, shares, case=Case()):
+        """Present surplus at launch for a calendar of sales, one share per year.
+
+        As in Case, sell a fraction of surviving capacity, keep costs fixed,
+        and collect the net price at each year end.
+        """
+        if len(shares) != case.years or not all(0 <= share <= 1 for share in shares):
+            raise ValueError("Use an annual sales share between zero and one for each year")
+        decline = (1 - case.loss) * (1 - case.decline)
+        revenue = case.gpus * 8760 * case.price * sum(
+            share * decline**t / (1 + case.rate)**(t + 1)
+            for t, share in enumerate(shares))
+        cost = (case.computer + case.premium + self.build() + case.launch*case.mass
+                + case.orbital_ops*factor(case.years, case.rate))
+        return revenue - cost
 
     def economics(self, case=Case()):
         return replace(case, build=self.build()).evaluate(SITES["reference"])
@@ -132,6 +151,11 @@ def main():
         print(f"Extra build per changed vehicle ${gains['second_half_extra']:,.0f}. "
               f"Output gain to match Earth on the full run {gains['vs_earth']:.2%}, "
               f"to match the existing design on the remaining order {gains['vs_old']:.2%}")
+        print(f"At 2% more work, complete cost per original mission's output: "
+              f"Earth ${gains['ground_value']:,.0f}, full program ${gains['revised_average']/1.01:,.0f}, "
+              f"remaining old ${gains['remaining_old']:,.0f}, new ${gains['remaining_new']/1.02:,.0f}")
+        print(f"At the ground selling price, extra sales worth ${.02*gains['ground_value']:,.0f}. "
+              f"Gain to cover extra cost {gains['vs_fixed_price']:.2%}")
         if half > run.build():
             print(f"Share at parity (outside 0–100% means no crossing): "
                   f"{(budget-run.build())/(half-run.build()):.2%}")
@@ -165,6 +189,9 @@ def main():
               f" first price {result['first_price']:.4f}/h, NPV at {case.price:.2f}"
               f" = {result['net_present_value']:,.0f}, break-even sold {share:.2%}")
     base = Case()
+    for shares in ((.50, .80, .80, .80, .80), (.74,)*5, (.80, .80, .80, .80, .50)):
+        print(f"Same volume at ${base.price:.2f}/h, annual shares {shares}: "
+              f"NPV ${run.sales_value(shares):,.0f}")
     print(f"If all active together: {run.units*base.mw/1000:,.3f} GW IT,"
           f" {run.units*base.gpus*8760*base.utilization:,.0f} paid hours/year")
     print(f"100 GW/year at this size: {100_000/base.mw:,.0f} spacecraft/year")

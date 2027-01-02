@@ -94,6 +94,16 @@ budgets are \$1,453,372, \$1,002,151 and \$467,808 when all other costs
 and useful output match. The main table always charges for a full room
 from the first year.
 
+For the five amounts set aside in [the launch comparison](README.md),
+divide the sum of `facility_per_year` and `energy_per_year` by
+`1.1**t` for t from 1 to 5. For a tenant under an unbreakable lease,
+use zero for avoidable room rent and count only the metered energy
+the tenant saves. Set both amounts to zero if neither payment changes.
+In the release example, use the full five-year sum less the immediate
+\$200,000 fee. The replacement pays the landlord equivalent net rent.
+Never add a landlord's new receipts to the tenant's avoided rent as a
+second saving for the same room.
+
 In the same example, dividing the \$665,000 launch by 175 kW and five
 years gives \$760 per kW-year. Replace five by the five-year present value
 factor to annualize the up-front payment at 10%. This gives \$1,002 per

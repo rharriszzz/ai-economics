@@ -2,7 +2,11 @@ aside{background:#def0ec;border:1px solid #b6d7d1;border-radius:10px;padding:cla
 aside h3{font:normal 1.8em/1.15 var(--serif);letter-spacing:-.03em;margin:0}
 button{font:600 14px var(--sans);border:1px solid #69969b;background:white;color:var(--teal);padding:9px 14px;border-radius:4px;cursor:pointer}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 34px;margin:24px 0}
-.fields label{font-size:.96em;font-weight:600}
+.fields label{min-width:0;font-size:.96em;font-weight:600}
+.fields output{margin-left:6px}
+#test .small+h3{margin-top:28px;padding-top:22px;border-top:1px solid #b6d7d1}
+#renewal .answer{border-radius:6px}
+#test .answer+.small{margin-top:14px}
 .fields output,.bars span{float:right;color:var(--teal);font-weight:700}
 .fields input{display:block;width:100%;accent-color:var(--teal);margin:5px 0 0;min-height:27px;cursor:pointer}
 .bars{background:white;padding:14px 20px 4px;border-radius:6px 6px 0 0}

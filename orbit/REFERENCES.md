@@ -35,7 +35,9 @@ The original review covered 21 papers and one engineering note. The [additional 
 
 ## How to cite this work
 
-The nine essays on the site appear in the [second edition of AI Economics](https://rharriszzz.github.io/ai-economics/ai-economics-2027-01-01-second-edition.pdf) (51 pages). The [first edition](https://rharriszzz.github.io/ai-economics/ai-economics-collection.pdf) (47 pages) and [its calculations](https://github.com/rharriszzz/ai-economics/tree/355abe86a149756aa2f43222d79f7cd54a3b8c47) are still available. Both editions are dated 1 January 2027. Include the edition number when citing a page.
+The [third edition of AI Economics](https://rharriszzz.github.io/ai-economics/ai-economics-2027-01-01-third-edition.pdf) (65 pages) collects all nine essays. All three editions are dated 1 January 2027. Include the edition number when citing a page.
+
+The [second edition](https://rharriszzz.github.io/ai-economics/ai-economics-2027-01-01-second-edition.pdf) (51 pages) and [its calculations](https://github.com/rharriszzz/ai-economics/tree/b2a64bb0af8df844371eee83c5d67ead81624195) remain available, as do the [first edition](https://rharriszzz.github.io/ai-economics/ai-economics-collection.pdf) (47 pages) and [its calculations](https://github.com/rharriszzz/ai-economics/tree/355abe86a149756aa2f43222d79f7cd54a3b8c47).
 
 For a result from this series, cite Richard Harris, the article title, *Orbital Inference*, the date and revision shown on the page, and the article URL. [Download the articles as BibTeX](https://rharriszzz.github.io/ai-economics/orbit/articles.bib). For a calculation, include the input values and a permanent link to the Git commit you ran. [GitHub citation metadata](CITATION.cff) describes the code.
 
@@ -237,7 +239,7 @@ Those studies use different hardware, ground electricity supplies and accounting
 ## Fire observations and alerts
 
 * **45–46 · [Kincade](MISSIONS.md).** The meteorologists date the first glow and the satellite images. The CAL FIRE report dates dispatch. Neither records a verified satellite alarm reaching the dispatcher. Table 1 and the text in the paper differ by 38 seconds on the operational detection. Both put it after dispatch.
-* **47–49, 57 · From observation to alarm.** Sweden reports a single call near Gävle. Dybbroe and colleagues study three seasons of fires and a longer series of processing times (figures 3, 6 and 7). The fraction of wildfires on which the satellite raised the alarm first covers those it detected that required dispatch. NOAA describes a human review in a separate exercise. Pano’s testimony gives a customer estimate for a different service that includes human verification.
+* **47–49, 57 · From observation to alarm.** Sweden reports a single call near Gävle. Dybbroe and colleagues study three seasons of fires and a longer series of processing times (figures 3, 6 and 7). The account accompanying figure 8 distinguishes twenty detections and four alarms in a single fire near Nybro. The fraction of wildfires on which the satellite raised the alarm first covers those it detected that required dispatch. NOAA describes a human review in a separate exercise. Pano’s testimony gives a customer estimate for a different service that includes human verification.
 * **58 · [Finding the fire](MISSIONS.md#which-side-of-the-ridge).** The State of Victoria’s reconstruction of Bellfield, box 4, distinguishes the likely lightning strike, the first emergency call, the aircraft’s confirmation of the location and the first satellite heat signature.
 * **50–52 · [Which computer?](MISSIONS.md#first-choice-for-a-computer-shared-across-instruments)** The OroraTech and DLR papers time particular processing steps. The Canadian study asks what a fire manager would use. Time from ignition, missed fires and false alarms require observations in service.
 

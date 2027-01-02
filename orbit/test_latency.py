@@ -3,10 +3,31 @@ from dataclasses import replace
 import unittest
 
 from economics import Case, SITES
-from latency import LUNAR_MS, added_time, exchange_seconds, required_mbps
+from latency import LUNAR_MS, added_time, exchange_seconds, relay_contract, required_mbps
 
 
 class LunarTests(unittest.TestCase):
+    def test_university_and_relay_operator(self):
+        dozen = relay_contract()
+        self.assertEqual(dozen['ceiling'], 450000)
+        self.assertEqual(dozen['benefit'], 50000)
+        self.assertEqual(dozen['contribution'], 350000)
+        self.assertEqual(dozen['balance'], -2800000)
+        self.assertEqual(round(dozen['required_fee']), 633333)
+        self.assertEqual(dozen['required_teams'], 20)
+        self.assertLess(relay_contract(19)['balance'], 0)
+        self.assertEqual(relay_contract(20)['balance'], 0)
+        self.assertEqual(relay_contract(20)['required_fee'], 400000)
+        self.assertLess(relay_contract(fee=dozen['ceiling'])['balance'], 0)
+        self.assertEqual(relay_contract(fee=dozen['ceiling'])['required_teams'], 18)
+        self.assertLess(relay_contract(science=100000)['benefit'], 0)
+        self.assertEqual(relay_contract(science=500000)['ceiling'], 600000)
+        self.assertIsNone(relay_contract(fee=50000)['required_teams'])
+        self.assertEqual(relay_contract(annual=0, fee=0)['required_teams'], 0)
+        for values in (dict(teams=0), dict(teams=1.5), dict(fee=-1), dict(extra=float('nan'))):
+            with self.assertRaises(ValueError):
+                relay_contract(**values)
+
     def test_time_and_bandwidth(self):
         self.assertAlmostEqual(LUNAR_MS, 2564.44076388)
         self.assertAlmostEqual(exchange_seconds(0), .00096)

@@ -1,13 +1,18 @@
 <aside id="calculate" aria-labelledby="calc-title" hidden>
-<h3 id="calc-title">What would you pay to start sooner?</h3>
-<p>Choose a booking pattern, then change the terms. Each example repeats for one year on the same GPU. Only accepted work earns the premium price.</p>
-<div class="choices" role="group" aria-label="Load example">
+<h3 id="calc-title">Take the job? Buy the machine?</h3>
+<p>Start with the three-week offer at $5 per useful hour. Change the ordinary bookings and watch what happens to one GPU’s earnings for the year.</p>
+<div class="choices" role="group" aria-label="Three weeks at $5 per useful hour">
+<button data-n="1" data-m="30240" data-lead="1440" data-bid="5">Three weeks · 75% sold</button>
+<button data-n="1" data-m="30240" data-lead="1440" data-bid="5" data-fill="80">80% · movable</button>
+<button data-n="1" data-m="30240" data-lead="1440" data-bid="5" data-fill="80" data-lost="504">80% · same dates</button>
+</div>
+<div class="choices" role="group" aria-label="Other bookings at $6 per useful hour">
 <button data-n="438" data-m="60">Hourly calls</button>
 <button data-n="146" data-m="180">Three-hour calls</button>
 <button data-n="1" data-m="26280">One long call</button>
-<button data-n="1" data-m="30240" data-lead="1440">Three weeks</button>
 <button data-n="438" data-m="60" data-deadline="5">Late start</button>
 </div>
+<details class="settings"><summary>Change the booking and prices</summary>
 <div class="fields">
 <label>Bookings per year<input type="number" min="1" max="525600" value="438" id="calls"></label>
 <label>Minutes per booking<input type="number" min="1" max="525600" value="60" id="minutes"></label>
@@ -16,20 +21,23 @@
 <label>Latest start (minutes late)<input type="number" min="0" value="60" id="latest"></label>
 <label>Usable output accepted (%)<input type="number" min="0" max="100" step="any" value="100" id="delivered"></label>
 <label>Ordinary demand (% of year)<input type="number" min="0" max="100" step="any" value="75" id="ordinary"></label>
-<label>Ordinary net price ($/hour)<input type="number" min="0" step="any" value="3.1165" id="rate"></label>
+<label>Ordinary net price ($/hour)<input type="number" min="0" step="any" id="rate" aria-describedby="rate-help"><small id="rate-help">Leave blank for the full ground rate.</small></label>
 <label>Extra orbital cost ($/GPU/year)<input type="number" min="0" step="any" value="0" id="extra"></label>
-<label>Buyer's limit ($/useful hour)<input type="number" min="0" step="any" value="6" id="limit"></label>
+<label>Fixed conflicts (hours/year)<input type="number" min="0" max="8760" step="any" value="0" id="displaced"></label>
+<label>Buyer’s offer ($/useful hour)<input type="number" min="0" step="any" value="6" id="limit"></label>
 </div>
+</details>
 <div class="report" role="status" aria-atomic="true">
+<strong id="answer"></strong>
 <div id="bars">
-<div>Orbital minimum <strong id="so"></strong></div><div class="track"><div id="os"></div></div>
-<div>Ground minimum <strong id="sg"></strong></div><div class="track"><div id="gs"></div></div>
-<div>Buyer’s limit <strong id="sl"></strong></div><div class="track"><div id="ls"></div></div>
+<div>Orbit, both tests <strong id="so"></strong></div><div class="track"><div id="os"></div></div>
+<div>Earth, both tests <strong id="sg"></strong></div><div class="track"><div id="gs"></div></div>
+<div>Buyer’s offer <strong id="sl"></strong></div><div class="track"><div id="ls"></div></div>
 </div>
-<strong id="answer"></strong><div id="detail"></div>
+<div id="detail"></div>
 </div>
-<p class="small">Set the limit to the most you would pay after comparing the cost of waiting and other bids for the same work. The ground bar is a modeled cost, not a bid. Both suppliers have the same setup and ordinary demand. Earlier setup uses capacity. Miss the start deadline and the whole order fails.</p>
-<p class="small">Both suppliers can move ordinary work into free hours. The price must cover costs and any better earnings they give up. Use extra cost for annual link charges, spare capacity or penalties. <a href="https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md">Assumptions and equations</a></p>
+<p class="small">Each supplier’s bar shows the price that covers the annual bill and leaves the owner at least as well off as declining the order. Both face the same calendar. Fixed conflicts are ordinary hours lost because the customer needs those dates. Other work can move if there’s room.</p>
+<p class="small">Advance setup also takes time. Miss the start deadline and the whole order fails. Include any new expenses caused by accepting the job in extra orbital cost. <a href="https://github.com/rharriszzz/ai-economics/blob/main/capacity/METHODS.md">Assumptions and equations</a></p>
 </aside>
 <script>
 (() => {
@@ -39,6 +47,8 @@ const annual = /* ANNUAL */;
 const el = id => document.getElementById(id);
 const panel = el('calculate');
 const inputs = [...panel.querySelectorAll('input')];
+const presets = panel.querySelectorAll('.choices button');
+el('rate').placeholder = 'About $' + annual.rate.toFixed(4);
 const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const num = n => n.toLocaleString('en-US',{maximumFractionDigits:2});
 function showError(message) {
@@ -47,36 +57,52 @@ function showError(message) {
   el('detail').textContent = '';
 }
 function update() {
-  if(inputs.some(i => !i.value || !i.validity.valid))
+  if(inputs.some(i => !i.validity.valid || (!i.value && i.id !== 'rate')))
     return showError('Check the number and range in each field.');
   const b = Object.fromEntries(inputs.map(i => [i.id,i.valueAsNumber]));
+  if(!el('rate').value) b.rate = annual.rate;
   const orb = quote(b,annual.space);
   if(orb.error) return showError(orb.error);
   const earth = quote({...b,extra:0},annual.ground);
+  const receipts = b.limit * orb.accepted;
   const top = Math.max(orb.floor, earth.floor, b.limit, .01);
-  if(!Number.isFinite(top)) return showError('These prices are outside the calculation range.');
+  const gain = receipts - orb.incremental, balance = receipts - orb.recovery;
+  if(![top, gain, balance].every(Number.isFinite))
+    return showError('These prices are outside the calculation range.');
   el('bars').hidden = false;
   for(const [k,val] of [['o',orb.floor],['g',earth.floor],['l',b.limit]]){
     el('s'+k).textContent = usd(val);
-    el(k+'s').style.width = (100*val/top)+'%';
+    el(k+'s').style.width = (val/top*100)+'%';
   }
-  const gap = b.limit - orb.floor;
-  el('answer').textContent = gap >= 0 ? 'Orbit fits the budget with '+usd(gap)+' per hour to spare.' :
-    'Orbit needs '+usd(-gap)+' more per hour than the buyer allows.';
-  el('detail').textContent = 'Start delay of '+num(orb.delay)+' min. Per GPU, '+num(orb.accepted)+
-    ' premium hours and '+num(orb.sold)+' ordinary hours earn revenue. Premium work must bring in '+usd(orb.needed)+' a year.';
+  el('answer').textContent = 'Taking the offer in orbit ' +
+    (Math.abs(gain)<.005 ? 'breaks even against declining.' :
+    (gain>0?'adds ':'costs ')+usd(Math.abs(gain))+' compared with declining.') +
+    ' The year ends ' + (Math.abs(balance)<.005 ? 'on target.' :
+    usd(Math.abs(balance))+(balance>0?' above':' below')+' the investment target.');
+  const start = orb.delay ? 'Each call starts '+num(orb.delay)+' min late.' : 'Work starts on time.';
+  el('detail').textContent = 'Covering lost sales and new expenses takes '+usd(orb.incremental/orb.accepted)+
+    ' per useful hour. Covering the year’s bill takes '+usd(Math.max(0,orb.recovery)/orb.accepted)+
+    ' per useful hour from this customer. '+start+' The GPU earns money for '+
+    num(orb.accepted)+' premium hours and '+num(orb.sold)+' ordinary hours.';
 }
-panel.addEventListener('input',update);
-for (const button of panel.querySelectorAll('button')) button.addEventListener('click',()=>{
+function selectPreset(active) {
+  for(const button of presets) button.setAttribute('aria-current', button === active ? 'true' : 'false');
+}
+panel.addEventListener('input',()=>{selectPreset(null); update();});
+for (const button of presets) button.addEventListener('click',()=>{
+  selectPreset(button);
   for(const i of inputs) i.value=i.defaultValue;
   const d=button.dataset;
   el('calls').value=d.n;
   el('minutes').value=d.m;
   el('notice').value=d.lead||0;
   el('latest').value=d.deadline||60;
+  el('displaced').value=d.lost||0;
+  el('ordinary').value=d.fill||75;
+  el('limit').value=d.bid||6;
   update();
 });
-update();
+presets[0].click();
 panel.hidden=false;
 })();
 </script>

@@ -1,10 +1,16 @@
 figure svg{display:block;width:100%;height:auto}
 #calculate h3{margin-bottom:14px}
 .choices{display:flex;gap:7px;flex-wrap:wrap}
+.choices+.choices{margin-top:11px}
 .choices button:hover{background:#f5faf9}
+.choices button[aria-current=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.prose #calculate .settings{border:0;margin:0;padding:16px 0;font-size:1em}
+#calculate .settings summary{font-size:16px}
+.fields small{font-size:.87em;font-weight:400}
 .fields input{border:1px solid #6e9397;border-radius:4px;font:17px var(--sans);padding:8px;color:var(--ink);cursor:text}
 .fields input:invalid{border-color:var(--rust)}
-.report{padding:20px;background:white;border-radius:6px}
+.report{padding:20px;background:white;border-radius:6px;overflow-wrap:anywhere;margin-bottom:14px}
+#bars{margin-top:15px}
 #answer{font-size:1.22em}
 #detail{margin-top:.4em}
 #bars strong{float:right}

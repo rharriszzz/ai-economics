@@ -11,8 +11,8 @@ from experiments import interactive
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT.parent))
-from reading import (MARKDOWN, MODIFIED, REPO, REVEAL, REVISED, SITE as COLLECTION,
-                     header, tables, title_block, tool)
+from reading import (COLLECTION_PDF, EDITION, MARKDOWN, MODIFIED, REPO, REVEAL,
+                     REVISED, SITE as COLLECTION, header, tables, title_block, tool)
 from phone_figures import FIGURES
 
 SITE = COLLECTION + "orbit/"
@@ -38,7 +38,8 @@ PLANS = ("PLANS.md", "plans.html", "Open questions",
          "Which measurements and purchasing decisions could change the answer?")
 METHODS = ("METHODS.md", "methods.html", "Methods and sources",
            "Trace the hardware assumptions, power prices and equations behind the cost comparison.")
-PAGES = CHAPTERS + [MISSIONS, LUNAR, METHODS, GUIDE, PLANS]
+ESSAYS = CHAPTERS + [MISSIONS, LUNAR]
+PAGES = ESSAYS + [METHODS, GUIDE, PLANS]
 DEST = {source: page for source, page, *_ in PAGES}
 CHARTS = ("cost.svg", "sunlight.svg", "bandwidth.svg", "hardware.svg", "scale.svg")
 DOWNLOADS = ("references.bib", "reading-guide.pdf", "lunarlink.pdf")
@@ -52,8 +53,8 @@ TOOLS = {
 
 def edition(page, *, citation=False):
     issued = "31 December 2026" if page == LUNAR[1] else "22 December 2026"
-    collected = citation and page in {item[1] for item in CHAPTERS + [MISSIONS, LUNAR]}
-    return f"{issued}, revised {revision(page)}" + (", second edition" if collected else "")
+    collected = citation and page in {item[1] for item in ESSAYS}
+    return f"{issued}, revised {revision(page)}" + (f", {EDITION.lower()}" if collected else "")
 
 
 def revision(page):
@@ -111,7 +112,7 @@ def home():
         (COLLECTION + "capacity/", "Computing capacity", "Could AI satellites be the peaker plants of computing?",
          "At 3:10 the rush is over. At 3:11 another begins. One quiet minute in a week of Azure traffic could cost a supplier 6,367 requests."),
     ]
-    for source, url, label, description in CHAPTERS + [MISSIONS, LUNAR]:
+    for source, url, label, description in ESSAYS:
         title = (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
         stories.append((url, label, title, description))
     cards = []
@@ -133,7 +134,7 @@ What would it take to beat a data center on Earth?</p>
 <section class="wrap series" id="series" aria-labelledby="contents">
 <div class="series-heading">
 <h2 id="contents">AI Economics</h2>
-<a href="{COLLECTION}ai-economics-2027-01-01-second-edition.pdf" type="application/pdf" download>Second edition · 1 Jan 2027 (PDF, 51 pages)</a>
+<a href="{COLLECTION}{COLLECTION_PDF}" type="application/pdf" download>{EDITION} · 1 Jan 2027 (PDF, 65 pages)</a>
 </div>
 <div class="chapters">{''.join(cards)}</div>
 <nav class="resources" aria-label="Further reading"><a href="references.html">Research guide</a>
@@ -210,7 +211,7 @@ def article(entry, bib, bibliography):
               '<a href="index.html#series">← All articles</a>')
     content = f"""
 <article class="reading">
-{title_block(title, kicker, edition(page), sections)}
+{title_block(title, kicker, edition(page), sections, collected=entry in ESSAYS)}
 <div class="prose">{prose}
 <details id="cite"><summary>Cite this page</summary>
 <p>Richard Harris. “{escape(title)}” <em>Orbital Inference</em>, {edition(page, citation=True)}.

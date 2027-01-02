@@ -7,8 +7,9 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from figure import bandwidth, sunlight
-from power import RADIUS, Satellite, blackbody, eclipse_fraction, upgrade_budgets
-from workloads import Training, cache_bytes, cost_with_pauses, max_pause, request_mbps
+from economics import Case, SITES, factor
+from power import RADIUS, Satellite, blackbody, eclipse_fraction, upgrade_budgets, upgrade_value
+from workloads import Training, accepted_share, cache_bytes, cost_with_pauses, max_pause, request_mbps
 
 
 class PowerTests(unittest.TestCase):
@@ -98,6 +99,41 @@ class PowerTests(unittest.TestCase):
         self.assertEqual(round(budget["vs_ground"]), 160757)
         self.assertEqual(upgrade_budgets(1)["vs_curtailed"], 0)
 
+    def test_same_price_different_investment_decisions(self):
+        f = Satellite().year()["it_fraction"]
+        costs = Case(ground_capacity_kw=250).evaluate(SITES["reference"])
+        price = costs['ground']
+        v = upgrade_value(f, price)
+        self.assertEqual(round(v['extra_hours']), 15649)
+        self.assertEqual(round(v['extra_hours']*price), 52227)
+        self.assertEqual(round(v['receipts']), 197980)
+        self.assertEqual(round(v['gain']), 17980)
+        self.assertEqual(round(v['before']), -37224)
+        self.assertEqual(round(v['after']), -19243)
+        self.assertAlmostEqual(v['gain'], v['after']-v['before'])
+        # The old customers get the discount as well as the new ones.
+        b = upgrade_budgets(f)
+        self.assertAlmostEqual((price - b['hourly'])*504576*f*factor(5,.1), v['before'])
+        self.assertAlmostEqual(upgrade_value(f, b['hourly'])['receipts'], b['vs_curtailed'])
+        self.assertAlmostEqual(upgrade_value(f, price, cost=b['vs_ground'])['after'], 0)
+        self.assertAlmostEqual(upgrade_value(f, price, cost=v['receipts'])['gain'], 0)
+        cheaper = upgrade_value(f, Case().evaluate(SITES['reference'])['ground'])
+        self.assertGreater(cheaper['gain'], 0)
+        self.assertLess(cheaper['after'], v['after'])
+
+    def test_documents_can_wait_only_if_capacity_remains(self):
+        f = Satellite().year()["it_fraction"]
+        price = Case(ground_capacity_kw=250).evaluate(SITES["reference"])['ground']
+        flexible = upgrade_value(f, price, deferred=1)
+        self.assertEqual(flexible['receipts'], 0)
+        self.assertEqual(round(flexible['before']), 160757)
+        self.assertEqual(round(upgrade_value(f, price, deferred=.1)['receipts']), 178182)
+        self.assertAlmostEqual(upgrade_value(f, price, deferred=.1)['after'], flexible['after'])
+        self.assertAlmostEqual(upgrade_value(.7, price, deferred=1)['extra_hours'], .1*72*8760)
+        for args in ((1.01, 2), (.9, -1), (.9, 1, -2), (.9, 1, 0, 2)):
+            with self.assertRaises(ValueError):
+                upgrade_value(*args)
+
     def test_invalid_inputs(self):
         for values in (dict(faces=3), dict(emissivity=0), dict(efficiency=1.1),
                        dict(area_m2=-1), dict(panel_c=-300), dict(solar_kw=float("nan"))):
@@ -131,6 +167,28 @@ class WorkloadTests(unittest.TestCase):
         self.assertAlmostEqual(cost_with_pauses(seconds, interval), 3.337325, places=6)
         with self.assertRaises(ValueError):
             cost_with_pauses(60, 60)
+
+    def test_price_per_accepted_solution(self):
+        refresh = Training().refresh_s(100)
+        costs = Case(ground_capacity_kw=250).evaluate(SITES['reference'])
+        stop = cost_with_pauses(refresh, 600)
+        both = cost_with_pauses(refresh, 600, .01)
+        self.assertAlmostEqual(accepted_share(refresh, 600, .01), .97152)
+        self.assertAlmostEqual(accepted_share(refresh, 600, .01) * 600, 588.8 - 5.888)
+        self.assertAlmostEqual(both * 971.52, costs['space'] * 1000)
+        self.assertTrue(stop < costs['ground'] < both)
+        self.assertEqual([round(v*1000) for v in (stop, costs['ground'], both)], [3315, 3337, 3349])
+        limit = 1 - stop / costs['ground']
+        self.assertEqual(round(100*limit, 3), .664)
+        self.assertAlmostEqual(cost_with_pauses(refresh, 600, limit), costs['ground'])
+        self.assertLess(cost_with_pauses(0, 600, .01), costs['ground'])
+        for args in ((0, 600, 1), (12, 11, .05)):
+            self.assertEqual(accepted_share(*args), 0)
+            with self.assertRaises(ValueError):
+                cost_with_pauses(*args)
+        for args in ((-1, 600), (0, 0), (5, 10, 1.1), (0, 600, float('nan'))):
+            with self.assertRaises(ValueError):
+                accepted_share(*args)
 
     def test_serial_copies_and_rounds(self):
         ring = Training()

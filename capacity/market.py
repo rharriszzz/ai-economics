@@ -11,6 +11,7 @@ from analysis import Campus
 from manufacturing import Run
 from economics import Case
 from latency import added_time, LUNAR_MS
+from workloads import accepted_share
 
 HOURS = 8760
 MACHINE = Case()
@@ -29,6 +30,7 @@ class Booking:
     rate: float = GROUND     # net dollars per ordinary GPU-hour
     delivered: float = 1     # share of usable time yielding accepted work
     extra: float = 0         # annual service costs per GPU, beyond common infrastructure
+    displaced: float = 0     # hours of ordinary work tied to the same dates and lost
 
     def price(self, annual_cost=SPACE * .8 * HOURS):
         if type(self.calls) is not int or self.calls < 1 or self.minutes <= 0:
@@ -46,11 +48,29 @@ class Booking:
         accepted = 0 if delay > self.latest else (
             self.calls * max(0, self.minutes - delay) / 60 * self.delivered)
         potential = HOURS * self.ordinary
-        sold = min(potential, HOURS - occupied)
-        # Cover the capital charge AND do at least as well as the outside option.
-        needed = max(annual_cost, potential * self.rate) - sold * self.rate + self.extra
+        if self.displaced > min(potential, occupied):
+            raise ValueError("Fixed conflicts exceed ordinary demand or time occupied")
+        # A conflict and a shortage of space on the calendar can cost the same sale.
+        sold = min(potential - self.displaced, HOURS - occupied)
+        incremental = (potential - sold) * self.rate + self.extra
+        recovery = annual_cost - sold * self.rate + self.extra
+        needed = max(incremental, recovery)
         return dict(occupied=occupied, accepted=accepted, sold=sold, needed=needed,
+                    incremental=incremental, recovery=recovery,
                     delay=delay, floor=needed / accepted if accepted else None)
+
+    def offer(self, bid, participants=1, processors=1, annual_cost=SPACE * .8 * HOURS):
+        """Identical processors. Only participants see the offer and its extra costs."""
+        if (not isfinite(bid) or bid < 0 or type(participants) is not int
+                or type(processors) is not int or not 1 <= participants <= processors):
+            raise ValueError("Check the bid and the number of participating processors")
+        terms = self.price(annual_cost)
+        baseline = processors * (HOURS * self.ordinary * self.rate - annual_cost)
+        paid = participants * terms['accepted']
+        gain = paid * bid - participants * terms['incremental']
+        return dict(before=baseline, gain=gain, after=baseline + gain,
+                    recovery_price=(participants * terms['incremental'] - baseline) /
+                    paid if paid else None)
 
 
 def practice(seconds=600, gigabytes=140, gbps=100, rejected=0):
@@ -58,7 +78,7 @@ def practice(seconds=600, gigabytes=140, gbps=100, rejected=0):
     if not all(isfinite(x) for x in (seconds, gigabytes, gbps, rejected)) or (
             min(seconds, gbps) <= 0 or gigabytes < 0 or not 0 <= rejected <= 1):
         raise ValueError("Invalid time, transfer or rejection rate")
-    return max(0, 1 - gigabytes * 8 / gbps / seconds) * (1 - rejected)
+    return accepted_share(gigabytes * 8 / gbps, seconds, rejected)
 
 
 def orders():
@@ -90,6 +110,10 @@ if __name__ == '__main__':
         print(b, b.price())
     for seconds in (86400, 600, 60):
         print(seconds, [practice(seconds, gbps=speed) for speed in (100, 8)])
+    for ordinary, lost in ((.75, 0), (.8, 0), (.8, 504)):
+        b = Booking(1, 21*24*60, notice=1440, ordinary=ordinary, displaced=lost)
+        print('Three weeks at $5, ordinary share and hours lost', ordinary, lost,
+              b.price(), b.offer(5), '64 of 72:', b.offer(5, 64, 72))
     print('Minimum annual retainer at the ground usage rate',
           (SPACE-GROUND) * .8 * HOURS * MACHINE.gpus)
     for n in (1, 2):

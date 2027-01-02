@@ -33,6 +33,32 @@ Imagine trying to locate yourself by measuring your distance from several landma
 
 NASA has already [selected SpaceX to launch communications satellites on Starship in 2028](https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/). That date belongs to a deployment demonstration. The award describes no purchase of the 605 satellites or their computing time. On December 31 the [FCC record for SAT-LOA-20261228-00510](https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-LOA-20261228-00510) showed **Pending Review**. The application gives no customer price or timetable for the full network.
 
+## Would you pay to see the picture today?
+
+Give the university a little rover and a short time to do some geology on the far side. At a fork in its route the rover will photograph two outcrops. There’s enough battery power to visit one. It has to leave the fork this afternoon. The geologists would like to see the pictures before the rover sets off down either path.
+
+Somebody offers to bring home every last pixel quite cheaply. Delivery tomorrow.
+
+I have no price list for this expedition. Let me invent the prices, including the cost of running a small relay service, to see what I’d have to know before financing one. None of the sums is an estimate for the 605 satellites. Put all the bills on the same date, leave out the equipment the team needs whichever service it buys and compare contracts for one year.
+
+Suppose a different expedition will sell us space on its relay for **\$600,000**, with a promise to get the pictures home in time and send our instructions back. Our own relay would cost far more. A new supplier offers the same guarantee for **\$400,000**. Have we just saved the university \$200,000?
+
+Only if we were going to spend the \$600,000. There’s still that offer of delivery tomorrow. Say it costs \$200,000. We can pick an outcrop in advance, let the rover go there and get a perfectly respectable paper out of the results. Ask the scientists what else they would be prepared to give up for the privilege of changing their minds at the fork. Suppose the most they’d take out of the rest of the expedition is \$250,000.
+
+The most they’ll pay for prompt service is **\$450,000**. At \$400,000 they get a choice they value at \$250,000 for an extra \$200,000. They’re \$50,000 to the good against the expedition they’d actually have flown. Give the rover a reliable way of making the selection itself and the scientists might prefer to keep the cheap ticket.
+
+### One more rover
+
+Now look at the operator’s schedule. A relay will pass over the fork at just the right time. The operator will spend an extra \$50,000 testing the university’s equipment, supporting the team and carrying its traffic. With an empty place on the schedule the \$400,000 order is an excellent one. The *marginal cost* of serving one more team is \$50,000. The other **\$350,000** goes toward keeping the service available.
+
+If another expedition needs that very pass, we ought to look at its offer before congratulating ourselves. The geologists can’t use a spare pass next Thursday. If we’ve already guaranteed the time to somebody else, we may have nothing left to sell.
+
+Now go back to the day somebody has to order the relays. Suppose it takes \$7 million a year to recover the investment, earn the required return and keep the service running even if no rover calls. At \$350,000 apiece it will take **twenty** contracts like ours every year. Let twelve teams sign and the operator collects \$4.8 million, spends \$600,000 serving them and has \$4.2 million toward the \$7 million. A business with a dozen delighted customers is **\$2.8 million short**.
+
+Could we charge more? Spread the \$7 million over twelve teams and add back the \$50,000 it costs to serve each. The bill comes to about \$633,000 apiece. Suppose the other teams have the same choices as our university. We’ve already found them a rival at \$600,000. Above \$450,000 they’d be happy to wait for the pictures. Even at \$450,000, with \$400,000 left from each fee, the operator needs eighteen teams with compatible schedules.
+
+A promise to pay for the year even if the rover never gets off the ground would be worth something to the operator. I can imagine a university having quite strong views about who should bear that risk. I’d much rather see a timetable of paid reservations for passes than a forecast of how many photographs future explorers will take.
+
 ## Which decisions can wait for Earth?
 
 In 1970 the Soviet Union put an eight-wheeled vehicle on the Moon and gave it a driver. He sat in a room in Crimea.
@@ -71,15 +97,17 @@ It’s easy enough to send Earth a copy of a manual. The rover still has to deal
 
 I’d start with the rover. [NASA’s CADRE project](https://www.nasa.gov/lunar-surface-technology/) aims to have three small rovers map terrain and avoid obstacles together. I would measure how far they can travel safely between instructions. A reliable link could make local intelligence more valuable by giving the rovers more places to explore where they can still report what they find.
 
+Think of the fork. A rover able to choose between outcrops could spare the university the extra \$200,000 for the quick connection in my example. That gives me a reason to ask how much it would cost to develop, test and fly that ability. A rover that could find an interesting rock, stop and ask a geologist about it might give the university an excellent reason to buy the connection after all.
+
 In lunar orbit we have a particularly useful example of what an order for AI hardware looks like. [Firefly and Starcloud signed a payload agreement](https://fireflyspace.com/news/firefly-aerospace-signs-starcloud-as-commercial-customer-demonstrating-data-center-capabilities-around-the-moon/) to put a processor called SC-1L beside the Solux camera system on Firefly’s Elytra spacecraft. Launch is planned for 2028 at the earliest. This separate project names a processor, an instrument and a job. We’ll be able to ask how good the processed images are, how much time was saved and how much raw data still had to come home.
 
-A base on the surface might share a larger computer. To get an idea of the size of the power plant it might need, borrow the 175 kW average load of [SpaceX’s proposed AI1 computer for Earth orbit](https://www.spacex.com/spacexai/starmind) and allow 15 kW more for pumps and other equipment. [One day without generation](POWER.md#what-if-the-computer-sits-on-the-moon) would take 4.56 megawatt-hours of stored energy delivered to the load. How often the base could recharge its batteries would depend on where it was built.
+A base on the surface might share a larger computer. To get an idea of the size of the power plant it might need, borrow the 175 kW average load of [SpaceX’s proposed AI1 computer for Earth orbit](https://www.spacex.com/spacexai/starmind) and allow 15 kW more for pumps and other equipment. [One 24-hour period without generation](POWER.md#what-if-the-computer-sits-on-the-moon) would take 4.56 megawatt-hours of stored energy delivered to the load. How often the base could recharge its batteries would depend on where it was built.
 
 **SpaceX has also proposed building AI satellites on the Moon.** The [opening paragraph of the Lunarlink application](https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/3866ecc03ba957507491fcc964e45a2c#page=2) alludes to this idea. [Slide 43 of the company’s investor presentation](https://content.spacex.com/cms-assets/assets/SpaceX%20IPO%20Roadshow.pdf#page=43) describes lunar factories and a mass driver, an electromagnetic launcher. The attraction is the Moon’s weak gravity and almost complete lack of air resistance. The factory and the computers it makes could end up a very long way apart.
 
 ## What changes in the cost estimate?
 
-Suppose the lunar factory ships a computer back to Earth orbit to serve customers here. What could they afford to pay for the spacecraft and its delivery? If the same computer does the same work either way, they can offer what they save on a room in a data center and five years’ electricity. In [one example that comes to \$1.45 million](README.md).
+Suppose the lunar factory ships a computer back to Earth orbit to serve customers here. What could they afford to pay for the spacecraft and its delivery? If the same computer does the same work either way, they can offer what they save on a room in a data center and five years’ electricity. In [one example that comes to \$1.45 million](README.md). It assumes that every one of those bills can be escaped. A \$1.05 million vehicle would leave about \$403,000 to get it to its working orbit. Buying a communications service for the factory would have to come out of the money available to make and deliver those machines.
 
 I’d leave that estimate alone. Lunarlink could make it easier to run the factory. The application gives us no price for that service and no order for computers. Assigning a 175 kW machine to every one of those 605 satellites would invent an entire fleet of AI computers.
 
@@ -107,7 +135,15 @@ I’d still let the rover apply the brakes. I’d want the geologist in the room
 <!-- interactive -->
 
 <details>
-<summary>Timing assumptions and sources</summary>
+<summary>Relay contracts, timing assumptions and sources</summary>
+
+The illustrative contract in `relay_contract` compares the cost of the
+other equally prompt service with the price of delayed delivery plus
+the value of the lost choice. The lower amount limits willingness to pay.
+Divide annual standing cost by the fee less the avoidable cost per team.
+Round up to whole contracts. This assumes comparable teams every year and
+capacity for each reservation. No cost or signal rate is inferred from the
+Lunarlink filing.
 
 [The Python calculation](latency.py) uses decimal units, one round trip per
 exchange and no overlap, queues, retries or interruptions. Subtract the

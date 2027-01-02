@@ -86,17 +86,47 @@ There is a further trap in those temperatures. A pump moves warm liquid from the
 
 Return to the 210 kW array. Let the computer slow down in eclipse season, holding it at a steady speed within each orbit. Allow the radiator to reach 75°C. At year’s end the computer has had **96.9%** of the energy it would have used running flat out at 175 kW. The battery lets it recover some of the work it would have missed during the 4.6% of the year spent in darkness.
 
-How much could the operator spend to get the missing 3.1% back? Consider a service that sells the same fraction of its computing capacity at every hour. Reduce the power by 10% for an hour and, by assumption, it loses 10% of that hour’s sales. A question that goes unanswered while the satellite is in shadow earns nothing later.
+Imagine two customers. One pays to have questions answered as they come in. Miss one and somebody else gets the sale. The other has given us a year to read a warehouse full of documents. Both offer enough work to occupy 80% of the machine at full power. The salesman for the larger array thinks he can get us another 3.1% of a year’s computing. Which customer would make me glad to see him?
 
-Take the [five-year cost comparison](README.md) and allow the same \$6.223 million in today’s money for the computer, spacecraft with its smaller array, launch and operations. Each of 72 graphics processors sells 80% of its hours, or 504,576 hours a year for the whole machine. Recover the cost in five annual payments at a 10% real return. At full power that works out to **\$3.253 per useful processor-hour**. With the smaller array the same bill is spread over fewer answers, raising the cost to **\$3.357**.
+Try the questions first. Suppose one processor at normal speed can give 3,600 acceptable answers an hour. An order for 3,600 such answers buys a *useful processor-hour*. In a typical hour there’s demand for 80% of that, or 2,880 answers. Let the questions arrive in bursts that keep us busy four minutes out of five. If the computer slows 10% during those busy minutes, we lose 288 sales. The customers needed those answers during the rush. The idle minutes are no help. I’ve made up the speed and assumed output rises in proportion to power.
 
-Restoring full power would let the operator sell 3.2% more answers than it does now. If customers will pay \$3.357, that allows an equal percentage increase in the budget, up to **\$199,000** in extra hardware and delivery costs. Would customers pay that? A competitor on Earth who buys electricity at seven cents a kilowatt-hour and pays for a building equipped to deliver this computer’s full 250 kW peak can match the work for \$3.337 an hour. At that price, even with all the lost output restored, there’s only **\$161,000** to spend. A competitor able to share the peak among several machines can already beat the satellite at full power.
+At full power, 72 processors selling 80% of 8,760 hours have orders for **504,576 useful hours** a year. With the small array we can deliver about **488,927** of them. A salesman would be entitled to say the larger set of panels adds 3.2% to sales. The 15,649 hours we’ve lost are 3.1% of the larger number and 3.2% of the smaller.
 
-Now give the operator exactly the same annual orders, all for documents due by the end of the year. The computer has 96.9% of its full output available to do work that takes only 80%. If the documents arrive in time and can wait their turn, the extra panels earn **nothing** from those orders.
+### Two prices for the same electricity
+
+Use the [five-year cost comparison](README.md). I’ll allow \$6.223 million in today’s money for the computer, spacecraft with its smaller array, launch and operations. The investment has to earn 10% a year above inflation. Five annual payments of about \$1.642 million would do it. Divide by 504,576 and at full power it would take **\$3.253 per useful hour** to pay that bill. With the same bill and fewer answers it takes **\$3.357**.
+
+Suppose the customers really will pay \$3.357. The present machine just pays its way. Then the salesman has a lovely argument. Increase sales by 3.2% at that price and we can afford to increase the entire budget by 3.2%. That would allow **\$199,000** for the upgrade, including the cost of getting it into space.
+
+A ground competitor spoils this argument. It buys electricity at seven cents a kilowatt-hour and rents a room equipped for the computer’s full 250 kW peak. It can supply our answers for **\$3.337** an hour. If we have to meet that price, the most the *whole venture* can afford for extra equipment and launch, even at full output, is **\$161,000**.
+
+I’d like to see the salesman’s face if we told him his extra electricity had gone down in value by nearly a fifth because somebody had knocked two cents off the price of an hour’s work.
+
+### A bid of \$180,000
+
+Give him a chance to demonstrate what his panels are worth. Let him quote **\$180,000** installed and delivered. Assume the bigger array, storage and cooling can do everything he promises. Now sell the answers for the ground price of \$3.337 in **both** versions of the spacecraft. Use the unrounded prices throughout.
+
+The extra 15,649 hours earn \$52,227 a year. At 10%, five payments like that at year’s end are worth **\$197,980** today. That’s the lump sum which, with its earnings, could make those five payments. The panels bring in **\$17,980 more** than they cost. He has a sale, surely.
+
+| At the ground price, in today’s dollars | Value above or below the required return |
+| --- | ---: |
+| Build with the smaller array | −\$37,224 |
+| Recover every sale, before paying for the upgrade | +\$160,757 |
+| Build with the \$180,000 upgrade | −\$19,243 |
+
+The salesman has a point. The new sales are worth barely \$1,200 less than they were at the higher price. Look where else the two cents went. We had to give that discount on nearly **489,000 hours a year we were selling already**. The small machine now starts \$37,224 in the hole. The improved one gets us about halfway out.
+
+If we’ve committed to everything else and can still change the panels, I’d buy them. If I’m free to walk away from the whole project and invest the money elsewhere at the required return, I’d turn down both designs. A rival able to share electrical equipment with its neighbors could quote \$3.1165. Even there the extra panels earn a little more than they cost. The trouble with the rest of the project gets much worse.
+
+### What time are the documents due?
+
+Now let the second customer have the machine. The documents are here in January and the answers are due in December. The small array gives us 96.9% of a full year to do work that takes 80%. We can catch up. At the dedicated ground competitor’s \$3.337, the small machine now earns \$160,757 above its target. We’d get the same check from the customer if we bought the big array. Its extra sales are worth **nothing**.
+
+We don’t even need a warehouse full of documents to change the salesman’s fortunes. Go back to the first customer and let just **one in ten of the answers we’d otherwise miss** wait for a quiet spell. The small machine can now earn a tenth of the \$197,980 without help. The panels can claim only \$178,182. At \$180,000 I’d pass.
 
 ## What if the computer sits on the Moon?
 
-The worst eclipse above calls for **67.1 kWh** from storage. A single day without generation on the Moon would require **4,560 kWh** at the same load, about 68 times as much. Two days take 9,120 kWh. These are amounts delivered, before sizing for losses and reserves.
+The worst eclipse above calls for **67.1 kWh** from storage. A single 24-hour spell without generation on the Moon would require **4,560 kWh** at the same load, about 68 times as much. Two days take 9,120 kWh. These are amounts delivered, before sizing for losses and reserves.
 
 How much darkness to allow for depends on where the computer goes. [NASA’s south polar plans](https://www.nasa.gov/moonbase-systems/) describe a low Sun and shadows cast by terrain and even neighboring equipment. A buyer needs the lighting record for the actual site and a list of the jobs that absolutely have to go on in the dark.
 
@@ -154,7 +184,12 @@ At 250 W/m², full power takes roughly 999 m² of array, against 160 m² of radi
 The upgrade budgets use the original five-year economics with no permanent
 loss. Multiply total discounted cost by `1 / 0.968985 − 1` for the first
 budget. The second is the maximum build cost for the 250 kW ground case
-less the original \$1.05 million build. Neither calculation prices new hardware.
+less the original \$1.05 million build. The \$180,000 is an invented quote.
+`upgrade_value` holds price fixed and credits only the additional work
+sold. With deferrable orders the smaller system can recover some sales
+up to its annual production limit. There is no charge for queuing.
+The orbit model uses a 365.25-day year for energy. Apply the resulting
+fractions to the financial model’s standard 8,760 hours.
 
 ```sh
 python3 power.py

@@ -1,5 +1,6 @@
 <aside id="test" aria-labelledby="calc-title" hidden>
-  <div class="headrow"><h3 id="calc-title">Would you take the offer?</h3><button type="button">Reset</button></div>
+  <div class="headrow"><h3 id="calc-title">Would you build?</h3><button type="button">Reset</button></div>
+  <p class="small">First suppose the tenant keeps paying the same rent for the full life of the computers.</p>
   <div class="fields">
     <label>Share sold <output for="sold"></output><input id="sold" type="range" min="30" max="100" value="80"></label>
     <label>Equipment life <output for="life"></output><input id="life" type="range" min="2" max="8" value="5"></label>
@@ -14,6 +15,21 @@
     <span id="gap"></span><span id="floor"></span>
   </div>
   <p class="small">The campus draws 115 MW at every setting. The annual requirement includes the 10% return and excludes the lab’s training and product costs.</p>
+  <h3>Three years later</h3>
+  <p class="small" id="renewal-term"></p>
+  <div id="renewal">
+    <div class="fields">
+      <label>New rent per kW-month <output for="rent"></output><input id="rent" type="range" min="300" max="2000" step="1" value="700"></label>
+      <label>Dealer’s net offer <output for="sale"></output><input id="sale" type="range" min="0" max="2000" step="10" value="600"></label>
+      <label>Extra value of the room <output for="room"></output><input id="room" type="range" min="0" max="600" step="10" value="0"></label>
+    </div>
+    <div class="answer" role="status" aria-atomic="true">
+      <strong id="choice"></strong>
+      <span id="values"></span>
+      <span id="targets"></span>
+    </div>
+    <p class="small">The dealer pays today. The next use of the room covers its costs, plus any extra value shown above. All figures here are valued at renewal. The old machines have no value at retirement.</p>
+  </div>
 </aside>
 <script>
 (() => {
@@ -21,15 +37,19 @@
   const get = id => document.getElementById(id);
   const label = (id, value) => panel.querySelector('output[for="' + id + '"]').value = value;
   const money = x => "$" + Math.round(x).toLocaleString("en-US");
-  const millions = x => "$" + (x/1e6).toFixed(1) + "M";
+  const millions = x => (x < 0 ? "−$" : "$") + (Math.abs(x)/1e6).toLocaleString("en-US",
+    {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "M";
   const capital = /* CAPITAL */;
+  const terms = /* TERMS */;
+  /* RENEWAL */
   function update() {
     const fill = get("sold").valueAsNumber, life = get("life").valueAsNumber;
     const cents = get("tariff").valueAsNumber, price = get("price").valueAsNumber;
     label("sold", fill + "%"); label("life", life + " years");
     label("tariff", cents + "¢/kWh"); label("price", money(price));
     const sold = 100000 * 12 * fill / 100;
-    const cost = capital[life] + 115000 * 8760 * cents / 100;
+    const energy = 115000 * 8760 * cents / 100;
+    const cost = capital[life] + energy;
     const revenue = price * sold;
     const gap = revenue - cost;
     get("rev").textContent = millions(revenue);
@@ -41,6 +61,27 @@
     get("floor").textContent = "Break-even price " + money(cost/sold) + " per sold kW-month. " +
       (threshold > 1 ? "Even selling every kilowatt falls short at this offer." :
       "The offer works with " + (threshold * 100).toFixed(1) + "% sold.");
+    const rent = get("rent").valueAsNumber, sale = get("sale").valueAsNumber * 1e6;
+    const room = get("room").valueAsNumber * 1e6;
+    label("rent", money(rent)); label("sale", millions(sale)); label("room", millions(room));
+    const result = renewal(terms, life, sold, energy, price, rent, sale, room);
+    get("renewal").hidden = !result;
+    get("renewal-term").textContent = !result ?
+      "Choose an equipment life above three years to compare a sale with a second lease." :
+      "Now let the first tenant leave after year three. Keep the same share sold and electricity price for the remaining " +
+      (life === 4 ? "year." : (life - 3) + " years.");
+    if (!result) return;
+    const gain = result.value - result.alternative;
+    get("choice").textContent = Math.abs(gain) < 1 ? "The offers tie." :
+      (gain > 0 ? "Leasing" : "Selling") + " is worth " + millions(Math.abs(gain)) + " more.";
+    get("values").textContent = "Lease value " + millions(result.value) +
+      ". Sale plus room " + millions(result.alternative) + ".";
+    const quote = v => money(v) + " per kW-month";
+    const target = result.target <= 0 ? "Even free use meets the original target." :
+      "The original target takes " + quote(result.target) + ".";
+    get("targets").textContent = "Rent to match selling is " + quote(result.matchSale) +
+      ". " + target + " At the new rent the investment is " +
+      millions(Math.abs(result.surplus)) + (result.surplus >= 0 ? " above" : " below") + " that target.";
   }
   panel.addEventListener("input", update);
   panel.querySelector("button").addEventListener("click", () => {

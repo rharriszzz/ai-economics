@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 from analysis import Campus
-from reading import MODIFIED, REPO, REVEAL, SITE, header, sections, title_block, tool
+from reading import COLLECTION_PDF, MODIFIED, REPO, REVEAL, SITE, header, sections, title_block, tool
 
 ROOT = Path(__file__).resolve().parent
 TOPICS = ("The Munich auction", "A 100 MW campus", "The utility", "The lab", "Customers", "The next lease")
@@ -25,9 +25,14 @@ def attachment(name, label):
 def build():
     capital = {life: Campus(equipment_years=life, price_kwh=0).costs()["annual"]
                for life in range(2, 9)}
-    calc = source("calculator.html").replace("/* CAPITAL */", json.dumps(capital))
+    campus = Campus(price_kwh=0)
+    terms = dict(equipment=campus.it_mw * campus.equipment_per_mw, rate=campus.discount,
+                 site=-campus.equipment_cash(0))
+    calc = (source("calculator.html").replace("/* CAPITAL */", json.dumps(capital))
+            .replace("/* RENEWAL */", source("renewal.js"))
+            .replace("/* TERMS */", json.dumps(terms)))
     title, date, links, prose = sections(source("AI-ECONOMICS.md"), SLUGS, TOPICS,
-                                         tool(calc, "Calculate the rent for a 100 MW campus"))
+                                         tool(calc, "Price a 100 MW campus and its second lease"))
     links += ['<a class="js" href="#test">Campus calculator</a>',
               '<a href="#sources">Sources and calculations</a>']
     icon = b64encode((ROOT / "favicon.svg").read_bytes()).decode("ascii")
@@ -65,7 +70,8 @@ def build():
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     files = ("ai-economics.pdf", "ai-economics-collection.pdf",
-             "ai-economics-2027-01-01-second-edition.pdf", "references.bib", "analysis.py", "costs.svg")
+             "ai-economics-2027-01-01-second-edition.pdf", COLLECTION_PDF,
+             "references.bib", "analysis.py", "costs.svg")
     if dist.is_symlink() or any(f.is_symlink() or f.name not in (*files, "index.html") for f in dist.iterdir()):
         raise ValueError("Unexpected files in the publication directory")
     (dist / "index.html").write_text(edition, encoding="utf-8")

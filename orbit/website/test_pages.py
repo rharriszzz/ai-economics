@@ -1,4 +1,5 @@
 """Check the rendered Pages artifact. Run after website/build.py."""
+from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from math import isfinite
@@ -96,24 +97,32 @@ class SiteTests(unittest.TestCase):
                     self.assertNotIn(r'\$', label)
 
     def test_collected_edition(self):
-        name = "ai-economics-2027-01-01-second-edition.pdf"
+        name = "ai-economics-2027-01-01-third-edition.pdf"
         link = "https://rharriszzz.github.io/ai-economics/" + name
         self.assertEqual(self.pages["index.html"].links.count(link), 1)
+        self.assertIn(link, self.pages["references.html"].links)
         html = (DIST / "index.html").read_text(encoding="utf-8")
-        self.assertIn(">Second edition · 1 Jan 2027 (PDF, 51 pages)</a>", html)
+        self.assertIn(">Third edition · 1 Jan 2027 (PDF, 65 pages)</a>", html)
         pdf = (ROOT.parent / name).read_bytes()
         self.assertTrue(pdf.startswith(b"%PDF-"))
         self.assertNotIn(b"file:///", pdf)
         self.assertNotEqual(pdf, (ROOT.parent / "ai-economics.pdf").read_bytes())
 
-    def test_first_collected_edition_is_still_available(self):
-        archive = "ai-economics-collection.pdf"
-        link = "https://rharriszzz.github.io/ai-economics/" + archive
-        self.assertIn(link, self.pages["references.html"].links)
-        self.assertNotIn(link, self.pages["index.html"].links)
-        first = (ROOT.parent / archive).read_bytes()
-        self.assertTrue(first.startswith(b"%PDF-"))
-        self.assertNotEqual(first, (ROOT.parent / "ai-economics-2027-01-01-second-edition.pdf").read_bytes())
+    def test_previous_collected_editions_are_unchanged(self):
+        archives = {
+            "ai-economics-collection.pdf":
+                "77cd99f118c951a41d7772bc4f771a5dfbcfaae36997c00f6ccf567e48b9f8cd",
+            "ai-economics-2027-01-01-second-edition.pdf":
+                "2fdd61ea0e9af77c1790a7c852561bd8aa58d6e846b2cca80ee01ea9c2e8ee5a",
+        }
+        current = (ROOT.parent / "ai-economics-2027-01-01-third-edition.pdf").read_bytes()
+        self.assertNotIn(sha256(current).hexdigest(), archives.values())
+        for archive, digest in archives.items():
+            with self.subTest(archive=archive):
+                link = "https://rharriszzz.github.io/ai-economics/" + archive
+                self.assertIn(link, self.pages["references.html"].links)
+                self.assertNotIn(link, self.pages["index.html"].links)
+                self.assertEqual(sha256((ROOT.parent / archive).read_bytes()).hexdigest(), digest)
 
     def test_all_chapters_feature_their_charts(self):
         for chapter, chart in (("cost", "cost"), ("power", "sunlight"),
@@ -194,7 +203,10 @@ class SiteTests(unittest.TestCase):
             self.assertIn('name="citation_title"', (DIST / page).read_text(encoding="utf-8"))
             revision = '31 December 2026' if page == 'plans.html' else '1 January 2027'
             self.assertIn('revised ' + revision, entry['note'])
-            self.assertEqual("second edition" in entry["note"], page in self.pages["index.html"].chapters)
+            collected = page in self.pages["index.html"].chapters
+            self.assertEqual("third edition" in entry["note"], collected)
+            html = (DIST / page).read_text(encoding="utf-8")
+            self.assertEqual("· Third edition</div>" in html, collected)
 
     def test_embedded_calculators_and_source_files(self):
         for name, ident in (("scale.html", "production"), ("missions.html", "mission"),

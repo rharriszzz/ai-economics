@@ -8,7 +8,11 @@ function quote(b, annual) {
   if (delay > b.latest) return {error: 'Missed start deadline. No billable calls.'};
   if (!accepted) return {error: 'No work delivered inside the window.'};
   const ordinary = b.ordinary / 100 * 8760;
-  const sold = Math.min(ordinary, 8760 - occupied);
-  const needed = Math.max(annual, ordinary*b.rate) - sold*b.rate + b.extra;
-  return {accepted, delay, sold, occupied, needed, floor: needed/accepted};
+  if (b.displaced > Math.min(ordinary, occupied))
+    return {error: 'Fixed conflicts cannot exceed ordinary demand or time occupied.'};
+  const sold = Math.min(ordinary - b.displaced, 8760 - occupied);
+  const incremental = (ordinary - sold)*b.rate + b.extra;
+  const recovery = annual - sold*b.rate + b.extra;
+  const needed = Math.max(incremental, recovery);
+  return {accepted, delay, sold, occupied, incremental, recovery, needed, floor: needed/accepted};
 }

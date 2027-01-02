@@ -26,6 +26,8 @@ Suppose power and cooling get 10% cheaper with each doubling of cumulative outpu
 
 Which price would you quote a customer? That depends on when the telephone rings. A factory that has already delivered 999,999 units could quite sensibly take one more order at a price its investors would have been foolish to accept for the first million.
 
+Try an offer of a million dollars apiece, with the line open, no better use for it and the customer paying separately for the computers and delivery. Almost \$33,000 to the good on that last vehicle. On the entire order the factory would be about \$84 billion short. Now let the telephone ring after half the deliveries. Neither figure tells us what to do. We need the bill for the machines we haven’t yet made.
+
 ## How big is the proposed order?
 
 The [FCC’s Starmind order, pp. 2 and 5](https://eu-assets.contentstack.com/v3/assets/blt23eb5bbc4124baa6/bltf4cdf2af47159e12/6b071c5f5506bb38bca5b0ec/FCC_report_and_order_on_SpaceX_Starmind_AI_constellation_11-25-2026.pdf#page=2), conditionally authorizes backup and emergency radio communications for a constellation of one million satellites. A regulator can describe the scope of a network without a manufacturer having placed a single order for its pumps.
@@ -64,13 +66,15 @@ Take one 72-GPU computer. It draws 175 kW on average. Allow 250 kW of solar outp
 
 Count another 15 kW for pumps and other equipment and 6 kW of heat from recharging the battery. Disposing of nearly 196 kW with [a radiator at 60°C](POWER.md#what-does-a-square-metre-of-radiator-mean) takes 185.34 m² of panel with both sides exposed. The panel costs \$2,000 per square metre. Each square metre also brings 2.2 kg of cooling equipment at \$1,000 per kilogram. Together they cost \$4,200 per square metre, or **\$778,432** for cooling. The power and cooling bill starts at **\$1,278,432**. These are estimates from a model, before launch.
 
-I hold that price through the first **13,888** vehicles. That was my choice, suggested by the first row of the Michigan comparison. The authors never assigned their prices to that batch. It is generous to the factory if the first vehicles cost more.
+That \$2,000 has a familiar ring to it. In the [choice between two computers](HARDWARE.md) I supposed the builder would cut the delivered price by \$2,000 for each square metre I could do without. Here \$2,000 is the estimated cost of the panel alone. Suppose all the pipework has already been ordered and the launch price is fixed. The amount I can save by making the radiator smaller could be quite different from the amount I spent per square metre designing it in the first place.
 
-From there to a million is 6.17 doublings. Each doubling cuts the *next unit’s* power and cooling bill by the chosen percentage. Two successive 10% cuts turn \$100 into \$90 and then \$81. To get the average I add up the prices along the way, including the expensive first batch.
+I hold the entire \$1,278,432 subtotal steady through the first **13,888** vehicles. That was my choice, suggested by the first row of the Michigan comparison. The authors never assigned their prices to that batch. It is generous to the factory if the first vehicles cost more.
+
+From there to a million is 6.17 doublings. I’ll use what manufacturers call a *learning curve*. Each doubling cuts the *next unit’s* power and cooling bill by the chosen percentage. Two successive 10% cuts turn \$100 into \$90 and then \$81. To get the average I add up the prices along the way, including the expensive first batch.
 
 The [Congressional Budget Office](https://www.cbo.gov/publication/59175) illustrates a 5% saving per doubling based on other satellites it examined and explicitly leaves the rate for very large constellations open. I try that and faster improvements. I add \$300,000 per vehicle for storage, power conditioning, structure, propulsion, communications, control and integration. I have no supplier quote for that amount.
 
-Look at the two middle columns. To see how the average in the 10% row comes about, divide the order in two. The first half costs \$1,168,047 apiece. The second half averages \$999,530. The last column spreads the **mean** build cost, the computer, a ride at \$200/kg and five years of operations over the hours sold.
+Look at the two middle columns. To see how the average in the 10% row comes about, divide the order in two. The first half costs \$1,168,047 apiece. Subtract the cost of those deliveries from the whole bill and divide by the 500,000 machines still to come. The second half averages **\$999,530**. That million-dollar offer just squeaks through, with \$470 apiece to spare if we keep making the same vehicle. For the last column I start with the *mean* build price and add the computer, a ride at \$200/kg and five years of operations. What must I charge per hour to pay for the lot?
 
 | Cut per doubling | Last build | Mean build | Per GPU-hour |
 | ---: | ---: | ---: | ---: |
@@ -88,7 +92,7 @@ The [first cost comparison](README.md) allowed \$1.05 million for a finished spa
 
 The satellite and the data center each get a \$4.375 million computer for five years, sell 80% of available time and earn a 10% real return at their break-even prices. A useful hour buys equal work at equal quality. The spacecraft weighs 3,325 kg. Set aside \$35,000 a year for operations in either place. On Earth the operator either shares spare power capacity with other computers or builds for this one’s 250 kW peak. Its power bill reflects the same 175 kW average either way.
 
-Think of the ground costs we escape by putting the computer into orbit. At seven cents a kilowatt-hour and 15% extra consumption for cooling and other loads, we save \$123,407 a year on electricity. If our share of the building is 175 kW at \$11,300 per kW, we save another \$259,989 a year, recovering the building cost over fifteen years. Five years of savings are worth **\$1,453,372** on the day of launch.
+Think of the ground costs we escape by putting the computer into orbit. At seven cents a kilowatt-hour and 15% extra consumption for cooling and other loads, we save \$123,407 a year on electricity. If our share of the building is 175 kW at \$11,300 per kW, we save another \$259,989 a year, recovering the building cost over fifteen years. At 10%, it takes \$1,453,372 on the day of launch to pay those five year-end bills. That’s the most the satellite builder and the launch company can have between them, assuming the machines work equally well.
 
 At \$200/kg the rocket company gets \$665,000 of that. The factory can have **\$788,372**. The following chart shows just how far even the millionth satellite has to go at 10% savings per doubling.
 
@@ -143,19 +147,48 @@ So far I’ve asked an engineer to draw up a new satellite, lose half a million 
 
 ### What would three percent more work buy?
 
-Put yourself at the factory after 500,000 deliveries. You can carry on making the old satellite at an average of \$999,530 for the remaining order. Or you can start over on both systems and pay \$1,168,047. Each **new** satellite costs an extra **\$168,517**. The \$84,259 figure spread that expense over twice as many vehicles.
+Here’s a proposal I’d be very tempted to accept. The new design delivers **2% more good answers** at the same weight and power. We can use every one. I’ve run the figures on the whole program. Even after starting over on both systems, the cost per answer beats the bid from Earth.
 
-Suppose the redesign lets the computer deliver **3% more good answers** on the same power, at the same weight and with no change in the cost of the computer itself. The customer can use every one. Has the engineer earned the extra money?
+I would vote against it.
 
-Remember what else goes up with each set of panels. At \$100/kg, the computer, ride and five years of operations cost \$4.84 million in today’s money. With the old design the whole machine and its upkeep come to \$5.84 million. Spending another \$168,517 raises that bill by **2.89%**. Three percent more answers will just cover it.
+### The order we can still change
 
-The improvement needed to rescue the *whole program* against the ground bid is smaller. The first half of the fleet stays as it was. Spread the \$47,175 average overrun over a complete mission worth nearly \$6 million at the ground price. The fleet needs about 0.79% more work to make up the difference. Since only half the machines improve, each new one needs about **1.58%** more. At 2% the customer would beat the ground bid and still be better off keeping the factory on the old design.
+Let’s give the factory and the satellite operator a common owner. It’s halfway through the run. The owner can keep the old drawings and pay \$999,530 per vehicle for the remaining order. Or it can take the engineer’s advice and pay \$1,168,047. On average each **new** satellite costs an extra **\$168,517**. The \$84,259 figure spread that expense over twice as many vehicles. I can’t see how to get the first 500,000 machines to help. They’re gone.
+
+The engineer has a good objection. A 2% improvement in answers makes better use of everything that goes up with those panels. At \$100/kg the ride costs \$332,500. Add the \$4.375 million computer and five years of operations at \$35,000 a year, worth \$132,678 at launch. These common expenses come to \$4.84 million. The redesign needs to earn its keep on the cost of producing an answer with the *entire machine*.
+
+Call the work of one old satellite over its life a mission’s worth of answers. With the old design, the next half-million machines cost **\$5,839,707** apiece including all those expenses. The new design costs **\$6,008,225** and delivers **1.02** missions’ worth. To compare the cost of the same number of answers at these batch prices, divide \$6,008,225 by 1.02. That’s **\$5,890,416** per mission’s worth. I’m spending about \$51,000 more to get the same answers.
+
+The engineer needs to give me \$168,517 divided by \$5,839,707, or **2.89%** more answers, to hold the cost per answer steady. At **3%** I’d take the new design.
+
+### How did we beat Earth?
+
+Reopen the books on the whole program. The ground bid for one mission’s worth of answers is **\$5,961,050**. That’s the computer, five years of operations and the \$1,453,372 for the building and power on Earth. It’s also the most I could spend to match that bid in orbit. I’ll value each mission on its own launch date, in constant dollars. The average satellite with a full restart costs \$6,008,225. Both halves of the order had to start from scratch.
+
+The difference is \$47,175 per satellite. To earn that back at the ground price takes about 0.79% more answers across the fleet. Only half the machines can improve, so each new one needs to deliver **1.58%** more. Our engineer offered 2%. The fleet as a whole delivers 1% more answers, at an average of \$6,008,225 divided by 1.01, or **\$5,948,737** per original mission’s worth.
+
+| Which work are we pricing? | Keep the old design | Take the 2% improvement |
+| --- | ---: | ---: |
+| Whole program, per mission’s worth | \$5,923,966 | \$5,948,737 |
+| Remaining order, per mission’s worth | \$5,839,707 | \$5,890,416 |
+
+Both columns beat Earth. That was the part of the sales pitch I would have liked to hear. The useful comparison at the factory is along the bottom row.
+
+There’s a wrinkle if the order specifies exactly half a million more satellites and we can sell *all* the extra answers at a fixed price. Then I want to know how much money comes in on the additional sales. At the ground price, 2% of \$5,961,050 brings in \$119,221 per changed vehicle. I’ll spend \$168,517 to get it. I’m still against. At this selling price it takes **2.83%** more output to make the change pay. That’s a little less than the 2.89% needed to lower my own cost per answer. I was making money on the old satellite. I can afford to earn a little less per answer if I can sell enough more of them.
 
 I’ve given the engineer free design work and assumed a rival on Earth can’t adopt the same improvement. In another respect I’ve made the job particularly difficult. I’ve had the factory lose every bit of experience with the parts that change. A new pump might fit the old test stand, or a redesigned panel might use less material from the outset. Lockheed’s records covered direct labor at its California operation and excluded major bought-in assemblies, even the wings. Applying its estimated learning rate to the entire cost of a solar array would be hard to defend. The question the airplane suggests is which workers, tools, processes and suppliers make it into the next design.
 
 ## Could it make money?
 
-Go back to the original design, a 10% saving per doubling on power and cooling and a \$200/kg launch. Sell 80% of the hours at a steady \$3.50 apiece and the average spacecraft earns **\$438,000** above the required return in today’s money. The operator needs to sell about 74.8% of the hours. At 70% the result is **−\$399,000**. Keep 80% but let prices fall 10% a year and it becomes **−\$664,000**. All three cases assume no permanent losses.
+“If I can sell enough” is doing a good deal of work there. The factory can get faster at building satellites without the sales department getting any faster at finding customers.
+
+Go back to the original design, a 10% saving per doubling on power and cooling and a **\$200/kg** launch. The mean build is \$1,083,788. That’s \$33,788 above the \$1.05 million allowance in the launch comparison, which is why the orbital cost here is \$3.271 an hour against \$3.253 there. Suppose the operator gets \$3.50. Perhaps the cheaper computer room on Earth has a waiting list. Sell 80% of the hours every year and the average spacecraft earns **\$438,124** above the required return in today’s money.
+
+Now let customers take a year to get used to us. Sell 50% the first year and 80% in each of the next four. We missed sales on 30% of 72 processors’ 8,760 hours, or 189,216 hours. At \$3.50 that’s a missing check for **\$662,256** at the end of year one. It would have been worth \$602,051 on launch day. There goes the \$438,124. We’re **\$163,927 short**.
+
+Try the same disappointing year at the other end of the mission, when a better computer has just come out. A check for \$662,256 due five years from now would be worth \$411,209 today. This time we’re still **\$26,915 ahead**. Both sales departments sold exactly 2,333,664 hours. Both can truthfully report that the machine was 74% booked over its life.
+
+If we sell the same share every year, we need about 74.8% to break even. At a steady 70% the result is **−\$399,000**. Keep 80% but let prices fall 10% a year and it becomes **−\$664,000**. All these cases assume no permanent losses.
 
 A million active spacecraft of this size would draw **175 GW** for computing and need buyers for **504.6 billion GPU-hours a year** at 80% utilization. An old factory can celebrate its millionth delivery with far fewer satellites still in service. Only the active machines need customers today.
 
@@ -224,7 +257,17 @@ when deciding what to build next. For the full program against Earth,
 divide the mean overrun by the complete cost at the ground limit and
 double it, since only half of the machines improve. Both bids assume
 unchanged 80% paid utilization, no attrition and equally useful answers.
-Run the default model for both thresholds at \$100/kg.
+Run the default model for both thresholds at \$100/kg. For a fixed fleet
+and a fixed selling price equal to the ground rate, divide the extra cost
+by the revenue on a normal mission at that price. The unit-cost comparison
+uses unchanged batch prices and compares cost per answer at each output.
+It does not recompute the learning curve for a shorter production order.
+
+`Run.sales_value` takes a sequence of annual sales fractions. Multiply
+each year's surviving capacity by the share sold and the year's net
+price. Discount each payment to launch and deduct the same present cost
+as in `Run.economics`. Each of the three calendars averages 74% over five
+years. The difference is the date of the missing sales.
 
 The \$1.05 million allowance from Part 1 is replaced in full. Computer,
 launch and operations are charged separately. Cheaper commercial processors

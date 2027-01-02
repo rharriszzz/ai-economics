@@ -54,6 +54,29 @@ class CostTests(unittest.TestCase):
         self.assertEqual(ride / case.years, 760)
         self.assertEqual(round(ride / factor(case.years, case.rate)), 1002)
 
+    def test_five_ground_bills_and_lease_release(self):
+        ref = Case().evaluate(self.site)
+        room, power = ref['facility_per_year'], ref['energy_per_year']
+        annual = room + power
+        payments = [annual/1.1**t for t in range(1, 6)]
+        self.assertEqual([round(p) for p in payments],
+                         [348542, 316856, 288051, 261865, 238059])
+        self.assertEqual(round(665000/factor(5,.1)), 175425)
+        self.assertAlmostEqual(sum(payments), avoided_bills(power, room, 0))
+        self.assertAlmostEqual(sum(payments[:3]), avoided_bills(power, room, 0, years=3))
+        # Pay each bill from the initial fund, letting the remainder earn 10%.
+        fund = sum(payments)
+        for _ in payments:
+            fund = fund * 1.1 - annual
+        self.assertAlmostEqual(fund, 0)
+        fixed_lease = avoided_bills(power, 0, 0)
+        self.assertEqual(round(fixed_lease), 467808)
+        self.assertEqual(avoided_bills(0, 0, 0), 0)
+        released = avoided_bills(power, room, 0) - 200000
+        self.assertEqual(round(released - fixed_lease), 785564)
+        self.assertEqual(round(released), 1253372)
+        self.assertAlmostEqual(released+200000, sum(payments))
+
     def test_otherwise_idle_ground_room(self):
         r = Case().evaluate(self.site)
         power, room = r['energy_per_year'], r['facility_per_year']

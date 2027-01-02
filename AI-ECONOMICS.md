@@ -18,7 +18,7 @@ For anyone spending billions on AI computers, the scientist is a welcome custome
 
 ## The scientist’s bargain
 
-Consider the choice on [another supplier’s price list](https://lambda.com/pricing). In December, Lambda offered an 80 GB A100 for \$3.19 an hour and a newer 180 GB B200 for \$7.69. Those are prices per graphics processor, or GPU, in servers rented eight GPUs at a time. They buy the use of a working computer. The bidder in Munich had to supply the rest of the machine.
+Consider the choice on [another supplier’s price list](https://lambda.com/pricing). In December, Lambda offered an 80 GB A100 for \$3.19 an hour and a newer 180 GB B200 for \$7.69. Those are prices per graphics processor, or GPU, in servers rented eight GPUs at a time. They buy the use of a working computer. The bidder in Munich had to supply the rest of the machine. Imagine the scientist can use all eight processors, so we can compare the cost of one without having to pay for seven idle companions.
 
 If the scientist has a long list of independent jobs, the older processor need only finish **41.5% as many good jobs per hour** to earn its keep. Suppose it manages half. Two hours on the old design do the work of one on the new for \$6.38, saving \$1.31. If the job won’t fit in the smaller memory, or takes three hours there, the bargain disappears.
 
@@ -42,7 +42,37 @@ With 100 megawatts of computers, the owner can sell 100,000 such kilowatts. Rent
 
 [JLL’s 2026 outlook, p. 25](https://www.jll.com/content/dam/jllcom/en/global/documents/reports/research-reports/26-research-global-data-center-outlook-new.pdf#page=25), forecasts \$11.3 million per MW for the shell and core of an air-cooled facility and describes AI equipment fit-out costing as much as \$25 million per MW. Combining those figures gives a **\$3.63 billion** test case. A particular high-density installation could cost considerably more or less.
 
-Here is the annual bill if the computers get their five years and the building houses three successive generations of them. I’ve kept the meter at 115 MW all year, including cooling, even when some of the work goes unsold. The figures allow nothing extra for land, taxes, grid upgrades or construction delays.
+Suppose the owner has the whole \$3.63 billion in the bank. A colleague with another project would like the same money. Which of them gets to write a check?
+
+### The price of paying cash
+
+Imagine the other project carries much the same risk and offers a 10% annual return after allowing for inflation. A dollar left in it for a year would be expected to buy what \$1.10 buys today. I’ll use dollars of today’s purchasing power throughout the example. If the general level of prices doubles, the tenant will have to write checks for twice as many dollars to pay the rent we’ve agreed on here.
+
+That 10% is the owner’s *real cost of capital*. It’s a figure I’ve chosen for the exercise. A bank need never enter the picture. The owner who spends the money on computers gives up the chance to put it into the other business. To get this owner’s money, the computers will have to be at least as promising.
+
+Take the \$2.5 billion for the equipment. We give the machines five years and expect them to fetch nothing at the end. If they bring in \$500 million a year after all other expenses, we get every dollar back. We have earned precisely nothing for waiting. Should we ask for another \$250 million a year, 10% of the original sum?
+
+That would be a fine arrangement for the owner. By the start of the fifth year we’d have had \$2 billion of principal back to put to work elsewhere and would still be collecting a return on it here. With \$500 million of principal coming back each year, the return due in the last year would be just \$50 million.
+
+The tenant would prefer the same bill every year. Let the colleague with the other project keep the \$2.5 billion for five years at 10%. If we put the earnings back to work each year we’d finish with \$4,026.275 million. What five equal year-end checks from our computers would leave us just as well off?
+
+Try checks for a dollar. We could put the first dollar to work for four years, by which time it would be \$1.4641. The second has three years to earn and becomes \$1.331. Then come \$1.21, \$1.10 and the last dollar, which arrives just as we’re counting the money. That’s \$6.1051. Divide \$4,026.275 million by 6.1051 and each check has to be **\$659.5 million**.
+
+To see what those checks do, imagine the owner had borrowed the money at 10% and had to pay it off by the day the machines retire. Settle the interest on the opening balance first, then use every remaining dollar to pay down the loan. Watch the last column.
+
+| Year | Return on the balance | Money paid back | Still invested |
+| ---: | ---: | ---: | ---: |
+| 1 | \$250.0m | \$409.5m | \$2,090.5m |
+| 2 | \$209.1m | \$450.4m | \$1,640.1m |
+| 3 | \$164.0m | \$495.5m | \$1,144.6m |
+| 4 | \$114.5m | \$545.0m | \$599.5m |
+| 5 | \$60.0m | \$599.5m | \$0 |
+
+In the first year less than \$410 million goes toward repaying the original sum. In the last year nearly \$600 million does. The checks are the same size. The payment that gets us to that last zero is \$659,493,702 to the nearest dollar. The table uses rounded figures.
+
+What does the first tenant owe toward the building? With any luck the switchgear, pipes and walls will be there for the next two generations of servers. Give the \$1.13 billion building fifteen years of equal payments at the same 10% and the annual charge comes to \$148.6 million. That’s what each generation has to contribute for as long as it occupies the building. The owner is counting on finding uses for the room well beyond this computer order.
+
+Here’s what the whole campus would have to earn. I’ve kept the meter at 115 MW all year, including cooling, even when some of the work goes unsold. That makes electricity an unusually stubborn expense. The figures allow nothing extra for land, taxes, grid upgrades or construction delays. Assume all the year’s payments change hands at year end, even where the price is quoted by the month.
 
 | Annual requirement | Assumption | Millions per year |
 | --- | --- | ---: |
@@ -52,27 +82,51 @@ Here is the annual bill if the computers get their five years and the building h
 | Other site operations | \$200,000 per MW of computing | \$20.0 |
 | **Total** | **Includes a 10% real return on capital** | **\$898.6** |
 
-Capital is charged like a loan repaid in equal annual installments. Dividing \$2.5 billion by five would allow \$500 million a year for the computers. The extra \$159.5 million a year pays for tying up the money while the machines earn back their cost. The model gives them no resale value at the end.
+At **\$898.6 million a year** the owner gets the money back and earns the full 10% on the amount outstanding, provided the charges keep coming in for the lives we’ve given the assets. An economist would call that breaking even. It could make for a very respectable set of company accounts.
 
 <a id="what-would-change-the-decision"></a>
 
-At the offered rent the owner needs to sell about **75% of the capacity**. At 80% the cushion is \$61 million a year. At 60% there’s a \$179 million shortfall. An extra ten percentage points of occupancy brings in \$120 million, enough to pay the entire electricity bill with almost \$50 million left.
+Consider one year at the offered \$960 million. After paying for electricity and site operations the owner has **\$869.5 million in cash** from that year’s trading. Suppose the accountant spreads the cost of each asset evenly over its life. Depreciation takes \$500 million for the equipment and another \$75.3 million for the building, leaving **\$294.1 million of operating profit**. No check for depreciation goes out that year. The supplier got the money at the beginning.
+
+The investor has a different use for the \$869.5 million. Set aside the two capital payments in the table, which between them repay principal and provide the required return. About **\$61 million** remains. That’s the excess over the annual target during a year on these terms. We’ve charged for the assets in two different ways to answer two different questions. Deducting both depreciation and the capital payments from the same receipts would charge twice for the computers.
+
+At the offered rent the owner needs to sell about **75% of the capacity**. At 60% there’s a \$179 million shortfall. An extra ten percentage points of occupancy brings in \$120 million, enough to pay the entire electricity bill with almost \$50 million left. What can we do with the \$61 million a year while we have it?
 
 ### A second life for the first computers
 
-The owner has a five-year plan and a three-year promise. If the machines have to pay for themselves in those three years, the annual requirement rises by **\$346 million**. Doubling the electricity price would add only \$71 million.
+Put it toward the equipment. The tenant has promised us three years. If the machines have to pay for themselves in those three years instead of five, the annual requirement rises by **\$346 million**. Doubling the electricity price would add only \$71 million. I’d be very interested in what happens to the computers at the end of year three.
 
-How much would the owner need from a second tenant to save the investment? Keep paying for the building, power and operations out of the rent as they come due. Together they take \$239 million a year, leaving **\$721 million** to pay for the computers and the money tied up in them.
+Let’s keep paying for the building, power and operations out of the rent as they come due. Together they take \$239.1 million a year. That leaves **\$721 million** of the \$960 million to pay for the computers and the money tied up in them. We’re now sending the equipment account a bigger check than the one in the first table.
 
-Think of the \$2.5 billion equipment purchase as a loan at 10%. In the first year \$250 million of the \$721 million goes on interest. The remaining \$471 million brings the balance down to \$2.03 billion. In the second year the interest bill is smaller and the same payment brings the balance down to \$1.51 billion. On the day the tenant leaves, after the third payment, the owner still has **\$941 million** to recover.
+In the first year the return on the original \$2.5 billion still takes \$250 million. The remaining \$471 million brings the balance down to \$2.03 billion. In the second year the interest bill is smaller and the same payment brings the balance down to \$1.51 billion. On the day the tenant leaves, after the third payment, the owner still has **\$941 million** to recover. Without those bigger checks the balance would have been \$1,145 million.
 
-A dealer could settle the matter with a check for that amount, net of removal and selling costs. That’s 38% of the original bill, assuming someone else will cover the continuing cost of the building. Even if we knew exactly what the cards would fetch in Munich, imagine offering a whole campus of them at once. Then there’s the question of finding a buyer for the racks, the network and the work that went into installing them.
+A dealer could settle the matter with a check for \$941 million, net of removal and selling costs. That’s 38% of the original bill, assuming someone else will cover the continuing cost of the building. Even if we knew exactly what the cards would fetch in Munich, imagine offering a whole campus of them at once. Then there’s the question of finding a buyer for the racks, the network and the work that went into installing them.
 
-A second tenant could settle it too. Two more annual payments of \$542 million would clear the balance with interest. Add back the \$239 million in annual expenses, divide by the same 80,000 kilowatts and twelve months, and the new tenant can pay **\$814 per sold kilowatt per month**. At the end of year five the owner can give the machines away.
+A second tenant could settle it too. At 10%, two more annual payments of \$542 million would clear the balance with interest. Add back the \$239 million in annual expenses, divide by the same 80,000 kilowatts and twelve months, and the new tenant can pay **\$814 per sold kilowatt per month**. At the end of year five the owner can give the machines away.
 
-Here is the curious thing about that \$814. Suppose the best offer is **\$700**. Should the owner turn it down?
+### The dealer makes an offer
 
-At \$700 the machines will still earn \$433 million a year after site expenses. Allowing for the year we have to wait for one payment and two years for the other, they’re worth \$751 million on the day the first tenant leaves. If a dealer offers \$600 million and the next use of the room would just cover its own costs, the owner should take the lease. The original investment has disappointed. Renting out the old computers salvages \$151 million more than selling them. Give the owner a sufficiently lucrative use for the same electricity and the decision goes the other way.
+It’s the third anniversary. The best offer from a tenant is **\$700**. A dealer will pay \$600 million for the equipment today, net of removal and selling costs. If the owner sells, a new use for the room will just cover its continuing costs. Either way the owner will have the room back in two years.
+
+Suppose a new manager arrives this morning. The file containing the original purchase price has gone missing. Can the manager decide what to do?
+
+The tenant wants the same 80,000 kilowatts for the remaining two years. At \$700 a month the annual rent is \$672 million. Hold the meter at 115 MW and allow the usual \$239.1 million for the building and running costs. That leaves \$432.9 million for the equipment at each of the next two year ends. The two checks add up to nearly \$866 million. The dealer, rather inconveniently for the comparison, pays today.
+
+How much money would we have to set aside today to produce the first check? At 10%, **\$393.56 million** would do it. A year’s earnings of \$39.36 million would bring it up to the amount due. The second check is the same size, but we can start with less. Put away **\$357.78 million**. After one year we’ll have \$393.56 million, and we know what that will grow into a year later.
+
+This is *discounting*. We’ve run the interest calculation backwards from each payment to a common date. The two sums we’d have to put away add up to **\$751.34 million**, the *present value* of the lease proceeds on the morning of the decision. We’re using the same 10% on the assumption that the risks of earning those sums elsewhere and collecting the rent are comparable. A doubtful tenant could make the dealer’s check look considerably better.
+
+The manager can sign the lease. The \$2.5 billion purchase price is a *sunk cost*. Nothing the manager does today can change it. But the old machines are worth a great deal. Signing the lease means giving up the dealer’s \$600 million, which is the *opportunity cost* of keeping them in the room under these conditions.
+
+### How low could the tenant bid?
+
+Give the \$600 million to the colleague with the other business. Ask for two equal annual payments that exhaust the account. In year one it grows to \$660 million. Take out \$345.7 million and leave \$314.3 million. In year two that grows to \$345.7 million again. We’ve just priced the dealer’s offer in the tenant’s currency, an annual check.
+
+The tenant must leave us \$345.7 million a year for the machines. Add the \$239.1 million a year it costs to house and run them, just once. Spread the \$584.8 million over 80,000 rented kilowatts and twelve months. At **\$609 per kilowatt a month** the manager would be about indifferent.
+
+Now the missing file turns up. Did the company do well to build the campus? At \$700, the lease beats the dealer by **\$151 million** and misses the \$941 million target by **\$190 million**. Both comparisons use third-anniversary dollars. If we’d known at the outset that these would be the best terms available, the shortfall then would have been \$143 million, discounting the \$190 million back another three years. We could have declined to build and been better off. Today we’d make the loss bigger by declining the lease.
+
+There is one more call I’d have the manager take before signing. Somebody wants to install new machines on the same power connection. Suppose this use of the room would leave \$200 million in present value over the two years **after** paying for the new equipment, the building and all other expenses. Clearing the floor is now worth \$800 million including the dealer’s check. That raises the rent we’d insist on to **\$729**. At \$700 the old machines are on their way to the auction house, however well they still work.
 
 <details>
 <summary>What the first lease would have to cover on its own</summary>
@@ -107,7 +161,9 @@ Consider the order in which the checks are written. If all \$3.63 billion has be
 
 [AEP Ohio’s data center tariff](https://www.aepohio.com/company/about/rates/data-center-tariff/) allows up to four years to reach full load, followed by a commitment of at least eight years. The utility may need transmission upgrades before it can supply the customer. Once it does, the developer can owe for capacity through several generations of computers.
 
-Imagine that the first tenant has left and the meter, which reached 115 MW last month, now peaks at 60 MW. The bill for energy falls with the kilowatt-hours used. Under [Ohio Power’s schedule for large data centers](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/January_2027_Ohio_Power_Tariff_Book.pdf#page=116), the utility can still charge for keeping **97.75 MW** available. Someone had to pay for lines big enough to serve the original tenant.
+Give a utility two customers. One wants to draw 115 MW for an hour and shut down for an hour. The other will take a steady 57.5 MW and promises never to ask for more. After two hours they’ve each bought 115 megawatt-hours of *energy*. The first customer needs twice as much *capacity*. That’s why an electricity bill can have a price per kilowatt-hour delivered and a second price per kilowatt the supplier must stand ready to deliver.
+
+Imagine that the first tenant has left. Last month the campus was billed for 115 MW. This month it never draws more than 60 MW and buys fewer kilowatt-hours. The charge for energy falls. Under [Ohio Power’s schedule for large data centers](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/January_2027_Ohio_Power_Tariff_Book.pdf#page=116), 85% of the previous high can still count toward the bill for capacity. That’s **97.75 MW**. A replacement tenant might save the owner money simply by making use of power the owner is already paying to have available.
 
 Even the [early exit provision](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/January_2027_Ohio_Power_Tariff_Book.pdf#page=118) requires completing five years after the ramp to full load and paying another 36 months of minimum charges. The first computers may be ready for the auction house before the owner can exercise that option. The Ohio charges illustrate a separate risk beyond the flat electricity price in the campus example.
 
@@ -116,7 +172,7 @@ Even the [early exit provision](https://www.aepohio.com/lib/docs/ratesandtariffs
 
 Take a customer with a single new 115 MW contract after that ramp. Under [Schedule DCT, p. 116](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/January_2027_Ohio_Power_Tariff_Book.pdf#page=116), the minimum for a customer this large starts at 57.5 MW plus everything above 75 MW. That makes **97.5 MW**, just below the 85% cap of 97.75 MW. A second rule looks back eleven months. If the highest previous billing demand was 115 MW, its 85% floor wins at **97.75 MW**.
 
-These are separate demand charges. The campus example uses a flat price per unit of energy throughout.
+The two rules set floors on the same billing demand. The utility takes the higher applicable figure. Our campus example uses a flat price per unit of energy throughout.
 
 </details>
 
@@ -151,13 +207,17 @@ An [orbital supplier](https://rharriszzz.github.io/ai-economics/orbit/scale.html
 
 An owner who has made an eight-year promise to the utility would dearly like a promise from the tenant. [CoreWeave describes the bargain in its annual report](https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm). Its big customers generally agree to pay for a specified amount of computing capacity over several years even if they don’t use it all. The company can borrow against those contracts to buy the machines.
 
-Why would a tenant ever prefer to pay the higher rate for a short lease? Consider [Anthropic’s prospectus, pp. 165–168](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm). In the three months to September 2026 the maker of Claude spent **\$5 billion on short-term computing**. It says comparable capacity bought for years at a time was considerably cheaper. A discount of **11.34%** on the \$5 billion, if available on every hour with no other costs, would have covered its entire \$567 million operating loss that quarter. The arithmetic makes a long lease look irresistible.
+Why would a tenant ever prefer to pay the higher rate for a short lease? Consider [Anthropic’s prospectus, pp. 165–168](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm). In the three months to September 2026 the maker of Claude recorded an expense of **\$5 billion on short-term computing**. It says comparable capacity bought for years at a time was considerably cheaper. A discount of **11.34%** on the \$5 billion, if available on every hour with no other costs, would have covered its entire \$567 million operating loss that quarter. The arithmetic makes a long lease look irresistible.
 
 It’s January. Suppose I offer you a computer for twelve months for the price of nine. There’s also a monthly rate at which you can send it back whenever you like. If your experiment ends in June, the expensive rate costs you six months’ rent. The bargain costs you nine. Now suppose you have half a dozen other experiments waiting for the machine.
 
 That offer is imaginary. To know what Anthropic could have saved we would need to know both how much of the year it could fill and when the cheaper machines could actually be delivered. A reservation for next year is of little help to a lab whose customers are waiting this afternoon. Anthropic expects to replace some of the expensive rentals as its dedicated facilities open.
 
-Anthropic has already made an extraordinary bet on having work for those machines. [Counting agreements made after September](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm), it disclosed about \$900.9 billion of commitments, almost all for computing and infrastructure. Some extend to 2045. A more immediate test is the **\$70.7 billion due in the twelve months after September 30, 2026**. That’s a little more than four times sales of \$16.96 billion in the September quarter.
+Anthropic has already made an extraordinary bet on having work for those machines. [Counting agreements made after September](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm), it disclosed about \$900.9 billion of commitments, almost all for computing and infrastructure. Some extend to 2045. Of that total, **\$70.7 billion** was due in the twelve months after September 30, 2026. About \$4.2 billion of the nearer payments concerned arrangements subject to conditions or rights to cancel before they began.
+
+How big a promise is that? Repeat the September quarter’s \$16.956 billion of sales four times and you get **\$67.824 billion**. A year of sales at that pace would be a little smaller than a year of payments already in prospect. It’s tempting to subtract the two and announce how much money the company will need to raise.
+
+We’d be a long way from knowing. Sales could change quickly, and customers can pay in advance or long after the sale. Anthropic reported \$95.6 billion of cash and cash equivalents at September 30. It can also raise capital. Against that, it has salaries and plenty of other bills. Some of the commitments already buy the computing that will appear in the cost of doing business. Add the full payment schedule to a forecast of operating expenses and we could pay for the same machines twice on paper. I’d want a calendar showing when each check clears.
 
 <details>
 <summary>Where another $5.4 billion in quarterly sales went</summary>
@@ -210,9 +270,13 @@ Go one step further down the line. A lab that has reserved computers for years m
 
 Imagine a support department that pays \$40 for an hour of an agent’s time. The agent resolves ten cases in that hour. A [study of 5,172 support agents](https://academic.oup.com/qje/article/140/2/889/7990658) found that AI assistance raised the number of issues resolved per hour by 15% on average. Apply that gain to our hypothetical department and labor per resolution falls from \$4.00 to \$3.48.
 
-That frees **52 cents per case**. If AI costs 20 cents and implementation and checking cost another 10 cents, the employer keeps 22 cents when it can use all the released time. If it can use only half, it loses about four cents. The AI vendor receives 20 cents either way, until renewal.
+What do we do with the **52 cents per case**? Give the department 115 cases. At ten an hour they take eleven and a half hours of staff time. With the assistant, at eleven and a half an hour, they take ten. The department has found **90 minutes** worth as much as \$60.
 
-A department with a queue stretching around the block can put the time to work immediately. One that must staff the night shift however seldom the phone rings may still have the same payroll. At these prices the employer needs to put about **58% of the saved time** to productive use. Even that assumes quality holds up. In the study, the least experienced workers gained substantially. Among the most experienced, the authors found small declines in measures of quality and customer satisfaction.
+Suppose the vendor gets 20 cents for every case and implementation and checking take another 10 cents. The 115 cases now carry a bill of \$34.50. How many minutes would the employer have to put to good use to pay it? At \$40 an hour, \$34.50 buys **51 minutes and 45 seconds**, or 57.5% of the time released.
+
+A department with a queue stretching around the block might save all 90 minutes of paid overtime. It keeps \$25.50, about 22 cents per case. Save just 45 minutes and the employer loses \$4.50, about four cents a case. A department that must staff the night shift however seldom the phone rings may still have the same payroll. A customer might be delighted to have a problem settled sooner. The employer now has to decide what that’s worth. The vendor gets its 20 cents either way, until renewal.
+
+Even that calculation assumes quality holds up. In the study, the least experienced workers gained substantially. Among the most experienced, the authors found small declines in measures of quality and customer satisfaction.
 
 Software buyers face the same problem. In a [study of more than 500,000 developers](https://www.nber.org/papers/w35275), the authors estimated a 240% cumulative increase in code commits across generations of tools but only 30% in releases. It was an observational study. I would ask how many changes reached customers safely.
 
@@ -258,7 +322,13 @@ A cloud company can have a fine quarter and still need a great deal of help payi
 
 In December 2026 [Oracle reported](https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion/default.aspx) that it had completed its gigawatt-scale campus at Abilene, Texas, early. Customers got their computers sooner. Cloud sales rose. The same quarter produced **\$7.4 billion in operating income and negative free cash flow of \$24.4 billion**.
 
-The cash arithmetic is straightforward. Operations generated \$6.4 billion. Capital spending, some of it brought forward by early deliveries, absorbed about \$30.8 billion. In the income statement the cost of a new machine is spread over years. In the bank account a check to the supplier clears now. Neither figure tells us how much the last computer installed in Abilene will earn.
+Follow one delivery. Suppose a machine due in January arrives in November. The supplier would like to be paid. If the machine goes straight to work, Oracle can start earning revenue sooner too. Only a small part of the price of the new machine will reach this quarter’s income statement as depreciation. A large part of its purchase price might leave the bank account before the quarter is out.
+
+Oracle’s figures cover the whole company for the quarter ended November 30. Its **operating income** of \$7.43 billion is sales less the expenses assigned to that quarter, including depreciation. Take out interest expense, add other nonoperating income and allow for income taxes, and net income was \$4.96 billion.
+
+To find **operating cash flow**, follow the payments. A customer billed in November who pays in January can contribute to November’s sales without putting any money in the bank that month. A customer who pays in advance can do the reverse. Starting from net income, Oracle adds back noncash expenses such as depreciation and accounts for these differences in timing and other adjustments. Operations generated \$6.407 billion in cash.
+
+Now pay for the equipment and other capital purchases. Oracle subtracts \$30.825 billion of capital spending from that \$6.407 billion to get **free cash flow of minus \$24.418 billion**. Deliveries ahead of schedule moved some spending into this quarter. The company left its full-year capital spending forecast unchanged. An earlier opening could improve the return on a particular building even as the quarter’s free cash flow deteriorates. The accounts don’t tell us what the last computer installed in Abilene will earn.
 
 [Oracle expected to defer about \$110 billion of cash outlays](https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion/default.aspx) through \$40 billion of customer prepayments, \$45 billion of customer-provided hardware and \$25 billion of vendor financing. Consider the middle item. A tenant bringing its own computers has taken the problem of the Munich auction off the landlord’s hands. Now it’s the tenant who needs a use for the machines in year four.
 

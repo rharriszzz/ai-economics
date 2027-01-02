@@ -54,7 +54,7 @@ def build(draft=False):
         shutil.copyfile(ROOT / name, OUT / name)
     refs = records('references')
     article = records('article')[0]
-    model = json.dumps(dict(space=SPACE*.80*HOURS, ground=GROUND*.80*HOURS))
+    model = json.dumps(dict(space=SPACE*.80*HOURS, ground=GROUND*.80*HOURS, rate=GROUND))
     slider = read('calculator.html').replace('/* LOGIC */', read('price.js')).replace('/* ANNUAL */',model)
     pic = chart()
     (OUT/'rush.svg').write_text(pic, encoding='utf-8')

@@ -3,9 +3,11 @@ import base64
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
-from analysis import A100_EUR, Campus, annual_charge, billing_mw, growth_needed, saving_per_case
+from analysis import (A100_EUR, Campus, annual_charge, billing_mw, capital_recovery,
+                      growth_needed, saving_per_case)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -15,6 +17,9 @@ class ArticleTests(unittest.TestCase):
         self.assertEqual(11555-5558-5023, 974)
         self.assertEqual(16956-9863-7660, -567)
         self.assertEqual(round((9863-5558)/(16956-11555),2), .80)
+        self.assertEqual(4*16956, 67824)
+        self.assertEqual(7430 - 1531 + 338 - 1279, 4958)
+        self.assertEqual(6407 - 30825, -24418)
 
     def test_growth(self):
         for sales, expenses, percentages in [(16956,17523,[1.7,32.2,62.7]),
@@ -32,8 +37,28 @@ class ArticleTests(unittest.TestCase):
         self.assertAlmostEqual(.30/value, .575)
         self.assertAlmostEqual(567/5000, .1134)
         self.assertEqual(round(100*3.19/7.69, 1), 41.5)
+        self.assertAlmostEqual(115*value*60/40, 90)
+        self.assertAlmostEqual(115*.30*60/40, 51.75)
+        self.assertAlmostEqual(115*(value-.30), 25.5)
+
+    def test_level_payments_return_the_principal(self):
+        for rate in (0, .10):
+            rows = list(capital_recovery(2.5e9, rate, 5))
+            self.assertAlmostEqual(sum(r[2] for r in rows), 2.5e9, places=4)
+            for year, earnings, capital, remaining in rows:
+                self.assertAlmostEqual(earnings + capital, annual_charge(2.5e9, rate, 5), places=4)
+                self.assertAlmostEqual(earnings, (remaining + capital)*rate, places=5)
+            self.assertAlmostEqual(rows[-1][-1], 0, places=4)
+        self.assertEqual([round(r[1]/1e6, 1) for r in rows], [250, 209.1, 164, 114.5, 60])
+        self.assertEqual([round(r[2]/1e6, 1) for r in rows], [409.5,450.4,495.5,545,599.5])
 
     def test_charge(self):
+        terminal = 2500 * 1.1**5
+        checks = sum(1.1**n for n in range(5))
+        self.assertAlmostEqual(terminal, 4026.275)
+        self.assertAlmostEqual(checks, 6.1051)
+        self.assertAlmostEqual(terminal/checks, Campus().costs()["hardware"]/1e6)
+        self.assertEqual(round(annual_charge(2.5e9, .1, 5)), 659493702)
         self.assertEqual(annual_charge(100,0,5),20)
         for years in (3,5,15):
             cost = annual_charge(1,.10,years)
@@ -92,6 +117,63 @@ class ArticleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 site.lease_value(*args)
 
+    def test_renewal_date_choices(self):
+        site = Campus()
+        lease = site.lease_value(700, 2)
+        cash = site.equipment_cash(700)
+        self.assertEqual([round(cash/1.1**t/1e6, 1) for t in (1,2)], [393.6,357.8])
+        self.assertAlmostEqual(lease, cash/1.1 + cash/1.1**2, places=4)
+        gap = site.renewal()["net_sale"] - lease
+        self.assertEqual(round(gap), 189_923_032)
+        self.assertEqual(round(gap/1.1**3), 142_691_985)
+        self.assertEqual(round(annual_charge(600e6,.10,2)/1e6,1), 345.7)
+        self.assertEqual(round(site.rent_to_match(600e6, 2),2),609.16)
+        self.assertEqual(round(site.rent_to_match(600e6, 2, 200e6),2),729.20)
+        self.assertTrue(600e6 < lease < 800e6)
+        for site in (site, Campus(discount=0), Campus(utilization=.6),
+                     Campus(equipment_per_mw=35e6)):
+            for room in (-100e6, 0, 200e6):
+                price = site.rent_to_match(600e6, 2, room)
+                self.assertAlmostEqual(site.lease_value(price, 2), 600e6+room, places=4)
+        self.assertAlmostEqual(site.rent_to_match(600e6, 2), Campus().rent_to_match(600e6, 2))
+        self.assertGreater(site.renewal()["later_rent"], Campus().renewal()["later_rent"])
+        for args in ((600e6,0),(-1,2),(600e6,2,float('nan'))):
+            with self.assertRaises(ValueError):
+                site.rent_to_match(*args)
+
+    def test_renewal_calculator_matches_campus(self):
+        html = (ROOT/"ai-economics.html").read_text(encoding="utf-8")
+        terms = json.loads(re.search(r"const terms = (.+);", html)[1])
+        self.assertIn((ROOT/"renewal.js").read_text(encoding="utf-8"), html)
+        inputs, expected = [], []
+        for years, sold, power, first, rent, sale, room in (
+            (2, .8, .07, 1000, 700, 6e8, 0), (3, .8, .07, 1000, 700, 6e8, 0),
+            (5, .8, .07, 1000, 700, 6e8, 0), (5, .8, .07, 1000, 700, 6e8, 2e8),
+            (5, .8, .07, 800, 700, 6e8, 0), (4, .3, .30, 400, 300, 2e9, 6e8),
+            (8, 1., 0, 2000, 900, 0, 0), (5, .8, .07, 1000, 700, Campus().lease_value(700, 2), 0)
+        ):
+            site = Campus(equipment_years=years, utilization=sold, price_kwh=power)
+            c = site.costs()
+            inputs.append([terms, years, c["sold_kw_months"], c["energy"], first, rent, sale, room])
+            if years <= 3:
+                expected.append(None)
+                continue
+            original = site.renewal(offer=first)
+            value = site.lease_value(rent, years-3)
+            expected.append(dict(value=value, alternative=sale+room,
+                                 matchSale=site.rent_to_match(sale, years-3, room),
+                                 target=original["later_rent"], surplus=value-original["net_sale"]))
+        js = (ROOT/"renewal.js").read_text(encoding="utf-8")
+        js += f"\nconsole.log(JSON.stringify({json.dumps(inputs)}.map(v=>renewal(...v))))"
+        results = json.loads(subprocess.check_output(["node", "-e", js]))
+        for result, case in zip(results, expected):
+            if case is None:
+                self.assertIsNone(result)
+                continue
+            self.assertEqual(result.keys(), case.keys())
+            for key, value in case.items():
+                self.assertAlmostEqual(result[key], value, places=4)
+
     def test_demand_charge(self):
         self.assertEqual(billing_mw(115, 60, 60), 97.5)
         self.assertEqual(billing_mw(115, 60, 115), 97.75)
@@ -120,6 +202,7 @@ class ArticleTests(unittest.TestCase):
         self.assertEqual(len(urls),31)
         self.assertIn("https://auktionspunkt.de/auction/218-high-performance-hardware/", urls)
         self.assertIn('Revised 1 January 2027', text)
+        self.assertIn('Data centers · Third edition', text)
         self.assertIn('PDF snapshot of 31 December 2026', text)
         self.assertNotIn('citation_pdf_url', text)
         article = text.split('<div class="prose">')[1].split("</article>")[0]
@@ -139,7 +222,8 @@ class ArticleTests(unittest.TestCase):
         self.assertEqual(chart(), (ROOT/"costs.svg").read_text(encoding="utf-8"))
         dist = ROOT / "dist"
         assets = {"ai-economics.pdf", "ai-economics-collection.pdf",
-                  "ai-economics-2027-01-01-second-edition.pdf", "analysis.py", "references.bib", "costs.svg"}
+                  "ai-economics-2027-01-01-second-edition.pdf", "ai-economics-2027-01-01-third-edition.pdf",
+                  "analysis.py", "references.bib", "costs.svg"}
         self.assertEqual({p.name for p in dist.iterdir()}, assets | {"index.html"})
         for asset in assets:
             self.assertEqual((dist/asset).read_bytes(), (ROOT/asset).read_bytes())

@@ -29,6 +29,20 @@ def annual_charge(amount, rate, years):
     return amount * rate / (1 - (1+rate)**(-years))
 
 
+def capital_recovery(amount, rate, years):
+    """Split each level year-end receipt between return and principal."""
+    if (type(years) is not int or years < 1 or
+            not all(isfinite(n) and n >= 0 for n in (amount, rate))):
+        raise ValueError("Use nonnegative capital and rate and positive whole years")
+    payment = annual_charge(amount, rate, years)
+    balance = amount
+    for year in range(1, years + 1):
+        earnings = rate * balance
+        recovered = payment - earnings
+        balance -= recovered
+        yield year, earnings, recovered, balance
+
+
 def billing_mw(contract, peak, previous_high):
     """AEP Ohio DCT illustration, one contract over 75 MW after the ramp.
 
@@ -119,6 +133,20 @@ class Campus:
             raise ValueError("Use a positive whole number of years")
         return self.equipment_cash(rent) / annual_charge(1, self.discount, years)
 
+    def rent_to_match(self, sale, years, room_surplus=0):
+        """Rent matching a dealer and the next tenant on the decision date.
+
+        Both inputs are net present amounts at renewal. The replacement
+        tenant covers the regular site costs before earning room_surplus.
+        Allow a negative surplus if vacating leaves expenses uncovered.
+        """
+        if (type(years) is not int or years <= 0 or not isfinite(sale)
+                or sale < 0 or not isfinite(room_surplus)):
+            raise ValueError("Check the net sale, remaining term and room value")
+        payment = annual_charge(sale + room_surplus, self.discount, years)
+        c = self.costs()
+        return (payment + c["annual"] - c["hardware"]) / c["sold_kw_months"]
+
 
 def main():
     # Anthropic 424B4, quarterly statements, and OpenAI reported adjusted figures.
@@ -133,12 +161,26 @@ def main():
     print(f"Support labor released per case: ${saving_per_case():.4f}")
     print(f"Share of time savings required to cover 30 cents: {.30/saving_per_case():.2%}")
     print(f"Saving on short-term computing to cover Q3 operating loss: {567/5000:.2%}")
+    print(f"Four quarters at Q3 sales, $M: {4*16956:,} vs commitments due $70,700M")
+    print(f"Oracle Q2 FY27 free cash flow, $M: {6407-30825:,}")
+    print(f"115 cases, minutes released: {115*saving_per_case()*60/40:.2f},"
+          f" needed to pay for help: {115*.30*60/40:.2f}")
     print(f"A100 throughput needed relative to B200 at list prices: {3.19/7.69:.2%}")
     print("Two or three A100s per hour vs a B200:", 2*3.19, 3*3.19, "vs", 7.69)
     print("Eight A100 cards in Munich, euros (low, high, sum):",
           min(A100_EUR), max(A100_EUR), sum(A100_EUR))
     base = Campus()
-    print("Base case", base.costs())
+    c = base.costs()
+    print("Base case", c)
+    print("Equipment, $M: year, return, principal recovered, remaining balance")
+    for year, earned, recovered, left in capital_recovery(
+            base.it_mw * base.equipment_per_mw, base.discount, base.equipment_years):
+        print(year, *(round(v/1e6, 3) for v in (earned, recovered, left)))
+    cash = 1000*c["sold_kw_months"] - c["energy"] - c["operations"]
+    depreciation = base.it_mw*(base.equipment_per_mw / base.equipment_years
+                               + base.structure_per_mw / base.building_years)
+    print(f"Before financing and taxes, $M: cash {cash/1e6:.3f},"
+          f" illustrative operating income {(cash-depreciation)/1e6:.3f}")
     print("Three-year lease at $1,000, net sale ($), later rent ($/kW-month),"
           " five-year energy ceiling ($/kWh)", base.renewal())
     balance = base.equipment_per_mw * base.it_mw
@@ -149,6 +191,14 @@ def main():
         print(f"Renewal at ${rent:,.2f} per kW-month: ${base.equipment_cash(rent):,.0f} per year,"
               f" worth ${base.lease_value(rent, 2):,.0f} today")
     print(f"Gain over $600M sale at $700: ${base.lease_value(700, 2)-600e6:,.0f}")
+    print("Present values at renewal, $M:", [
+        round(base.equipment_cash(700) / (1+base.discount)**year / 1e6, 3) for year in (1, 2)])
+    gap = base.renewal()["net_sale"] - base.lease_value(700, 2)
+    print(f"Shortfall at renewal: ${gap:,.0f}, at construction: ${gap/(1+base.discount)**3:,.0f}")
+    for room in (0, 200e6):
+        print(f"Net sale $600M and room surplus ${room:,.0f} at renewal:"
+              f" ${annual_charge(600e6+room, base.discount, 2):,.0f}/year,"
+              f" rent ${base.rent_to_match(600e6, 2, room):.2f}/kW-month")
     for previous in (60, 115):
         print(f"DCT billed MW at 60 MW with prior high {previous} MW:",
               billing_mw(115, 60, previous))

@@ -26,7 +26,9 @@ Even when the machine keeps running, the buyer would like to know how much work 
 
 Suppose a computer built specially for space costs an extra \$100,000. It can run hotter, so the spacecraft needs a smaller radiator. It also keeps working for five years without losing any capacity. There’s just one drawback. It answers 95 questions in the time a standard machine answers 100.
 
-Give both computers 175 kW and count only answers that meet the same quality and response-time tests. Suppose the standard machine permanently loses 3% of its remaining capacity at each year end, after everything that can be restarted or rerouted has been put back to work. These are hypothetical offers.
+Give both computers 175 kW and count only answers that meet the same quality and response-time tests. Suppose the standard machine permanently loses 3% of its remaining capacity at each year end, after everything that can be restarted or rerouted has been put back to work. The custom one comes through unscathed. These are hypothetical offers.
+
+Here’s the race. Put 100 in the first row for a year’s production by a healthy standard computer. Hold the hours of work on offer the same from year to year and assume there are buyers for all the answers in the table.
 
 | Year | Standard | Custom |
 | ---: | ---: | ---: |
@@ -36,11 +38,23 @@ Give both computers 175 kW and count only answers that meet the same quality and
 | 4 | 91.3 | 95.0 |
 | 5 | 88.5 | 95.0 |
 
-The custom computer starts producing more answers per hour in year three. Does it ever catch up on the work it missed in the first two? It does, just. Give early answers a little more weight because we can sell them sooner. At a 10% real return, the standard machine supplies **94.72%** of the output of a perfect machine over five years. The custom one delivers **95%**.
+The custom computer starts producing more answers per hour in year three. Does it ever catch up on the work it missed in the first two? At the end of year four the standard machine still leads by 382.4 to 380. By the end of year five it has lost, 470.9 to 475.
 
-The satellite with the standard computer costs [about \$6.223 million in today’s money](METHODS.md). That includes \$4.375 million for the computer, \$1.05 million for the spacecraft, \$665,000 for the ride and five years of operations at \$35,000 a year. To hold the cost per answer steady, we can afford to spend as much more on the custom satellite as we get back in extra work, about 0.29%. On the unrounded figures **the extra answers are worth \$18,242**. We still have to find most of the \$100,000.
+I would like to put a price on that victory. A customer who wants a weather report this afternoon wouldn’t thank us for offering two next week. But suppose we are in the business of selling reports every year at a fixed price in dollars of constant purchasing power. The report we sell today can start paying for the next computer today. The report we sell in five years can’t.
 
-Had the standard computer proved equally durable, accommodating a 5% slowdown would have required \$311,134 in savings elsewhere. The rocket and the solar array still have to be paid for when the computer runs slowly.
+Try putting a dollar on each unit in the table and collecting at the end of each year. If the owner can earn 10% a year above inflation at comparable risk, the first \$100 is worth \$90.91 today. That much earning 10% for a year will produce \$100. An identical \$100 in year five is worth only \$62.09 today. It has five years to grow. We’re discounting the payments. The weather will have to take care of itself.
+
+A machine that kept up its first year’s pace of 100 throughout would bring in five payments worth **\$379.08** today. Apply the same calculation to the shrinking payments in the standard column and they’re worth **\$359.07**. The custom computer’s five \$95 payments are worth **\$360.12**.
+
+Divide the standard machine’s receipts by the healthy one’s and we get **94.72%**. At a constant price the standard computer earns \$359.07 for every \$379.08 the undamaged one could earn. It still delivers 88.5% of its original output in year five. Neither figure is the probability that a processor survives. The custom machine earns **95%** of the undamaged machine’s receipts. It wins by rather less than it did on a straight count of answers.
+
+### How much would I offer?
+
+A salesman might suggest multiplying the difference by the price of a processor. But the people buying the answers have to pay for the rest of the satellite too. It costs [about \$6.223 million in today’s money](METHODS.md). That includes \$4.375 million for the standard computer, \$1.05 million for the spacecraft, \$665,000 for the ride and five years of operations at \$35,000 a year.
+
+Suppose I’ve set the price per answer just high enough to earn that money back with the 10% return. Switch computers and keep selling at the same price. For every \$359.07 I expected I’ll now collect \$360.12. That’s a gain of about 0.29%, measured against the machine I’d actually replace. If I’m prepared to spend the same amount per answer I can spend 0.29% more on the whole satellite, or **\$18,242** using unrounded figures. That’s the most extra I can pay for the new computer on the strength of its answers. The salesman wants \$100,000.
+
+Had the standard computer proved equally durable, accommodating a 5% slowdown would have required \$311,134 in savings elsewhere. The rocket and the solar array still have to be paid for when the computer runs slowly. And if the mission ends a year early the custom machine never even catches up.
 
 ## How much does running hotter save?
 
@@ -48,7 +62,11 @@ A radiator in space sheds energy by emitting infrared light. Warm it up and ever
 
 The computer’s 175 kW turns almost entirely into heat. Put another 15 kW through pumps and other equipment and allow 6 kW of losses while the solar array is charging the battery. In sunlight we have to get rid of all 196 kW.
 
-[A two-sided radiator disposing of 196 kW](POWER.md) takes 185.3 square meters of panel at 60°C. At 80°C it takes 141.2. Suppose each square meter removed saves \$2,000, including the ride. The 44.1 square meters save \$88,217. Add that to the value of the extra answers and the most we can pay above the standard price is **\$106,460** using unrounded figures.
+For this bid I’ll assume the original spacecraft budget already buys enough solar power for full service and a [two-sided radiator disposing of 196 kW](POWER.md) at 60°C. That takes 185.3 square meters of panel. The 160 m² panel in the power calculation would be too small at this temperature. At 80°C we need only 141.2.
+
+Ask the spacecraft builder a very specific question. If I strike those 44.1 square meters off my order, how much smaller a check can I write? Suppose the answer is \$2,000 per square meter **including** any reduction in the price of the ride. Using the unrounded panel areas, the saving is \$88,217.
+
+I can now give the computer salesman the \$88,217 I won’t have to pay the spacecraft builder and the \$18,242 I expect from extra sales. That makes **\$106,460**, adding before rounding. Or I can start with his \$100,000 quote and subtract the panel saving. The computer change then costs me \$11,783 net and earns \$18,242. I get about \$6,460 of change either way. If the salesman meant \$100,000 extra for the complete delivered system *after* the panel saving, all I’d have to meet his price would be the \$18,242.
 
 What if the processor can stand the heat but its memory can’t? Set aside part of the old, cooler radiator for the memory. Our **\$6,460** of change will buy back 3.23 square meters, just **7.3%** of the area we thought we could remove. If more than 7.3% of the heat has to go through that cooler circuit, the standard computer wins. Keep a quarter of the heat on a cooler circuit, throw in the extra plumbing for free, and the premium we can afford falls to **\$84,405**.
 
@@ -64,7 +82,9 @@ How fast does the charge escape? [Jamie Liu and colleagues](https://people.inf.e
 
 An engineer could keep the memory cooler than the processor. That gets us back to the second cooling circuit. Or the machine could refresh its memory more often and spend less time answering questions. How much time could it spare?
 
-**About four seconds an hour.** Take the custom computer at its word about getting 95 answers and letting all the heat out through the hot panel. Ask it to spend an extra four seconds of every paid hour refreshing memory or repeating a calculation whose answer it can’t trust. Four seconds out of 3,600 is just over a tenth of one percent. So is \$6,460 on a mission costing over \$6 million. That much lost time wipes out the advantage.
+**About four seconds an hour.** Take the custom computer at its word about getting 95 answers and letting all the heat out through the hot panel. Ask it to spend an extra four seconds of every paid hour refreshing memory or repeating a calculation whose answer it can’t trust. Four seconds out of 3,600 is just over a tenth of one percent. So is \$6,460 on a mission costing over \$6 million. At 3.73 seconds we’ve used up the advantage.
+
+Imagine the memory engineer wants to keep just 5% of the heat on the cool circuit. That looks fine against a limit of 7.3%. The software engineer asks for two seconds an hour to check suspect answers. Fine again, surely. But the extra panel area costs us \$4,411 of the saving. At the price we’ve allowed, the custom machine’s receipts are worth \$6.241 million. Two seconds out of every 3,600 cost us \$3,467 of them. Together they want \$7,878. I appear to have promised them both the same \$6,460.
 
 What if the computer quietly gives the wrong answer instead? Google’s researchers got a surprise when they repeated a radiation experiment.
 
@@ -74,7 +94,9 @@ What if the computer quietly gives the wrong answer instead? Google’s research
 
 ## Which design would I fly?
 
-Here’s the third offer I’d seek. Keep the commercial processor and spend \$50,000 protecting selected parts. Suppose it delivers 99 answers initially and loses 1% a year. Each price includes the extra cost of design and testing spread over the spacecraft built. The healthy machine has 72 graphics processors and sells 80% of its time, or 504,576 processor-hours a year. An hour here buys as many good answers as a healthy graphics processor on Earth can produce in an hour.
+So far I’ve let the salesman choose his rival. Here’s the third offer I’d seek. Keep the commercial processor and spend \$50,000 protecting selected parts. Suppose it delivers 99 answers initially and loses 1% a year. Each price includes the extra cost of design and testing spread over the spacecraft built.
+
+I’ll quote the bids in the units a customer might recognize. A healthy machine has 72 graphics processors and sells 80% of its time, or 504,576 processor-hours a year. One *useful hour* buys as many good answers as a healthy graphics processor on Earth can produce in an hour. Find the price per useful hour that pays for each design over five years with the same 10% return.
 
 | Design | Initial output | Annual loss | Panel | Cost per useful hour |
 | --- | ---: | ---: | ---: | ---: |
@@ -83,7 +105,7 @@ Here’s the third offer I’d seek. Keep the commercial processor and spend \$5
 | Custom | 95 | 0% | 80°C | \$3.431 |
 | Faster custom | 98 | 0% | 80°C | **\$3.326** |
 
-The custom computer needs to deliver 96.63 answers to match selective protection. That ought to make the last row interesting to the designer. Three more answers in the time it took to deliver 95 would make it the cheapest to fly.
+The custom computer needs to deliver 96.63 answers to match selective protection. That ought to make the last row interesting to the designer. Three more answers in the time it took to deliver 95 would make it the cheapest to fly. The \$106,460 ceiling I was quite willing to discuss a few paragraphs ago would make a poor starting offer now.
 
 Would I buy it? At seven cents per kilowatt-hour, a ground operator who reserves enough electrical equipment for the full 250 kW peak needs \$3.337 per useful hour in the [ground comparison](README.md). The faster custom machine just beats that offer. A site where customers can share the equipment and pay for their 175 kW average can supply the hour for \$3.116. To compete there, the custom computer would need to produce 104.59 answers. **If I can buy there, I’d keep the work on Earth.**
 

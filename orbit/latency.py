@@ -1,10 +1,10 @@
-"""Serial request timing for the capacity study and the Lunarlink comparison.
+"""Serial request timing and an illustrative rover relay contract.
 
 Distances represent a straight path at mean Earth–Moon separation. The
 40 ms comparison is an illustrative low Earth orbit service. Neither
 number is a measured end-to-end delay or a promise of service.
 """
-from math import isfinite
+from math import ceil, isfinite
 
 MEAN_KM = 384_400
 LIGHT_KM_S = 299_792.458
@@ -37,7 +37,28 @@ def required_mbps(seconds, kb=100_000, extra_ms=LUNAR_MS):
     return 8 * kb / (1000 * allowance) if allowance > 0 else None
 
 
+def relay_contract(teams=12, fee=400_000, extra=50_000, annual=7_000_000,
+                   equivalent=600_000, basic=200_000, science=250_000):
+    """Invented one-year commitments, all feasible on one calendar.
+
+    'annual' covers standing costs and capital recovery. 'extra' is the
+    cost of serving one team. The basic option sacrifices some science.
+    All amounts have been put on the same date.
+    """
+    if (type(teams) is not int or teams < 1 or not all(
+            isfinite(x) and x >= 0 for x in (fee, extra, annual, equivalent, basic, science))):
+        raise ValueError("Use a positive team count and finite nonnegative amounts")
+    ceiling = min(equivalent, basic + science)
+    contribution = fee - extra
+    return dict(ceiling=ceiling, benefit=ceiling-fee, contribution=contribution,
+                balance=teams*contribution - annual, required_fee=annual/teams+extra,
+                required_teams=ceil(annual/contribution) if contribution > 0 else
+                (0 if not annual else None))
+
+
 if __name__ == "__main__":
+    for teams in (12, 20):
+        print(f"Illustrative relay, {teams} contracts:", relay_contract(teams))
     print("Minimum Mb/s for a 100 MB lunar image and negligible reply in 3 s:", required_mbps(3))
     print("Same exchange at 622 Mb/s, seconds:", exchange_seconds(LUNAR_MS, 100_000, 622))
     print("Mean distance, km:", MEAN_KM, "   Vacuum round trip, s:", LUNAR_MS / 1000)

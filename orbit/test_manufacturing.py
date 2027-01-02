@@ -9,7 +9,7 @@ from check_papers import power_and_cooling
 from economics import Case
 from figure import scale
 from manufacturing import Run
-from observation_power import alert_times, compare, mean_wait
+from observation_power import alert_times, compare, mean_wait, timely_share
 from power import Satellite
 
 
@@ -88,6 +88,27 @@ class ManufacturingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run.redesign_gain(1, launch=-1)
 
+    def test_two_percent_is_better_than_earth_but_worse_than_continuing(self):
+        run = Run()
+        comparison = run.redesign_gain(1)
+        old = comparison['remaining_old']
+        new = comparison['remaining_new']
+        earth = comparison['ground_value']
+        program = comparison['revised_average']
+        self.assertEqual([round(v) for v in (earth, program/1.01, old, new/1.02)],
+                         [5961050, 5948737, 5839707, 5890416])
+        self.assertTrue(old < new/1.02 < program/1.01 < earth)
+        self.assertLess(new/1.03, old)
+        self.assertAlmostEqual(program/(1+comparison['vs_earth']/2), earth)
+        self.assertAlmostEqual(new/(1+comparison['vs_old']), old)
+        self.assertAlmostEqual(earth*comparison['vs_fixed_price'], new-old)
+        self.assertEqual(round(100*comparison['vs_fixed_price'], 2), 2.83)
+        self.assertEqual(round(.02*earth), 119221)
+        self.assertEqual(round((new-old)-.02*earth), 49296)
+        # At 2.85%, a fixed number of vehicles earns more but costs more per answer.
+        self.assertLess(new-old, .0285*earth)
+        self.assertGreater(new/1.0285, old)
+
     def test_redesign(self):
         run = Run()
         first = replace(run, units=500_000).build()
@@ -117,6 +138,24 @@ class ManufacturingTests(unittest.TestCase):
             tie = Run().economics(replace(case, utilization=sold))
             self.assertAlmostEqual(tie["net_present_value"], 0)
 
+    def test_slow_sales_can_erase_factory_savings(self):
+        run = Run()
+        early, flat, late = (.5, .8, .8, .8, .8), (.74,)*5, (.8, .8, .8, .8, .5)
+        for calendar in (early, flat, late):
+            self.assertAlmostEqual(sum(calendar)*72*8760, 2333664)
+        self.assertEqual([round(run.sales_value(v)) for v in (early, flat, late)],
+                         [-163927, -63970, 26915])
+        normal = run.economics()['net_present_value']
+        missing = (504576 - .50*8760*72)*3.50
+        self.assertAlmostEqual(normal-run.sales_value(early), missing/1.1)
+        self.assertAlmostEqual(normal-run.sales_value(late), missing/1.1**5)
+        for case in (Case(), Case(loss=.03), Case(years=3, decline=.1, premium=50000)):
+            self.assertAlmostEqual(run.sales_value([case.utilization]*case.years, case),
+                                   run.economics(case)['net_present_value'])
+        for values in ([.8]*4, [1.1]*5, [float('nan')]*5):
+            with self.assertRaises(ValueError):
+                run.sales_value(values)
+
     def test_inputs(self):
         for inputs in (dict(units=0), dict(start=-1), dict(units=1.5), dict(reduction=1),
                        dict(fixed_share=2), dict(other=-5), dict(subtotal=float("nan"))):
@@ -130,6 +169,30 @@ class ManufacturingTests(unittest.TestCase):
 
 
 class MissionTests(unittest.TestCase):
+    def test_message_before_a_decision(self):
+        for gaps, process, minutes in [((60,), 17, 13), ((60,), 10.2, 19.8),
+                                       ((30, 30), 17, 26), ((5, 55), 17, 18)]:
+            self.assertAlmostEqual(timely_share(30, process, *gaps), minutes/60)
+            # Replay one hour at 6-second resolution, ignitions at bin midpoints.
+            successes = 0
+            for gap in gaps:
+                successes += sum((i+.5)/10 + process <= 30 for i in range(10*gap))
+            self.assertAlmostEqual(successes/600, minutes/60)
+        self.assertEqual(timely_share(15, 17, 30, 30), 0)
+        self.assertAlmostEqual(timely_share(15, 10.2, 60), .08)
+        self.assertEqual(timely_share(30, 17, 0, 60), 13/60)
+        self.assertEqual(timely_share(100, 17, 60), 1)
+        for args in ((-1, 17, 60), (30, 17), (30, 17, 0), (30, 17, float('inf'))):
+            with self.assertRaises(ValueError):
+                timely_share(*args)
+
+    def test_morning_orbit_and_camera_costs(self):
+        before, after = (compare(575, 97.7, 22.5, kw)['annual_fraction'] for kw in (0, 1))
+        sales = 504576*3.50
+        self.assertEqual(round((1-before)*sales), 362794)
+        self.assertEqual(round((before-after)*sales), 10092)
+        self.assertEqual(round((.8-after)*72*8760*3.50), 24603)
+
     def test_view_spacing(self):
         self.assertEqual(mean_wait(60), mean_wait(0, 60))
         self.assertEqual(mean_wait(30, 30), 15)

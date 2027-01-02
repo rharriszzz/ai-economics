@@ -28,6 +28,33 @@ class DesignTests(unittest.TestCase):
         self.assertAlmostEqual(hours / self.study.hours(Design(speed=1)), .947223, places=6)
         self.assertAlmostEqual(self.ceiling(STANDARD), 0)
 
+    def test_pricing_the_last_year(self):
+        def proceeds(speed, retention, years=5):
+            return sum(100*speed*retention**t / 1.1**(t+1) for t in range(years))
+        standard, custom, healthy = proceeds(1, .97), proceeds(.95, 1), proceeds(1, 1)
+        self.assertLess(proceeds(.95, 1, 4), proceeds(1, .97, 4))
+        self.assertGreater(custom, standard)
+        self.assertEqual([round(x, 2) for x in (standard, custom, healthy)],
+                         [359.07, 360.12, 379.08])
+        self.assertEqual(round(100*standard/healthy, 2), 94.72)
+        extra = self.study.cost*(custom/standard - 1)
+        self.assertEqual(round(extra), 18242)
+        self.assertAlmostEqual(extra, self.ceiling(Design(panel_c=60)))
+        self.assertAlmostEqual(extra + self.study.savings(self.candidate), self.ceiling(self.candidate))
+
+    def test_one_allowance_for_cooling_and_retries(self):
+        d = self.candidate
+        rerun = replace(d, speed=d.speed*(1 - 2/3600))
+        cooler = replace(d, cool_share=.05)
+        room = self.ceiling(d) - d.premium
+        time = self.ceiling(d) - self.ceiling(rerun)
+        area = self.ceiling(d) - self.ceiling(cooler)
+        self.assertEqual([round(x) for x in (room, time, area)], [6460, 3467, 4411])
+        self.assertTrue(max(time, area) < room < time + area)
+        together = replace(cooler, speed=rerun.speed)
+        self.assertAlmostEqual(self.ceiling(together) - d.premium, room-time-area)
+        self.assertGreater(self.study.rate(together), self.study.rate(STANDARD))
+
     def test_retries_versus_permanent_loss(self):
         target = self.study.rate(STANDARD)
         limit = self.study.limits(self.candidate, target)

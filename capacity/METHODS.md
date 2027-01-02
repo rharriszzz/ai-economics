@@ -102,6 +102,13 @@ pool can take 24,165. With one quiet minute of grace it can take 46,027
 (13.0%). Unserved work expires each minute. This test specifies neither
 the size of a request nor the number of GPUs needed to handle it.
 
+To price the change in policy, keep the completed-minute signal and
+compare the extra 21,862 starts with the 244 extra minutes diverted
+(including setup). At a hypothetical cent net per start, waiting earns
+$218.62 before charging for work given up. The implied $0.896 per minute
+is for the whole pool. The replay assumes each extra start can be served,
+the same value per request, and no extra charge to change jobs.
+
 ## A buyer with a deadline
 
 The four quotes are list-price scenarios recorded on December 26, 2026.
@@ -133,9 +140,11 @@ $35,000 per year in orbital operations. These are scenarios. See
 
 For each GPU and year let C be the annual cost, H the hours ordinary
 customers would buy, R their net rate and B the scheduled hours including
-advance setup. No bookings overlap. Ordinary sales are S = min(H, 8760 − B).
-We assume they can move freely into the other hours. If rescheduling loses
-work, lower the expected sales or charge the lost margin separately.
+advance setup. Rush bookings never overlap one another. Of the H ordinary
+hours, D are tied to those dates and lost (`displaced`). The rest can
+move. Ordinary sales are S = min(H − D, 8760 − B). Using the minimum
+keeps us from deducting a lost sale twice when the year also runs out
+of hours. D cannot exceed either H or B.
 
 * Annual cost C equals the unrounded baseline hourly cost times 7,008.
 * Let L be the lesser of setup time and notice. Add L to each occupied
@@ -143,13 +152,24 @@ work, lower the expected sales or charge the lost margin separately.
 * If the remaining delay exceeds the start tolerance, the order fails.
   Otherwise multiply the remaining window by the accepted fraction and
   number of calls. Convert minutes to hours to get A.
-* The minimum total price per accepted hour is
-  `(max(C, H × R) − S × R + extra) / A`. There is no sale when A is zero.
-  The maximum protects both cost recovery and existing earnings. Extra
-  costs apply only to the orbital seller in the browser.
-* The calculator sets the ordinary price to $3.1165 for readability.
-  Tables use the full value. All schedules repeat each year. The model
+* Relative to declining, the job must earn `(H − S) × R + extra`.
+  To reach the annual target it must earn `C − S × R + extra`.
+  Divide the larger amount by A for the price that meets both tests.
+  There is no sale when A is zero. Extra costs are incurred by taking
+  the job and apply only to the orbital seller in the browser.
+* The calculator and tables use the same unrounded ordinary price.
+  Leave the price blank for the model rate (about $3.1165 per hour).
+  All schedules repeat each year. The model
   ignores price changes and the timing of payments within a year.
+
+For the three-week offer use one call, 30,240 minutes, 1,440 minutes'
+notice and a 15-minute setup in a slack period. B = 504.25, A = 504.
+Try (H, D) of (6,570, 0), (7,008, 504) and (7,008, 0). At $5, the gain
+relative to declining is $2,520 less D × R. Add it to H × R − C for the
+year. To use `Booking.offer` for the satellite, multiply the gain by 64
+and the original balance by 72. This allows eight GPUs to have ordinary
+work but no premium sales. The tests value a repeated annual pattern,
+with no additional orders after taking or turning down this one.
 
 For the final table, keep 7,008 paid hours and substitute premium work
 for ordinary work one hour at a time. The difference in annual cost,

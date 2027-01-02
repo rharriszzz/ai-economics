@@ -1,6 +1,6 @@
 # AI Economics
 
-Richard Harris · [Read the collection online](https://rharriszzz.github.io/ai-economics/orbit/#series) · [Second edition (PDF, 51 pages)](ai-economics-2027-01-01-second-edition.pdf) · [All projects](https://rharriszzz.github.io/)
+Richard Harris · [Read the collection online](https://rharriszzz.github.io/ai-economics/orbit/#series) · [Third edition (PDF, 65 pages)](ai-economics-2027-01-01-third-edition.pdf) · [All projects](https://rharriszzz.github.io/)
 
 The company selling an AI computer can make money on delivery. How many
 useful answers must the buyer sell to make money too?
@@ -53,8 +53,10 @@ and hypothetical prices. See the [questions about demand](PLANS.md) and
 
 ## Cite the work
 
-The articles first appeared in December 2026. The second collected edition
-of 1 January 2027 includes all nine revised articles.
+The articles first appeared in December 2026. The third collected edition
+of 1 January 2027 follows the decisions behind the prices, from selling used
+computers after a lease expires to finding customers for a lunar relay.
+All three collected editions bear the same date.
 Give the author, article title, edition and URL. For a calculation, include the
 Git commit and any inputs you changed.
 
@@ -72,6 +74,10 @@ by aggregating requests and tokens by minute.
 [Stojkovic et al., DynamoLLM](https://doi.org/10.1109/HPCA61900.2025.00102).
 
 ### Earlier editions
+
+The [51-page second edition](ai-economics-2027-01-01-second-edition.pdf)
+and [its source files and calculations](https://github.com/rharriszzz/ai-economics/tree/b2a64bb0af8df844371eee83c5d67ead81624195)
+preserve the previous versions of all nine articles.
 
 The [47-page first edition](ai-economics-collection.pdf) preserves all nine articles
 as they first appeared on 1 January 2027. The [corresponding source files and calculations](https://github.com/rharriszzz/ai-economics/tree/355abe86a149756aa2f43222d79f7cd54a3b8c47)

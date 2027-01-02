@@ -146,6 +146,30 @@ def upgrade_budgets(it_fraction):
                 vs_ground=costs["build_limit"] - case.build)
 
 
+def upgrade_value(it_fraction, price, cost=180_000, deferred=0):
+    """Compare both designs at one net price per useful hour and fixed orders.
+
+    'deferred' is the share of otherwise missed sales that can wait. No
+    shifting can deliver more work than the small array powers in a year.
+    All orders arrive early enough for any permitted rescheduling.
+    """
+    if (not 0 < it_fraction <= 1 or not 0 <= deferred <= 1 or
+            not all(isfinite(v) and v >= 0 for v in (price, cost))):
+        raise ValueError("Check power fraction, price, upgrade cost and delayed sales")
+    case = Case()
+    capacity = 8760 * case.gpus
+    orders = capacity * case.utilization
+    missed = orders * (1 - it_fraction)
+    sold = min(capacity * it_fraction, orders - missed * (1 - deferred))
+    years = factor(case.years, case.rate)
+    base_cost = case.evaluate(SITES["reference"])["space"] * orders * years
+    extra_hours = orders - sold
+    receipts = extra_hours * price * years
+    before = sold * price * years - base_cost
+    return dict(extra_hours=extra_hours, receipts=receipts, gain=receipts-cost,
+                before=before, after=orders*price*years-base_cost-cost)
+
+
 def main():
     parser = ArgumentParser(description=__doc__, formatter_class=ArgumentDefaultsHelpFormatter)
     defaults = Satellite()
@@ -197,6 +221,15 @@ def main():
         print("Extra budget to restore full output at the same unit cost")
         print(f"  versus curtailed satellite   ${budget['vs_curtailed']:,.0f}")
         print(f"  versus 250 kW ground case    ${budget['vs_ground']:,.0f}")
+        price = Case(ground_capacity_kw=250).evaluate(SITES["reference"])["ground"]
+        print(f"At a constant ${price:.4f} per useful hour, $180,000 to restore full output")
+        for share in (0, .10, 1):
+            value = upgrade_value(year["it_fraction"], price, deferred=share)
+            print(f"  Can defer {share:4.0%} of missed orders: "
+                  f"extra hours/year {value['extra_hours']:,.0f}, "
+                  f"extra receipts today ${value['receipts']:,.0f}, "
+                  f"change ${value['gain']:,.0f}, "
+                  f"NPV before ${value['before']:,.0f}, after ${value['after']:,.0f}")
 
 
 if __name__ == "__main__":

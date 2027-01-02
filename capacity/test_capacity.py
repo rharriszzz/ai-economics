@@ -55,6 +55,47 @@ class Study(unittest.TestCase):
         self.assertEqual(round(Booking(1,438*60,rate=2).price()['floor'],2),22.35)
         self.assertEqual(round(Booking(1,438*60,ordinary=0).price()['floor'],2),52.36)
 
+    def test_same_bid_different_calendars(self):
+        for share, lost, effect, balance, floor in [
+                (.75, 0, 2520, 73, 4.86), (.8, 504, 949, -133, 5.26),
+                (.8, 0, 2520, 1438, 2.15)]:
+            b = Booking(1, 30240, notice=1440, ordinary=share, displaced=lost)
+            terms = b.price()
+            self.assertAlmostEqual(terms['incremental'], lost*GROUND)
+            self.assertAlmostEqual(terms['sold'], share*HOURS-lost)
+            self.assertAlmostEqual(b.offer(GROUND*lost/504)['gain'], 0)
+            self.assertAlmostEqual(b.offer(terms['floor'])['after'], 0)
+            self.assertEqual(round(terms['floor'], 2), floor)
+            self.assertEqual(round(b.offer(5)['gain']), effect)
+            self.assertEqual(round(b.offer(5)['after']), balance)
+            fee = Booking(1, 30240, notice=1440, ordinary=share, displaced=lost, extra=1000)
+            self.assertEqual(round(fee.offer(5)['gain']), effect-1000)
+        # Conflicts already forced by the length of the year count only once.
+        full = Booking(1, 30240, notice=1440, ordinary=1, displaced=504)
+        self.assertAlmostEqual(full.price()['incremental'], 504.25*GROUND)
+        self.assertAlmostEqual(full.offer(full.price()['floor'])['gain'], 0)
+        self.assertGreater(full.offer(full.price()['floor'])['after'], 0)
+        for bad in (Booking(displaced=439), Booking(ordinary=0, displaced=1),
+                    Booking(displaced=-1), Booking(displaced=float("nan"))):
+            with self.assertRaises(ValueError):
+                bad.price()
+
+    def test_selling_part_of_the_satellite(self):
+        b = Booking(1, 30240, notice=1440)
+        fleet = b.offer(5, 64, 72)
+        self.assertEqual(round(fleet['before']), -176212)
+        self.assertEqual(fleet['gain'], 161280)
+        self.assertEqual(round(fleet['after']), -14932)
+        self.assertEqual(round(fleet['recovery_price'], 2), 5.46)
+        self.assertAlmostEqual(b.offer(fleet['recovery_price'], 64, 72)['after'], 0)
+        fixed = Booking(1, 30240, notice=1440, ordinary=.80, displaced=504)
+        for count in (1, 2):
+            self.assertAlmostEqual(fixed.offer(7.69, 64, count*72)['after'],
+                                   single_order(count)['balance'])
+        for args in ((5, 0, 72), (5, 73, 72), (-1, 1, 1)):
+            with self.assertRaises(ValueError):
+                b.offer(*args)
+
     def test_scarcity(self):
         gap = (SPACE-GROUND)*.8*HOURS
         self.assertEqual(round(72*gap),77930)
@@ -160,8 +201,21 @@ class Study(unittest.TestCase):
         with self.assertRaises(ValueError):
             dispatch(calls, 3743, limit=-1)
 
+    def test_price_of_waiting(self):
+        calls = [int(row['requests']) for row in load()]
+        def replay(grace, delay):
+            return dispatch(calls, 3743, grace=grace, delay=delay,
+                            completed_only=True, limit=100)
+        minutes = replay(1, 0)['ready'] - replay(0, 0)['ready']
+        extra = replay(1, 15)['captured'] - replay(0, 15)['captured']
+        self.assertEqual((minutes, extra), (244, 21862))
+        self.assertEqual(round(extra*.01/minutes, 2), .90)
+        self.assertTrue(.5*minutes < .01*extra < minutes)
+
     def test_browser_math(self):
         examples = [Booking(),Booking(latest=5),Booking(1,30240,notice=1440),
+                    Booking(1,30240,notice=1440,ordinary=.8,displaced=504),
+                    Booking(1,30240,notice=1440,ordinary=.8),Booking(displaced=200,extra=800),
                     Booking(rate=2),Booking(extra=500,delivered=.9),Booking(ordinary=1,notice=15),
                     Booking(1752,15),Booking(1,180,ordinary=0),Booking(delivered=0)]
         inputs = [dict(vars(b),ordinary=b.ordinary*100,delivered=b.delivered*100) for b in examples]
@@ -175,6 +229,17 @@ class Study(unittest.TestCase):
             else:
                 for key,value in expected.items():
                     self.assertAlmostEqual(got[key],value)
+
+    def test_booking_examples_use_the_unrounded_ground_rate(self):
+        page = (ROOT/'dist/index.html').read_text()
+        annual = json.loads(re.search(r'const annual = (.+);', page)[1])
+        self.assertEqual(annual['rate'], GROUND)
+        self.assertEqual(annual['ground'], GROUND * .80 * HOURS)
+        self.assertEqual(annual['space'], SPACE * .80 * HOURS)
+        clash = Booking(1, 30240, notice=1440, ordinary=.8, displaced=504, rate=annual['rate'])
+        result = clash.offer(5, annual_cost=annual['space'])
+        self.assertEqual(round(result['gain'], 2), 949.29)
+        self.assertEqual(round(result['after'], 2), -133.08)
 
     def test_public_article(self):
         out = ROOT/'dist'
@@ -224,4 +289,5 @@ class Study(unittest.TestCase):
                                   'https://creativecommons.org/licenses/by/4.0/'})
             else:
                 self.assertIn('Revised 1 January 2027', bib[0]['note'])
-                self.assertIn('second edition', bib[0]['note'])
+                self.assertIn('third edition', bib[0]['note'])
+                self.assertIn('Computing capacity · Third edition', (ROOT/'dist/index.html').read_text())

@@ -8,6 +8,8 @@ SITE = "https://rharriszzz.github.io/ai-economics/"
 REPO = "https://github.com/rharriszzz/ai-economics"
 REVISED = "1 January 2027"
 MODIFIED = "2027-01-01"
+EDITION = "Third edition"
+COLLECTION_PDF = "ai-economics-2027-01-01-third-edition.pdf"
 MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 
 
@@ -36,8 +38,10 @@ def header():
 </div></header>"""
 
 
-def title_block(title, label, edition, links):
+def title_block(title, label, edition, links, *, collected=True):
     issued, revised = re.split(r", revised | · Revised ", edition)
+    if collected:
+        label = f"{label} · {EDITION}"
     return f"""<div class="headline">
 <div class="eyebrow">{escape(label)}</div>
 <h1>{escape(title)}</h1>
@@ -67,11 +71,13 @@ REVEAL = """<script>
 function revealTarget() {
   const target = document.getElementById(location.hash.slice(1));
   if (!target) return;
-  const panel = target.closest("details");
-  if (panel && !panel.open) {
+  let revealed = false;
+  for (let panel = target.closest("details"); panel; panel = panel.parentElement.closest("details")) {
+    if (panel.open) continue;
     panel.open = true;
-    target.scrollIntoView();
+    revealed = true;
   }
+  if (revealed) target.scrollIntoView();
 }
 window.addEventListener("hashchange", revealTarget);
 revealTarget();

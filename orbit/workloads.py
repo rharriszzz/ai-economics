@@ -88,12 +88,19 @@ def max_pause(ground_capacity_kw, interval_s):
     return positive(interval_s) * (1 - costs["space"] / costs["ground"])
 
 
-def cost_with_pauses(pause_s, interval_s):
-    """Fixed discounted cost shared by the remaining billable hours."""
-    fraction = pause_s / positive(interval_s)
-    if not 0 <= fraction < 1:
-        raise ValueError("Pauses must leave some billable time")
-    return Case().evaluate(SITES["reference"])["space"] / (1 - fraction)
+def accepted_share(pause_s, interval_s, rejected=0):
+    """Fraction of ordinary output after blocking updates and further rejects."""
+    if not isfinite(pause_s) or pause_s < 0 or not 0 <= rejected <= 1:
+        raise ValueError("Check transfer time and rejection fraction")
+    return max(0., 1 - pause_s / positive(interval_s)) * (1 - rejected)
+
+
+def cost_with_pauses(pause_s, interval_s, rejected=0):
+    """Cost of the accepted work a ground processor produces in one hour."""
+    delivered = accepted_share(pause_s, interval_s, rejected)
+    if delivered == 0:
+        raise ValueError("No accepted work remains")
+    return Case().evaluate(SITES["reference"])["space"] / delivered
 
 
 def main():
@@ -106,6 +113,8 @@ def main():
                         help="usable outbound training rates per replica in Tb/s")
     parser.add_argument("--refresh-gbps", type=float, default=100, help="model delivery rate per receiver")
     parser.add_argument("--interval", type=float, default=600, help="seconds between refresh starts")
+    parser.add_argument("--rejected", type=float, default=.01,
+                        help="additional fraction rejected after a blocking update")
     parser.add_argument("--requests", type=float, default=100, help="independent requests per second")
     parser.add_argument("--input-kb", type=float, default=8, help="input kB per request")
     parser.add_argument("--output-kb", type=float, default=4, help="output kB per request")
@@ -116,6 +125,7 @@ def main():
         departure = request_mbps(args.requests, args.output_kb)
         refresh = ring.refresh_s(args.refresh_gbps)
         budget = max_pause(250, args.interval)
+        accepted = accepted_share(refresh, args.interval, args.rejected)
         steps = [(rate, ring.step(rate)) for rate in args.tbps]
     except ValueError as error:
         parser.error(str(error))
@@ -127,6 +137,15 @@ def main():
     print(f"Blocking refresh takes {refresh / args.interval:.2%} of the interval")
     if refresh < args.interval:
         print(f"At baseline costs, hourly rate after pauses = ${cost_with_pauses(refresh, args.interval):.4f}")
+        limit = (budget - refresh) / (args.interval - refresh)
+        if limit >= 0:
+            print(f"Share of remaining work that can be rejected at 250 kW parity: {limit:.4%}")
+        else:
+            print("The pause alone loses the cost advantage.")
+        print(f"After rejecting {args.rejected:.2%} of the rest, {accepted:.3%} of normal output remains")
+        if accepted:
+            price = cost_with_pauses(refresh, args.interval, args.rejected)
+            print(f"At 1,000 attempts per productive hour: ${price:.4f} per 1,000 accepted attempts")
     else:
         print("No billable time remains between blocking refreshes.")
     print(f"With 250 kW reserved on Earth, maximum extra pause at parity {budget:.2f} s")

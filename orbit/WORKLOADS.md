@@ -42,6 +42,8 @@ Suppose you’re watching the reply appear on your screen. Would you rather have
 
 The typical times are medians. A reader watching the first word appear might scarcely distinguish the first two policies. Among the slowest starts, keeping a conversation together helped a great deal. It let 98% of follow-up requests reuse earlier work. The least busy group managed that trick only 7.6% of the time, yet **it had the shortest median time to finish**. An idle computer can be worth more than a good memory.
 
+Suppose I’ve promised that 99 replies in 100 will begin within half a second. I’d be uneasy about the nearest group’s 639 milliseconds. With a contract to deliver a pile of summaries by morning I’d be quite happy for a machine to spend several seconds getting started if it could then work its way through the pile faster. That last column makes me curious about the least busy group. I’d still want to see when it finished the *last* document.
+
 <details>
 <summary id="what-if-the-user-is-on-the-moon">What if the reader is on the Moon?</summary>
 
@@ -61,7 +63,13 @@ Now stand at the lab’s end of the connection. If the lab has just one such lin
 
 A satellite that already has a copy could pass it on. A transmitter might reach many receivers at once. Perhaps only a small part of the model has changed. To give the proposal a good chance, suppose every worker can get a complete update in those 11.2 seconds and has to stop work only while it arrives.
 
-What will that pause cost? Give the satellite a small advantage to start with. Suppose the computer averages 175 kW and sometimes draws 250. Give both operators five years to pay for the equipment and enough customers to sell 80% of its time. In a case where the ground operator has to build for the full peak, the extra cost of electrical equipment makes a useful processor-hour dearer on Earth, \$3.337 against \$3.253 in orbit, before any pauses. A useful hour buys as many good solutions as one healthy graphics processor produces in an hour. Suppose the ground operator can arrange for the change of model to take place while the computer is busy with other work.
+### Who pays while the model is in transit?
+
+Suppose the lab rents the worker by the hour. Its clock runs while the new model arrives. Now suppose the lab promises to pay so much for every practice solution it accepts. During the same 11.2 seconds the supplier has nothing to invoice. It’s worth settling what comes after the word “per” before congratulating either party on a low price.
+
+Give the satellite a small advantage to start with. Each operator buys a computer that averages 175 kW and can draw 250. Each has five years to recover the investment with a 10% real return, selling 80% of the available time. On Earth reserve the whole 250 kW. Building for that peak makes a processor-hour dearer on Earth, **\$3.337 against \$3.253** in orbit. Those are the prices required to cover costs before we start changing models.
+
+Let the terrestrial operator arrange for the new copy to arrive while the computer is busy with other work. The orbital worker stops. How much *extra* time can the satellite afford to lose? I’ll quote the cost per useful hour, meaning the price of as many accepted solutions as a ground processor produces in an uninterrupted hour.
 
 | Time between starts of updates | Extra time lost in orbit | Orbital cost per useful hour |
 | --- | ---: | ---: |
@@ -69,9 +77,21 @@ What will that pause cost? Give the satellite a small advantage to start with. S
 | 10 minutes | 1.87% | \$3.32 |
 | 1 minute | 18.67% | \$4.00 |
 
-The spacecraft costs much the same whether the workers are busy or waiting. A saving of just over eight cents on \$3.337 buys about 2.5% of an hour of idleness. In ten minutes the satellite can afford **15.1 seconds**. An 11.2-second interruption fits, with just under four seconds to spare. Ask for full updates more often than once every **7 minutes 25 seconds** and the advantage goes to Earth.
+The spacecraft costs much the same whether the workers are busy or waiting. To put that \$3.32 in the middle row on an invoice, let one processor turn out an average of 1,000 practice solutions per uninterrupted hour. I’ve picked a convenient number. A solution here is an attempt the lab can use in training. A splendidly instructive wrong answer may qualify.
 
-A second copy of the model in memory could let a worker carry on with the old one while the new one arrives. What counts then is how many of the old answers the lab will still accept. A saving in idle time is worth little if the lab throws away the work. And if the terrestrial operator can get away with reserving just 175 kW, Earth is cheaper even with every update hidden.
+Start the clock at noon. The next model is due at 12:10. The satellite spends the first 11.2 seconds of the 600 loading this one, leaving 588.8 seconds to try solutions. Do this six times in the hour. By one o’clock our \$3.253 has bought an average of **981.33 attempts**. Buying a thousand takes slightly more than an hour. Divide the cost of the hour by the fraction delivered, 0.98133. Using the unrounded figures, that’s \$3.3152 for a thousand, or \$3.32 to the nearest cent.
+
+### A very busy way to earn nothing
+
+Now look at the noon batch from the laboratory’s end at 12:10. Suppose some solutions arrived too late for the training step that could use them. Perhaps the lab already has quite enough attempts at the easy problems. For whatever reason, it discards **1% of the remaining work**. These are extra rejections. I’ve already allowed for any problems common to the two machines in the 1,000 attempts an hour. The machine did the arithmetic, used the electricity and occupied a place on a rocket for every one of those answers.
+
+We get to keep 99% of the 981.33, or **971.52** on average for an hour we paid for. A thousand accepted solutions now cost **\$3.349**, just over a third of a cent apiece. On the very same million usable attempts the orbital bill has gone from **\$3,315 to \$3,349**. Earth would have charged **\$3,337**. I’d have bought the wrong service on the strength of the hourly rate.
+
+How many rejections could we afford? For every dollar the ground machine has to earn, the satellite needs about 97½ cents. It has to deliver at least the same proportion of the work to match the cost per solution. That leaves room for **15.1 seconds** of losses in ten minutes. The transfer took 11.2. A 1% discard from the remaining 588.8 seconds wastes another 5.888 seconds’ work. We had only 3.9 to spare. Losing about **0.66% of the remaining attempts** would have used up the entire advantage.
+
+Ask for full updates more often than once every **7 minutes 25 seconds** and the pause alone does it. A second copy in memory could let a worker carry on with the old model while the new one arrives. With the pause gone, losing 1% would be quite tolerable. If the lab refuses *all* answers made with the old model during those 11.2 seconds, we’ve found a way to keep the computer busy for the full ten minutes and gained precisely nothing.
+
+That bargain also depends on the wiring back on Earth. If a terrestrial operator can share the cost of meeting occasional peaks with its neighbors and charge for just 175 kW, the ground price falls to \$3.12. It wins even with every update hidden.
 
 <details>
 <summary>Why give the satellite an eight-cent advantage?</summary>
@@ -117,6 +137,8 @@ Suppose each of the 398 handoffs waits for the preceding one to finish. At 200 m
 
 Doubling the number of tokens between updates halves the equal-time bandwidth to 4.78 Tb/s. The lab would want to know whether that change also increases the number of tokens it must buy to reach the same quality. Divide the layers of one model among satellites and entirely different messages pass between them. Ground clusters pay for their networks and wait for stragglers too.
 
+The purchaser of a practice solution has one more worry. Suppose two teams start with the same model and buy a million perfectly usable attempts apiece. One gets a model that can pass an examination set before training began. The other needs another million attempts and another round of scoring and training. If I were buying the finished model I’d want a price for reaching the same score on problems kept out of training, by the same date. I’d include every unsuccessful round along the way.
+
 I’d ask for separate bids on the math problems. What would the satellite operator charge for each usable solution? What would it charge to train the model to the same standard as a lab on Earth? A company that could make money on the first contract might have excellent reasons to sit out the second.
 
 The little spacecraft pointing itself at the Moon had the best arrangement of all. It already had the pictures, needed the answer right where the computer was and had no reason to wait for 199 other opinions.
@@ -134,7 +156,8 @@ example fixes the architecture in Meta’s table 3. Each list has 8,192 / 64
 cache bytes = tokens × 80 × 8 × 2 × 128 × 2
 refresh seconds = model GB × 8 / receiver Gb/s
 extra lost fraction = blocking refresh seconds / interval seconds
-adjusted cost = baseline orbital cost / (1 − extra lost fraction)
+accepted fraction = (1 − extra lost fraction) × (1 − extra rejection rate)
+adjusted cost = baseline orbital cost / accepted fraction
 maximum extra lost fraction = 1 − baseline orbital cost / ground cost
 
 compute seconds = 6 × parameters × global tokens / (replicas × FLOP/s per replica)
@@ -159,6 +182,7 @@ work. Faster processors need proportionally faster links at fixed batch size.
 
 ```sh
 python3 workloads.py
+python3 workloads.py --interval 600 --refresh-gbps 100 --rejected 0.01
 python3 workloads.py --interval 60 --refresh-gbps 100
 python3 workloads.py --million-tokens 8 --tbps 1 10
 python3 figure.py
